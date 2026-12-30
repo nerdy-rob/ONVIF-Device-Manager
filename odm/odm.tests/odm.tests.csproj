@@ -50,6 +50,10 @@
       <HintPath>$(OdmViewsBin)odm.ui.views.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Reference Include="odm.player.media">
+      <HintPath>$(OdmViewsBin)odm.player.media.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <Reference Include="utils.diagnostics">
       <HintPath>$(OdmViewsBin)utils.diagnostics.dll</HintPath>
       <Private>true</Private>

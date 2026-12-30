@@ -50,87 +50,68 @@ namespace odm.player {
 		}
 	}
 
+	/// <summary>
+	/// Joins the RTP packets of an ONVIF metadata stream into complete XML documents.
+	/// A document ends at the packet with the RTP marker bit. Documents with a lost packet, or longer
+	/// than MaxFrameSize, are discarded. Nothing is delivered until the first marker bit has been seen,
+	/// because the player may have joined the stream in the middle of a document.
+	/// ProcessMetadata must be called once per RTP packet (see VND.ONVIF.METADATA in live555's MediaSession.cpp).
+	/// </summary>
 	[Serializable]
 	public class MetadataFramer : IMetadataReceiver {
-		//bool initialized = false;
-		//int expectedSeqNum = 0;
-		//Byte[] frame = null;
-		//int frameCapacity = 0;
-		//int farmeOffset = 0;
+		public const int MaxFrameSize = 4 * 1024 * 1024;
+
+		//true when every packet since the last marker bit has been received and buffered
+		bool synchronized = false;
+		int expectedSeqNum = 0;
+		byte[] frame = new byte[0];
+		int frameSize = 0;
 		ActionByRef<Stream> callback = null;
 
 		public MetadataFramer(Action<Stream> callback) {
 			this.callback = new ActionByRef<Stream>(callback);
 		}
 
-		//OdmPlayer.MetadataCallback metadataHandler = (buffer, size, markerBit, seqNum) => 
+		public void ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum) {
+			var packetLost = synchronized && seqNum != expectedSeqNum;
+			var oversized = synchronized && !packetLost && size > MaxFrameSize - frameSize;
+			//RTP sequence numbers are 16 bits wide
+			expectedSeqNum = (seqNum + 1) & 0xFFFF;
 
-		public unsafe void ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum) {
-			//if (!initialized) {
-			//	if (markerBit) {
-			//		expectedSeqNum = seqNum + 1;
-			//		initialized = true;
-			//	}
-			//	return;
-			//}
-			//if (expectedSeqNum != seqNum) {
-			//	//metadata corrupted
-			//	if (!markerBit) {
-			//		initialized = false;
-			//		frame = null;
-			//		return;
-			//	}
-			//	expectedSeqNum = seqNum + 1;
-			//	return;
-			//}
-			//expectedSeqNum = seqNum + 1;
-			//if (!markerBit) {
-			//	if (frame == null) {
-			//		frameCapacity = 2 * size;
-			//		frame = new Byte[frameCapacity];
-			//		farmeOffset = size;
-			//		Marshal.Copy(buffer, frame, 0, size);
-			//	} else {
-			//		//ensure capacity
-			//		if (frameCapacity < farmeOffset + size) {
-			//			//reallocate array
-			//			frameCapacity = (farmeOffset + size) * 2;
-			//			var newFrame = new byte[frameCapacity];
-			//			frame.CopyTo(newFrame, 0);
-			//			frame = newFrame;
-			//		}
-			//		Marshal.Copy(buffer, frame, farmeOffset, size);
-			//		farmeOffset += size;
-			//	}
-			//} else {
-			//	if (frame == null) {
-			//		frame = new Byte[size];
-			//		farmeOffset = size;
-			//		frameCapacity = size;
-			//		Marshal.Copy(buffer, frame, 0, size);
-			//	} else {
-			//		//ensure capacity
-			//		if (frameCapacity < farmeOffset + size) {
-			//			frameCapacity = (farmeOffset + size) * 2;
-			//			var newFrame = new byte[frameCapacity];
-			//			frame.CopyTo(newFrame, 0);
-			//			frame = newFrame;
-			//		}
-			//		Marshal.Copy(buffer, frame, farmeOffset, size);
-			//		farmeOffset += size;
-			//	}
-				using (var stream = new UnmanagedMemoryStream((byte*)buffer, size)) {
-					try {
-						callback.Invoke(stream);
-					} catch (Exception err) {
-						//swallow error
-						log.WriteError(err);
-					}
+			if (packetLost) {
+				log.WriteInfo("metadata frame discarded: RTP packet lost");
+			} else if (oversized) {
+				log.WriteInfo("metadata frame discarded: too large, or the camera doesn't set the RTP marker bit");
+			}
+			if (!synchronized || packetLost || oversized) {
+				//skip the rest of this frame, the next one starts after the marker bit
+				frameSize = 0;
+				synchronized = markerBit;
+				return;
+			}
+
+			if (frame.Length < frameSize + size) {
+				Array.Resize(ref frame, Math.Min(MaxFrameSize, (frameSize + size) * 2));
+			}
+			Marshal.Copy(buffer, frame, frameSize, size);
+			frameSize += size;
+			if (!markerBit) {
+				return;
+			}
+
+			var completeSize = frameSize;
+			frameSize = 0;
+			if (completeSize == 0) {
+				return;
+			}
+			using (var stream = new MemoryStream(frame, 0, completeSize, false)) {
+				try {
+					callback.Invoke(stream);
+				} catch (Exception err) {
+					//swallow error
+					log.WriteError(err);
 				}
-				//frame = null;
-				//frameCapacity = 0;
-				//farmeOffset = 0;
-			//}
+			}
 		}
 	}
 }
