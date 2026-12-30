@@ -1338,10 +1338,9 @@ Boolean MediaSubsession::createSourceObjects(int useSpecialRTPoffset) {
 		   ) {
 	createSimpleRTPSource = True;
 	useSpecialRTPoffset = 0;
-	if (strcmp(fCodecName, "VND.ONVIF.METADATA") == 0) {
-	  // This RTP payload format uses the RTP "M" bit to indicate the end of the content (a XML document):
-	  doNormalMBitRule = True;
-	}
+	// ODM: "VND.ONVIF.METADATA" uses the RTP "M" bit to indicate the end of the content (a XML document), but
+	// "doNormalMBitRule" stays False for it: packets are delivered one by one, and ODM's MetadataFramer joins them.
+	// (After packet loss, "SimpleRTPSource" would deliver the rest of a document as if it were complete.)
       } else if (useSpecialRTPoffset >= 0) {
 	// We don't know this RTP payload format, but try to receive
 	// it using a 'SimpleRTPSource' with the specified header offset:
