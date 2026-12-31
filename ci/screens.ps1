@@ -72,6 +72,7 @@ function Fill($uri, $user, $pass, $shot) {
     if ($null -ne $v) { $edits[$i].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }; $i++ }
   Start-Sleep -Milliseconds 300; Shot $shot; Click (Button 'Apply')
 }
+[IO.File]::WriteAllText("$app\config\VisualSettings.xml", '<VisualSettings><Theme>Dark</Theme></VisualSettings>')
 try {
   $script:p = Start-Process "$app\odm.exe" -WorkingDirectory $app -PassThru
   Start-Sleep 12; Shot '1-start'
@@ -82,7 +83,6 @@ try {
   try { Click (Button 'Login' 25); Fill $null 'founduser' 'found-pw' '5-login-dialog'; $found = $true } catch { Write-Host "LOGIN BUTTON: $_"; $found = $false }
   Start-Sleep 12; Shot '6-after-login'
   Live 'CamOwn' '7-light'
-  SetColours 'Dark' '8-dark'
   Live 'CamFound' '9-dark'
   Stop-Process -Id $p.Id -Force; Start-Sleep 2
   $log = Get-Content shots\CamOwn.log; $log | Set-Content shots\CamOwn-first-run.log

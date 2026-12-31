@@ -146,7 +146,7 @@ jobs:
         name: odm-build-zip
         path: build
         github-token: ${{ github.token }}
-        run-id: ${{ needs.build.result == 'skipped' && '0' || github.run_id }}
+        run-id: ${{ needs.build.result == 'skipped' && '52900654807' || github.run_id }}
     - name: Drive the app against simulated devices
       shell: powershell
       run: .\ci\screens.ps1
