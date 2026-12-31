@@ -118,17 +118,17 @@ namespace odm.ui.views.SectionNVT {
 				dataProcInfo.ChanToken = args.channelDescr.videoSource.token;
 
 				LoadButtons(args);
-				disposables.Add(Observable.FromEventPattern(vsSnapshot, "MouseDown").Subscribe(ev => { GetSnapshot(args); }));
+				disposables.Add(Observable.FromEventPattern(vsFrame, "MouseDown").Subscribe(ev => { GetSnapshot(args); }));
 			}
 			buttonsList.ItemsSource = Buttons;
 
 
 		}
 		void GetSnapshot(SourceViewArgs args) {
-			vsSnapshot.Source = odm.ui.Resources.loading_icon.ToBitmapSource();
+			//without a picture the frame shows a symbol, and its tooltip says why
+			vsSnapshot.Source = null;
 
-			ImageSource imgsrc = odm.ui.Resources.snapshot.ToBitmapSource();
-			vsSnapshot.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.loading);
+			vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.loading);
 
 			if (AppDefaults.visualSettings.Snapshot_IsEnabled) {
 				disposables.Add(args.odmSession.GetSnapshot(args.selectedProfileToken)
@@ -141,20 +141,20 @@ namespace odm.ui.views.SectionNVT {
 							bitmap.StreamSource = imgStream;
 							bitmap.EndInit();
 							vsSnapshot.Source = bitmap;
-							vsSnapshot.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.snapshot);
+							vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.snapshot);
 						} catch (Exception err) {
 							dbg.Error(err);
-							vsSnapshot.Source = imgsrc;
-							vsSnapshot.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.imagecorrupt);
+							vsSnapshot.Source = null;
+							vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.imagecorrupt);
 						}
 					}, err => {
 						dbg.Error(err);
-						vsSnapshot.Source = odm.ui.Resources.snapshot.ToBitmapSource();
-						vsSnapshot.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.imageloadingerror);
+						vsSnapshot.Source = null;
+						vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.imageloadingerror);
 					}));
 			} else {
-				vsSnapshot.Source = odm.ui.Resources.snapshot.ToBitmapSource();
-				vsSnapshot.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.disabled);
+				vsSnapshot.Source = null;
+				vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.disabled);
 			}
 		}
 		void CreateEmergencyButtons(SourceViewArgs args) {

@@ -11,106 +11,38 @@
 	d:DesignHeight="306" d:DesignWidth="231">
 	
 	<UserControl.Resources>
-		<Style x:Key="HideButton" TargetType="{x:Type Button}">
-			<Setter Property="Cursor" Value="Hand"/>
-			<Setter Property="Template">
-				<Setter.Value>
-					<ControlTemplate TargetType="{x:Type Button}">
-						<Border 
-							x:Name="border"
-							BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" 
-							HorizontalAlignment="Left" Background="Transparent">
-							<StackPanel Orientation="Horizontal" Margin="3">
-								<Path 
-									Data="M4,0 L0,4 L4,8" 
-									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource ForegroundHighlight}" StrokeThickness="1" VerticalAlignment="Center"/>
-								<Path 
-									Data="M4,0 L0,4 L4,8" 
-									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource ForegroundHighlight}" StrokeThickness="1" VerticalAlignment="Center"/>
-							</StackPanel>
-							<!--<Grid Margin="3">
-								<Path 
-									Data="M0,0 L8,8" 
-									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource ForegroundHighlight}" StrokeThickness="1" VerticalAlignment="Center"/>
-								<Path 
-									Data="M0,8 L8,0" 
-									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource ForegroundHighlight}" StrokeThickness="1" VerticalAlignment="Center"/>
-							</Grid>-->
-						</Border>
-						<ControlTemplate.Triggers>
-							<Trigger Property="IsMouseOver" Value="true">
-								<Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ForegroundHighlight}"/>
-							</Trigger>
-						</ControlTemplate.Triggers>
-					</ControlTemplate>
-				</Setter.Value>
-			</Setter>
-		</Style>
 		<Style x:Key="SearchTextBox" TargetType="{x:Type l:FilterTextBox}">
 			<Setter Property="Background" Value="{DynamicResource TextBoxBackground}"/>
 			<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
 			<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
 			<Setter Property="BorderThickness" Value="1"/>
-			<Setter Property="Padding" Value="2"/>
-			<Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
-			<Setter Property="HorizontalContentAlignment" Value="Left"/>
 			<Setter Property="VerticalContentAlignment" Value="Center"/>
-			<Setter Property="VerticalAlignment" Value="Center"/>
 			<Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-			<Setter Property="AllowDrop" Value="True"/>
-			<Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst"/>
-			<Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+			<Setter Property="Height" Value="30"/>
 			<Setter Property="Template">
 				<Setter.Value>
 					<ControlTemplate TargetType="{x:Type l:FilterTextBox}">
-						<Border x:Name="bd" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="2">
-							<ScrollViewer x:Name="PART_ContentHost"/>
+						<Border x:Name="bd" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="4">
+							<Grid Margin="8,0,30,0">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto"/>
+									<ColumnDefinition/>
+								</Grid.ColumnDefinitions>
+								<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE721;" Margin="0,0,6,0" Foreground="{DynamicResource ForegroundMuted}"/>
+								<TextBlock x:Name="hint" Grid.Column="1" Margin="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"
+									Text="Name, location or address" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundMuted}"/>
+								<ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center"/>
+							</Grid>
 						</Border>
 						<ControlTemplate.Triggers>
-							<DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text}" Value="">
-								<Setter Property="Background">
-									<Setter.Value>
-										<VisualBrush Stretch="None">
-											<VisualBrush.Visual>
-												<!--name, location or address-->
-												<TextBlock Text="Name, location or address" Foreground="{DynamicResource ForegroundMuted}"/>
-											</VisualBrush.Visual>
-										</VisualBrush>
-									</Setter.Value>
-								</Setter>
-							</DataTrigger>
-							<DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text}" Value="{x:Null}">
-								<Setter Property="Background">
-									<Setter.Value>
-										<VisualBrush Stretch="None">
-											<VisualBrush.Visual>
-												<TextBlock Text="Name, location or address" Foreground="{DynamicResource ForegroundMuted}"/>
-											</VisualBrush.Visual>
-										</VisualBrush>
-									</Setter.Value>
-								</Setter>
-							</DataTrigger>
-							<DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsFocused}" Value="True">
-								<Setter Property="Background">
-									<Setter.Value>
-										<VisualBrush Stretch="None">
-										</VisualBrush>
-									</Setter.Value>
-								</Setter>
-							</DataTrigger>
-							<Trigger Property="IsReadOnly" Value="True">
-								<Setter Property="Background" Value="{DynamicResource BackgroundReadOnly}"/>
-								<Setter Property="BorderBrush" Value="{DynamicResource ForegroundReadOnly}"/>
-								<Setter Property="Foreground" Value="{DynamicResource ForegroundReadOnly}"/>
+							<Trigger Property="Text" Value="">
+								<Setter TargetName="hint" Property="Visibility" Value="Visible"/>
 							</Trigger>
-							<Trigger Property="IsEnabled" Value="False">
-								<Setter Property="Background" Value="{DynamicResource BackgroundDisabled}"/>
-								<Setter Property="BorderBrush" Value="{DynamicResource ForegroundDisabled}"/>
-								<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+							<Trigger Property="Text" Value="{x:Null}">
+								<Setter TargetName="hint" Property="Visibility" Value="Visible"/>
+							</Trigger>
+							<Trigger Property="IsKeyboardFocused" Value="True">
+								<Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -118,50 +50,57 @@
 			</Setter>
 		</Style>
 	</UserControl.Resources>
-	<l:ContentColumn Title="{Binding Titles.devicesList}">
+	<l:ContentColumn Title="{Binding Titles.devicesList}" Width="264">
 		<l:ContentColumn.Header>
-			<StackPanel 
-				Margin="6,4,6,4" Orientation="Horizontal" 
-				HorizontalAlignment="Right" VerticalAlignment="Center">
-				<Button 
-					x:Name="hideButton"
-					Command="l:DeviceListView.HideCommand"
-					ToolTip="Collapse"
-					Background="Transparent"
-					Padding="0" Style="{StaticResource HideButton}" Margin="3,0,0,0"/>
-			</StackPanel>
+			<Button
+				x:Name="hideButton"
+				Command="l:DeviceListView.HideCommand"
+				ToolTip="Collapse" AutomationProperties.Name="Collapse"
+				Content="&#xE76B;" FontSize="12" Style="{DynamicResource IconButton}"
+				Margin="0,0,6,0" VerticalAlignment="Center"/>
 		</l:ContentColumn.Header>
 
 		<l:ContentColumn.Footer>
 			<DockPanel>
 				<Button DockPanel.Dock="Right"
-					HorizontalAlignment="Right" Content="{Binding Strings.refresh}" 
-					cmd:Click.Command="{Binding onRefresh}"/>
+					HorizontalAlignment="Right" AutomationProperties.Name="{Binding Strings.refresh}"
+					cmd:Click.Command="{Binding onRefresh}">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE72C;" Margin="0,0,6,0"/>
+						<TextBlock Text="{Binding Strings.refresh}"/>
+					</StackPanel>
+				</Button>
 				<Button DockPanel.Dock="Left"
 					cmd:Click.Command="{Binding onAdd}"
-					HorizontalAlignment="Left" Content="{Binding Strings.manualadd}"
-					ToolTip="Manually add"/>
+					HorizontalAlignment="Left" AutomationProperties.Name="{Binding Strings.manualadd}"
+					ToolTip="Manually add">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE710;" Margin="0,0,6,0"/>
+						<TextBlock Text="{Binding Strings.manualadd}"/>
+					</StackPanel>
+				</Button>
 			</DockPanel>
 		</l:ContentColumn.Footer>
 		<DockPanel>
-			<Grid DockPanel.Dock="Top" Name="gridFilter" HorizontalAlignment="Stretch" Background="{DynamicResource ButtonBackground}">
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition/>
-					<ColumnDefinition Width="Auto"/>
-				</Grid.ColumnDefinitions>
-				<!--<Button Name="pls" HorizontalAlignment="Stretch" Height="0"/>-->
-				<TextBox Margin="4,1,0,0" VerticalAlignment="Center"/>
-				<l:FilterTextBox Margin="4,1,0,0" x:Name="valueFilter" 
-						 VerticalAlignment="Center"
-						 Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource SearchTextBox}">
-				</l:FilterTextBox>
-				<Button Margin="4,1,2,2" 
-						Grid.Column="1" 
-						Name="btnresetFilter" 
-						Content="{Binding BtnStrings.cancel}"/>
+			<Grid DockPanel.Dock="Top" Name="gridFilter" Margin="8,0,8,6">
+				<l:FilterTextBox x:Name="valueFilter"
+					AutomationProperties.Name="Name, location or address"
+					Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SearchTextBox}"/>
+				<Button Name="btnresetFilter" HorizontalAlignment="Right" Margin="0,0,2,0"
+					Content="&#xE711;" Width="26" Height="26" FontSize="10"
+					ToolTip="Clear" AutomationProperties.Name="Clear">
+					<Button.Style>
+						<Style TargetType="{x:Type Button}" BasedOn="{StaticResource IconButton}">
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding Text, ElementName=valueFilter}" Value="">
+									<Setter Property="Visibility" Value="Collapsed"/>
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</Button.Style>
+				</Button>
 			</Grid>
-			<l:DeviceListControl 
-				MaxWidth="350"
+			<l:DeviceListControl
 				x:Name="deviceList"
 				selectedDevice="{Binding SelectedDevice, Mode=TwoWay}" 
 				devices="{Binding DisplayDevices}"/>

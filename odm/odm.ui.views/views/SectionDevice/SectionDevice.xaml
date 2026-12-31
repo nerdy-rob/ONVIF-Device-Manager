@@ -11,18 +11,17 @@
 	xmlns:cmd="clr-namespace:Microsoft.Practices.Prism.Commands;assembly=Microsoft.Practices.Prism"
 	mc:Ignorable="d">
 
-	<ContentControl
-        MinWidth="200" 
-		VerticalAlignment="Stretch" HorizontalAlignment="Left" MaxWidth="320"
-		x:Name="content">
-		<DockPanel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-			<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="2,1,2,2">
-				<!--(device pictures and the ONVIF logo are drawn for a white background)-->
-				<Border Background="White" CornerRadius="3" Margin="3" VerticalAlignment="Center">
-					<Image Name="devImage" Height="128" Width="128" HorizontalAlignment="Center" Stretch="Uniform" VerticalAlignment="Center"/>
-				</Border>
-            <ctrl:BtnListBox x:Name="buttonsList" HorizontalAlignment="Left" Margin="3,0,3,3" Style="{DynamicResource links}"/>
+	<StackPanel x:Name="content" Margin="0,0,0,8">
+		<DockPanel Margin="12,0,12,10">
+			<!--(device pictures and the ONVIF logo are drawn for a white background)-->
+			<Border DockPanel.Dock="Left" Background="White" CornerRadius="4" BorderBrush="{DynamicResource Divider}" BorderThickness="1" Padding="4" Margin="0,0,10,0">
+				<Image Name="devImage" Height="40" Width="56" Stretch="Uniform"/>
+			</Border>
+			<StackPanel VerticalAlignment="Center">
+				<TextBlock x:Name="deviceModel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+				<TextBlock x:Name="manufacturer" FontSize="12" Foreground="{DynamicResource ForegroundMuted}" TextTrimming="CharacterEllipsis"/>
 			</StackPanel>
 		</DockPanel>
-	</ContentControl>
+		<ctrl:BtnListBox x:Name="buttonsList" Style="{DynamicResource links}"/>
+	</StackPanel>
 </UserControl>

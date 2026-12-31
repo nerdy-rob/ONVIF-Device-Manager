@@ -183,7 +183,7 @@
         <string name="loginButton" value="Log in"/>
         <string name="logoutButton" value="Log out"/>
         <string name="remember" value="Remember"/>
-        <string name="loggedAs" value="You logged in as"/>
+        <string name="loggedAs" value="Shared login:"/>
     </module>
     <module name="LocalTitles" namespace="odm.ui">
         <string name="webPage" value="Web page" />

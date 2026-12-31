@@ -214,8 +214,11 @@ namespace odm.ui.viewModels {
 		}
 
 		void TryManualSessionWithCredentials(DeviceDescriptionHolder devHolder,
-			List<System.Net.NetworkCredential> creds, int index) {
-			if (index >= creds.Count) return;
+			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking) {
+			if (index >= creds.Count) {
+				devHolder.SetState(failure);
+				return;
+			}
 			var factory = new NvtSessionFactory(creds[index]);
 			IdentitySubscriptions.Add(factory.CreateSession(devHolder.Uris)
 				.ObserveOnCurrentDispatcher()
@@ -231,11 +234,12 @@ namespace odm.ui.viewModels {
 								_deviceFactories[devHolder] = factory;
 								devHolder.Account = creds[index];
 								devHolder.Init(mod);
+								devHolder.SetState(DeviceState.Online);
 							}, err => {
-								TryManualSessionWithCredentials(devHolder, creds, index + 1);
+								TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)));
 							}));
 				}, err => {
-					TryManualSessionWithCredentials(devHolder, creds, index + 1);
+					TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable));
 				}));
 		}
 		/// <summary>
@@ -244,6 +248,7 @@ namespace odm.ui.viewModels {
 		void PrepareLogin(DeviceDescriptionHolder devHolder) {
 			var own = DeviceLogins.ToNetworkCredential(DeviceLogins.Find(devHolder.Uris));
 			devHolder.Account = own ?? GetCurrentAccount();
+			devHolder.SetState(DeviceState.Checking);
 			if (own != null)
 				_deviceFactories[devHolder] = new NvtSessionFactory(own);
 		}
@@ -469,8 +474,11 @@ namespace odm.ui.viewModels {
 		}
 
 		void TrySessionWithCredentials(DeviceDescriptionHolder devHolder, bool publishEvent,
-			List<System.Net.NetworkCredential> creds, int index) {
-			if (index >= creds.Count) return;
+			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking) {
+			if (index >= creds.Count) {
+				devHolder.SetState(failure);
+				return;
+			}
 			var factory = new NvtSessionFactory(creds[index]);
 			IdentitySubscriptions.Add(factory.CreateSession(devHolder.Uris)
 				.ObserveOnCurrentDispatcher()
@@ -486,16 +494,17 @@ namespace odm.ui.viewModels {
 								_deviceFactories[devHolder] = factory;
 								devHolder.Account = creds[index];
 								devHolder.Init(mod);
+								devHolder.SetState(DeviceState.Online);
 								if (publishEvent) {
 									DeviceSelectedPublish(devHolder, factory);
 								}
 							}, err => {
 								// Auth failed — try next credential
-								TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1);
+								TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)));
 							}));
 				}, err => {
 					// Connection failed — try next credential
-					TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1);
+					TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable));
 				}));
 		}
 

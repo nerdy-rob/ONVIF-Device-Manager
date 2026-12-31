@@ -6,7 +6,7 @@
              xmlns:c="clr-namespace:odm.ui.controls"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
-    <c:ContentColumn x:Name="parent" VerticalAlignment="Stretch">
+    <c:ContentColumn x:Name="parent" Width="248" VerticalAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden">
             <DockPanel>
                 <ContentControl DockPanel.Dock="Top" Name="devicePanel" VerticalAlignment="Top"/>

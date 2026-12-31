@@ -6,12 +6,24 @@
              xmlns:ctrl="clr-namespace:odm.ui.controls"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
-    <Grid Name="content">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="134"/>
-            <ColumnDefinition/>
-        </Grid.ColumnDefinitions>
-        <Image Cursor="Hand" Name="vsSnapshot" Height="128" Width="128" HorizontalAlignment="Center" Stretch="Uniform" VerticalAlignment="Center" Margin="0,3" />
-        <ctrl:BtnListBox Grid.Column="1" x:Name="buttonsList" HorizontalAlignment="Left" Margin="3,0,3,3" Style="{DynamicResource links}"/>
-    </Grid>
+	<StackPanel Name="content" Margin="0,0,0,8">
+		<Border Name="vsFrame" Margin="12,0,12,8" MinHeight="90" Cursor="Hand" CornerRadius="4" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Divider}" BorderThickness="1">
+			<Grid>
+				<TextBlock Text="&#xEB9F;" FontSize="28" Foreground="{DynamicResource StatusUnknown}">
+					<TextBlock.Style>
+						<Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Icon}">
+							<Setter Property="Visibility" Value="Collapsed"/>
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding Source, ElementName=vsSnapshot}" Value="{x:Null}">
+									<Setter Property="Visibility" Value="Visible"/>
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</TextBlock.Style>
+				</TextBlock>
+				<Image Name="vsSnapshot" MaxHeight="150" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+			</Grid>
+		</Border>
+		<ctrl:BtnListBox x:Name="buttonsList" Style="{DynamicResource links}"/>
+	</StackPanel>
 </UserControl>

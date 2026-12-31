@@ -10,13 +10,13 @@
         <Grid.Resources>
             <ObjectDataProvider x:Key="Strings" MethodName="GetInstance" ObjectType="{x:Type uiloc:LocalButtons}"/>
             <Style x:Key="SectionHeader"  TargetType="{x:Type ToggleButton}">
-                <Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundHeader}"/>
-                <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundHighlight}"/>
+                <Setter Property="Background" Value="{DynamicResource ResourceKey=Surface}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundMuted}"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
-                <Setter Property="Padding" Value="6,3"/>
+                <Setter Property="Padding" Value="12,9"/>
                 <Setter Property="Border.CornerRadius" Value="0"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -27,7 +27,7 @@
 						            CornerRadius="{TemplateBinding Border.CornerRadius}"
 						            Background="{TemplateBinding Background}">
                                 <ContentPresenter
-                                    TextBlock.FontWeight="Bold"
+                                    TextBlock.FontWeight="SemiBold"
 							        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
 							        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
 							        Margin="{TemplateBinding Padding}"/>
@@ -37,7 +37,7 @@
                 </Setter>
                 <Style.Triggers>
                     <Trigger Property="IsEnabled" Value="False">
-                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundDisabled}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=Foreground}"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=BackgroundDisabled}"/>
                         <Setter Property="Background" Value="{DynamicResource Surface}"/>
                     </Trigger>
@@ -46,15 +46,15 @@
                             <Condition Property="IsMouseOver" Value="True"/>
                             <Condition Property="IsChecked" Value="False"/>
                         </MultiTrigger.Conditions>
-                        <Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundHeaderSelected}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundHighlight}"/>
+                        <Setter Property="Background" Value="{DynamicResource ResourceKey=ItemHover}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundMuted}"/>
                     </MultiTrigger>
                     <MultiTrigger>
                         <MultiTrigger.Conditions>
                             <Condition Property="IsChecked" Value="True"/>
                         </MultiTrigger.Conditions>
-                        <Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundHeaderChecked}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundPressed}"/>
+                        <Setter Property="Background" Value="{DynamicResource ResourceKey=Surface}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource ResourceKey=Foreground}"/>
                     </MultiTrigger>
                 </Style.Triggers>
             </Style>
@@ -63,12 +63,15 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
         <DockPanel>
-            <Grid Name="refreshPanel" DockPanel.Dock="Right" Background="{DynamicResource ResourceKey=BackgroundHeaderChecked}">
-                <Button Name="btnRefresh" Margin="3,2,3,2" Content="{Binding Path=refresh, Source={StaticResource Strings}}"/>
+            <Grid Name="refreshPanel" DockPanel.Dock="Right" Background="{DynamicResource ResourceKey=Surface}">
+                <Button Name="btnRefresh" Margin="0,0,8,0" Content="&#xE72C;" Style="{DynamicResource IconButton}"
+                        ToolTip="{Binding Path=refresh, Source={StaticResource Strings}}" AutomationProperties.Name="{Binding Path=refresh, Source={StaticResource Strings}}"/>
             </Grid>
             <ToggleButton Name="header" Style="{StaticResource SectionHeader}"/>
         </DockPanel>
+        </Border>
         <ContentControl Name="content" Grid.Row="1"/>
     </Grid>
 </UserControl>

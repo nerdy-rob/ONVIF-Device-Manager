@@ -83,6 +83,24 @@ namespace odm.ui.core {
         /// <summary>The login that opened this device, or the first one to try. Null means anonymous.</summary>
         public System.Net.NetworkCredential Account { get; set; }
 
+        /// <summary>Whether the device answered at the last refresh, and to which login.</summary>
+        public void SetState(DeviceState state) {
+            State = state;
+            StatusText = DeviceStates.Describe(state, !DeviceLogins.Find(Uris).IsAnonymous, Account == null);
+        }
+        public DeviceState State {
+            get { return (DeviceState)GetValue(StateProperty); }
+            private set { SetValue(StateProperty, value); }
+        }
+        public static readonly DependencyProperty StateProperty =
+            DependencyProperty.Register("State", typeof(DeviceState), typeof(DeviceDescriptionHolder));
+        public string StatusText {
+            get { return (string)GetValue(StatusTextProperty); }
+            private set { SetValue(StatusTextProperty, value); }
+        }
+        public static readonly DependencyProperty StatusTextProperty =
+            DependencyProperty.Register("StatusText", typeof(string), typeof(DeviceDescriptionHolder));
+
         public Uri[] Uris { get; set; }
         public string Address {
             get { return (string)GetValue(AddressProperty); }
