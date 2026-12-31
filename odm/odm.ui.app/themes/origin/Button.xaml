@@ -75,17 +75,12 @@
 	</Style>
 
 	<Style x:Key="ButtonLeft" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-		<Setter Property="Border.CornerRadius" Value="4,0,0,4"/>
-		<Setter Property="Margin" Value="0,0,2,0"/>
+		<Setter Property="Margin" Value="0,0,6,0"/>
 	</Style>
 	<Style x:Key="ButtonRight" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-		<Setter Property="Border.CornerRadius" Value="0,4,4,0"/>
-		<!--<Setter Property="BorderThickness" Value="0,1,1,1"/>-->
 	</Style>
 	<Style x:Key="ButtonMiddle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-		<Setter Property="Margin" Value="0,0,2,0"/>
-		<Setter Property="Border.CornerRadius" Value="0"/>
-		<!--<Setter Property="BorderThickness" Value="0,1,1,1"/>-->
+		<Setter Property="Margin" Value="0,0,6,0"/>
 	</Style>
 
     <Style x:Key="ImageButton"  TargetType="{x:Type Button}">

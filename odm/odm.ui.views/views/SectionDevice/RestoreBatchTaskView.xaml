@@ -39,7 +39,7 @@
                       HorizontalScrollBarVisibility="Auto" 
                       VerticalScrollBarVisibility="Auto">
             <StackPanel Orientation="Vertical">
-                <Rectangle Grid.Row="3" Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" SnapsToDevicePixels="True"/>
+                <Rectangle Grid.Row="3" Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" SnapsToDevicePixels="True"/>
                 <ListBox Margin="3" Name="devicesList"
                          MinHeight="150"
                          MaxHeight="500"

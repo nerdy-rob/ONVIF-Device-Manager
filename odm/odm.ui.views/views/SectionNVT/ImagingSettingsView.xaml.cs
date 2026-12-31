@@ -445,7 +445,7 @@ namespace odm.ui.activities {
 			Grid.SetColumn(text, 1);
 			Grid.SetRow(slider, row);
 			Grid.SetColumn(slider, 2);
-			imagingSettings.RowDefinitions.Add(new RowDefinition());
+			imagingSettings.RowDefinitions.Add(new RowDefinition() { Height = GridLength.Auto });
 			imagingSettings.Children.Add(slider);
 			imagingSettings.Children.Add(label);
 			imagingSettings.Children.Add(text);
@@ -456,6 +456,8 @@ namespace odm.ui.activities {
 			var row = imagingSettings.RowDefinitions.Count;
 			var combo = new ComboBox() {
 				SelectedValue = value,
+				Width = 150,
+				Margin = new Thickness(0, 2, 0, 2),
 				VerticalAlignment = VerticalAlignment.Center,
 				HorizontalAlignment = HorizontalAlignment.Left
 			};
@@ -469,7 +471,7 @@ namespace odm.ui.activities {
 			Grid.SetColumn(label, 0);
 			Grid.SetRow(combo, row);
 			Grid.SetColumn(combo, 2);
-			imagingSettings.RowDefinitions.Add(new RowDefinition());
+			imagingSettings.RowDefinitions.Add(new RowDefinition() { Height = GridLength.Auto });
 			imagingSettings.Children.Add(combo);
 			imagingSettings.Children.Add(label);
 			return combo;

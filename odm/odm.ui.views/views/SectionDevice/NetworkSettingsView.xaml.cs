@@ -6,6 +6,7 @@ using Microsoft.FSharp.Control;
 using Microsoft.Practices.Prism.Commands;
 using Microsoft.Practices.Unity;
 using odm.infra;
+using odm.ui.core;
 using odm.ui.controls;
 using onvif.services;
 using utils;
@@ -56,6 +57,12 @@ namespace odm.ui.activities {
 							model.useHostFromDhcp = false;
 						}
 						GetProtocolData();
+						var moves = model.dhcp != model.origin.dhcp
+							|| !model.dhcp && (model.ip != model.origin.ip || model.subnet != model.origin.subnet || model.gateway != model.origin.gateway);
+						if (moves && !Confirm.Ask("Change the network settings of this device?\n\nWith wrong values it can't be reached over the network any more. "
+							+ "At a new address it has to be found or added again.")) {
+							return;
+						}
 						Success(new Result.Apply(model));
 					} catch (Exception err) {
 						Success(new Result.ValidationFailed(model, new Exception("some fields contains invalid values", err)));
@@ -82,22 +89,22 @@ namespace odm.ui.activities {
 		}
 
 		void Localization() {
-			dhcpCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.dhcp);
-			dnsCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.dns);
+			dhcpCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.dhcp);
+			dnsCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.dns);
 			//dnsFromDhcpCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.dnsFromDhcp);
-			gatewayCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.gateway);
-			ipAddressCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.ipAddress);
-			ipMaskCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.ipMask);
-			ntpCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.ntp);
+			gatewayCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.gateway);
+			ipAddressCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.ipAddress);
+			ipMaskCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.ipMask);
+			ntpCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.ntp);
 			//ntpFromDhcpCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.ntpFromDhcp);
 			applyButton.CreateBinding(Button.ContentProperty, ButtonsLocales, x => x.apply);
 			cancelButton.CreateBinding(Button.ContentProperty, ButtonsLocales, x => x.cancel);
-			zeroCaption.CreateBinding(TextBlock.TextProperty, Strings, x => x.zeroCaption);
-			captionPortsHttp.CreateBinding(TextBlock.TextProperty, Strings, s => s.portsHttp);
-			captionPortsHttps.CreateBinding(TextBlock.TextProperty, Strings, s => s.portsHttps);
-			captionPortsRtsp.CreateBinding(TextBlock.TextProperty, Strings, s => s.portsRtsp);
-			hostCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.hostName);
-			discoveryModeCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.discoveryMode);
+			zeroCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.zeroCaption);
+			captionPortsHttp.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.portsHttp);
+			captionPortsHttps.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.portsHttps);
+			captionPortsRtsp.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.portsRtsp);
+			hostCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.hostName);
+			discoveryModeCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.discoveryMode);
 		}
 
 		private static Tuple<bool, string> GetProtocolPorts(NetworkProtocol[] protocols, NetworkProtocolType protocolType) {
@@ -228,7 +235,6 @@ namespace odm.ui.activities {
 			if (model.discoveryModeSupported) {
 				discoveryModeValue.CreateBinding(ComboBox.SelectedValueProperty, model, x => x.discoveryMode, (m, v) => m.discoveryMode = v);
 			} else {
-				discoveryModeValue.Visibility = Visibility.Collapsed;
 				discoveryModeCaption.Visibility = Visibility.Collapsed;
 			}
 		}

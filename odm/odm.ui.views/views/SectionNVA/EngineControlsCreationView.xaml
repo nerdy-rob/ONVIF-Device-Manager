@@ -20,7 +20,7 @@
 
         <Rectangle 
 			Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			Height="1" Fill="{DynamicResource Divider}"/>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
@@ -46,7 +46,7 @@
 
         <Rectangle 
 			Grid.Row="3" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			Height="1" Fill="{DynamicResource Divider}"/>
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button 
 				Name="btnFinish"

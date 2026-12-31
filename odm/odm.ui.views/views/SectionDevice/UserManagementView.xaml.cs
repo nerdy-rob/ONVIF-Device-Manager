@@ -6,6 +6,7 @@ using Microsoft.Practices.Prism.Commands;
 using Microsoft.Practices.Unity;
 using Microsoft.Win32;
 using odm.infra;
+using odm.ui.core;
 using odm.ui.views;
 using utils;
 
@@ -55,7 +56,11 @@ namespace odm.ui.activities {
 				() => true
 			);
 			var deleteUserCommand = new DelegateCommand(
-				() => Success(new Result.DeleteUser(model)),
+				() => {
+					if (Confirm.Ask("Delete the user \"" + model.selection.username + "\" from this device?\n\nAnything that signs in with it, such as a recorder, will lose access.")) {
+						Success(new Result.DeleteUser(model));
+					}
+				},
 				() => model.selection != null
 			);
 			var modifyUserCommand = new DelegateCommand(
@@ -109,10 +114,6 @@ namespace odm.ui.activities {
 
 		public void Dispose() {
 			Cancel();
-		}
-
-		private void usersList_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-
 		}
 
 	}

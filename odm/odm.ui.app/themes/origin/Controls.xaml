@@ -6,7 +6,7 @@
 
 	<Style TargetType="{x:Type GroupBox}">
 		<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
-		<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
 		<Setter Property="BorderThickness" Value="1"/>
 		<Setter Property="Padding" Value="6"/>
 		<Setter Property="Template">
@@ -15,11 +15,11 @@
 					<DockPanel SnapsToDevicePixels="True">
 						<ContentPresenter
 							DockPanel.Dock="Top" ContentSource="Header" RecognizesAccessKey="True"
-							TextBlock.FontWeight="Bold" Margin="1,2,0,3"/>
+							TextBlock.FontWeight="SemiBold" Margin="1,2,0,3"/>
 						<Border
 							Background="{TemplateBinding Background}"
 							BorderBrush="{TemplateBinding BorderBrush}"
-							BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
+							BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
 							<ContentPresenter Margin="{TemplateBinding Padding}"/>
 						</Border>
 					</DockPanel>
