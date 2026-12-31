@@ -47,12 +47,12 @@
 			</StackPanel>
 		</DockPanel>
 
-		<!--What is going on?-->
-		<Border Grid.Row="1" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Divider}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,4">
+		<!--What is going on? The height is fixed, so that what is below doesn't move whenever something starts or ends.-->
+		<Border Grid.Row="1" Height="98" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Divider}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,4">
 			<DockPanel>
 				<TextBlock x:Name="activeHeader" DockPanel.Dock="Top" FontWeight="SemiBold"/>
 				<TextBlock x:Name="nothingActive" DockPanel.Dock="Top" Style="{StaticResource muted}" Text="Nothing that the device has reported as started."/>
-				<ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="96">
+				<ScrollViewer VerticalScrollBarVisibility="Auto">
 					<ItemsControl x:Name="activeList" Focusable="False">
 						<ItemsControl.ItemTemplate>
 							<DataTemplate>
