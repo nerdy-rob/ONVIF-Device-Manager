@@ -437,9 +437,9 @@
         <string name="startExpanded" value="Start view expanded" />
         <string name="streaming" value="Streaming" />
         <string name="analytics" value="Analytics" />
-        <string name="applicationName" value="ONVIF Device Manager" />
-        <string name="aboutTitle" value="About ONVIF Device Manager" />
-        <string name="aboutCommon" value="Copyright 2011 Synesis &#169;  ONVIF Device Manager is a free software distributed under the GNU General Public License." />
+        <string name="applicationName" value="OnvifLens" />
+        <string name="aboutTitle" value="About OnvifLens" />
+        <string name="aboutCommon" value="OnvifLens is a modified version of ONVIF Device Manager. Copyright 2011 Synesis &#169;  ONVIF Device Manager is a free software distributed under the GNU General Public License." />
         <string name="aboutRus" value="LLC Synesis Russia, 119019, Moscow Gogolevskiy bulvard, dom 2/18/1, stroenie 1" />
         <string name="aboutBelarus" value="LLC Synesis Belarus, 220043, Minsk pr.-t Nezavisimosti, d. 95, zd. 12, kom. 316" />
         <string name="aboutBelarusPhone" value="+375 (17) 281-77-85" />

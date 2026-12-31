@@ -8,9 +8,9 @@ using System.Windows.Markup;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("odm")]
-[assembly: AssemblyProduct("odm")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("OnvifLens")]
+[assembly: AssemblyProduct("OnvifLens")]
+[assembly: AssemblyDescription("Modified version of ONVIF Device Manager")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyTrademark("")]
 //[assembly: AssemblyCulture("")]

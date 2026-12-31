@@ -111,7 +111,7 @@ jobs:
       shell: pwsh
       run: |
         $required = @(
-          "build\odm.exe",
+          "build\OnvifLens.exe",
           "build\odm.player.net.dll",
           "build\odm.player.host.exe",
           "build\odm.player.media.dll",
@@ -184,14 +184,14 @@ jobs:
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: odm-build-zip
+        name: onviflens-build-zip
         path: build/
 
     - name: Upload installer
       uses: actions/upload-artifact@v4
       with:
-        name: odm-installer
-        path: odm.setup/Release/odm.setup.msi
+        name: onviflens-installer
+        path: odm.setup/Release/OnvifLens.setup.msi
 
     - name: Create GitHub release
       if: startsWith(github.ref, 'refs/tags/v')
@@ -199,5 +199,5 @@ jobs:
       with:
         generate_release_notes: true
         files: |
-          odm.setup/Release/odm.setup.msi
+          odm.setup/Release/OnvifLens.setup.msi
 

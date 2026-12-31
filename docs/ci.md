@@ -23,11 +23,11 @@ Steps run in this sequence — order matters because later steps depend on earli
 | Run tests | `vstest.console.exe` — runs offline tests only; integration tests skip via `Assert.Inconclusive` |
 | Collect artifacts | `package.bat` — stages `build/` directory |
 | Verify required DLLs | PowerShell check that all required binaries are present in `build/` |
-| Upload zip artifact | `actions/upload-artifact@v4` — uploads `build/` as `odm-build-zip` |
+| Upload zip artifact | `actions/upload-artifact@v4` — uploads `build/` as `onviflens-build-zip` |
 | Strip PDB files | Removes `*.pdb` from MSI source dirs (not from zip) |
 | DisableOutOfProcBuild | Runs `DisableOutOfProcBuild.exe` — required for vdproj builds |
 | Build installer | `devenv odm.sln /Build "Release|x64" /Project odm.setup` |
-| Upload installer | `actions/upload-artifact@v4` — uploads MSI as `odm-installer` |
+| Upload installer | `actions/upload-artifact@v4` — uploads MSI as `onviflens-installer` |
 
 ---
 
@@ -64,12 +64,12 @@ $verInfo = "3.0.$run+$hash"           (e.g. 3.0.42+b7ee223)
 
 ## Artifact Structure
 
-### `odm-build-zip` (zip of `build/`)
+### `onviflens-build-zip` (zip of `build/`)
 
 All runtime files including PDBs. Intended for local test deploys and debugging.
 
 Required files (verified by CI, build fails if missing):
-- `build/odm.exe`
+- `build/OnvifLens.exe`
 - `build/odm.player.net.dll`
 - `build/odm.player.host.exe`
 - `build/odm.player.media.dll`
@@ -79,7 +79,7 @@ Required files (verified by CI, build fails if missing):
 - `build/swscale-8.dll`
 - `build/swresample-5.dll`
 
-### `odm-installer` (`odm.setup/Release/odm.setup.msi`)
+### `onviflens-installer` (`odm.setup/Release/OnvifLens.setup.msi`)
 
 PDB-stripped MSI. Triggers a major upgrade on any machine with a prior ODM install (`2.x` or any earlier `3.0.x` build).
 

@@ -49,7 +49,7 @@ Build must complete with 0 errors before continuing.
 powershell -Command "& 'C:\akhil\git\ONVIF-Device-Manager\deploy.ps1'"
 ```
 
-(`deploy.ps1` wraps the package.bat logic using `Copy-Item /Y` — it prints the timestamp of `build\odm.exe` on success.)
+(`deploy.ps1` wraps the package.bat logic using `Copy-Item /Y` — it prints the timestamp of `build\OnvifLens.exe` on success.)
 
 ### Step 5 — Launch
 
