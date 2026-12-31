@@ -12,7 +12,7 @@
 	<SolidColorBrush x:Key="Background" Color="#FFFFFFFF"/>
 	<SolidColorBrush x:Key="Foreground" Color="#FF1D2530"/>
 	<SolidColorBrush x:Key="ForegroundMuted" Color="#FF5C6775"/>
-	<SolidColorBrush x:Key="ButtonBorder" Color="#FFA9B4C0"/>
+	<SolidColorBrush x:Key="ButtonBorder" Color="#FFC4CCD6"/>
 	<SolidColorBrush x:Key="ButtonBackground" Color="#FFE3E8EE"/>
 	<SolidColorBrush x:Key="ButtonBackgroundDark" Color="#FFDCE3EB"/>
 	<SolidColorBrush x:Key="ButtonForeground" Color="#FF1D2530"/>
@@ -38,6 +38,17 @@
 	<SolidColorBrush x:Key="ErrorForeground" Color="#FFB3261E"/>
 	<SolidColorBrush x:Key="LinkForeground" Color="#FF1F5E99"/>
 	<SolidColorBrush x:Key="LinkForegroundHighlight" Color="#FF123F6B"/>
+	<SolidColorBrush x:Key="Divider" Color="#FFE1E5EA"/>
+	<SolidColorBrush x:Key="ButtonHover" Color="#FFD6DEE7"/>
+	<SolidColorBrush x:Key="ButtonDown" Color="#FFC6D0DB"/>
+	<SolidColorBrush x:Key="ItemHover" Color="#FFEEF2F6"/>
+	<SolidColorBrush x:Key="Selected" Color="#FFE1EDF9"/>
+	<SolidColorBrush x:Key="Accent" Color="#FF2F6DA8"/>
+	<SolidColorBrush x:Key="AccentText" Color="#FF1F5E99"/>
+	<SolidColorBrush x:Key="StatusOnline" Color="#FF2E8B57"/>
+	<SolidColorBrush x:Key="StatusRefused" Color="#FF9A5B00"/>
+	<SolidColorBrush x:Key="StatusOffline" Color="#FFB3261E"/>
+	<SolidColorBrush x:Key="StatusUnknown" Color="#FF8A94A0"/>
 
 	<!--for controls that keep the Windows template-->
 	<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFFFF"/>

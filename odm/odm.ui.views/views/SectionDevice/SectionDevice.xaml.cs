@@ -97,6 +97,8 @@ namespace odm.ui.views {
 
 			odmSession = new OdmSession(args.nvtSession);
 
+			deviceModel.Text = args.deviceModel;
+			manufacturer.Text = args.manufacturer;
 			InitDeviceImage(args);
 			LoadButtons(args);
 			EventsSubscription(args);

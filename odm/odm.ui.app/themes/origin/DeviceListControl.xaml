@@ -12,77 +12,73 @@
 
 						<ListBox.ItemTemplate>
 							<DataTemplate>
-								<DockPanel MaxWidth="300" MinWidth="220">
-									<!--<StackPanel Margin="6">
-										<Rectangle Margin="0,0,0,6" Width="30" Height="30" Stroke="{StaticResource BorderBrush}"/>
-									</StackPanel>-->
-									<Grid>
-										<Grid.RowDefinitions>
-											<RowDefinition/>
-											<RowDefinition/>
-										</Grid.RowDefinitions>
-										<TextBlock Grid.Row="0" Margin="6,4,6,6" Text="{Binding Name}" FontSize="12" FontWeight="Bold"/>
-										<Grid Grid.Row="1" Margin="6,0,6,4">
-											<Grid.Resources>
-												<BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
-											</Grid.Resources>
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="Auto"/>
-												<ColumnDefinition/>
-											</Grid.ColumnDefinitions>
-											<Grid.RowDefinitions>
-												<RowDefinition/>
-												<RowDefinition/>
-												<RowDefinition/>
-												<RowDefinition/>
-											</Grid.RowDefinitions>
-											<TextBlock Margin="6,0,0,0" Grid.Column="1" Grid.Row="0" Text="{Binding Firmware}"/>
-											<TextBlock Margin="6,0,0,0" Grid.Column="1" Grid.Row="1" Text="{Binding Address}"/>
-											<TextBlock Margin="6,0,0,0" Grid.Column="1" Grid.Row="2" Text="{Binding Location}"/>
-                                            
-											<TextBlock Grid.Column="0" Grid.Row="0" Text="Firmware" FontWeight="Bold"/>
-                                            <TextBlock Grid.Column="0" Grid.Row="1" Text="Address" FontWeight="Bold"/>
-                                            <TextBlock Grid.Column="0" Grid.Row="2" Text="Location" FontWeight="Bold"/>
-
-											<Border CornerRadius="4" VerticalAlignment="Center"
-													Background="{DynamicResource Surface}" 
-													Visibility="{Binding IsManual, Converter={StaticResource BoolToVisConverter}}"
-													Grid.Row="3" Grid.Column="0">
-												<Label Content="Manual"
-													   HorizontalContentAlignment="Center"
-													   Padding="4,1"
-													   FontSize="12"
-														Foreground="{DynamicResource ForegroundMuted}" 
-														FontWeight="Bold" />
-											</Border>
-											
-											<DockPanel 
-												Visibility="{Binding IsManual, Converter={StaticResource BoolToVisConverter}}"
-												Grid.Column="1" 
-												Grid.Row="3" 
-												HorizontalAlignment="Right">
-												
-												<Button
-													Command="{Binding deleteDevice}"
-													Margin="1" DockPanel.Dock="Right" Content="Delete" Padding="8,2"/>
-												<Button
-													Command="{Binding editDeviceUri}"
-													Margin="1" DockPanel.Dock="Right"  Content="Edit" Padding="8,2"/>
-											</DockPanel>
-
-											<Button x:Name="btnLogin"
-												Command="{Binding editDeviceLogin}"
-												Grid.Column="1"
-												Grid.Row="3"
-												HorizontalAlignment="Right"
-												ToolTip="Set a separate username and password for this device"
-												Margin="1" Content="Login" Padding="8,2"/>
-										</Grid>
-									</Grid>
-								</DockPanel>
+								<Grid Margin="10,8,4,8" Background="Transparent">
+									<Grid.ToolTip>
+										<StackPanel>
+											<TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+											<TextBlock Text="{Binding StatusText}"/>
+											<TextBlock Text="{Binding Manufacturer}"/>
+											<TextBlock Text="{Binding DeviceModel}"/>
+											<TextBlock Text="{Binding Firmware, StringFormat='Firmware {0}'}"/>
+										</StackPanel>
+									</Grid.ToolTip>
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto"/>
+										<ColumnDefinition/>
+										<ColumnDefinition Width="Auto"/>
+									</Grid.ColumnDefinitions>
+									<Ellipse x:Name="dot" Width="9" Height="9" Margin="0,5,9,0" VerticalAlignment="Top" Fill="{DynamicResource StatusUnknown}"/>
+									<StackPanel Grid.Column="1">
+										<TextBlock x:Name="name" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+										<DockPanel Margin="0,2,0,0">
+											<TextBlock x:Name="address" DockPanel.Dock="Left" Text="{Binding Address}" FontSize="12" Foreground="{DynamicResource ForegroundMuted}"/>
+											<TextBlock x:Name="location" Text="{Binding Location, StringFormat=', {0}'}" FontSize="12" Foreground="{DynamicResource ForegroundMuted}" TextTrimming="CharacterEllipsis"/>
+										</DockPanel>
+										<TextBlock x:Name="status" Margin="0,2,0,0" Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource ForegroundMuted}" TextTrimming="CharacterEllipsis"/>
+									</StackPanel>
+									<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+										<Button x:Name="btnLogin" Style="{DynamicResource IconButton}" Content="&#xE8D7;"
+											Command="{Binding editDeviceLogin}" AutomationProperties.Name="Login"
+											ToolTip="Set a separate username and password for this device"/>
+										<Button x:Name="btnEdit" Style="{DynamicResource IconButton}" Content="&#xE70F;"
+											Command="{Binding editDeviceUri}" AutomationProperties.Name="Edit" ToolTip="Edit address and login"/>
+										<Button x:Name="btnDelete" Style="{DynamicResource IconButton}" Content="&#xE74D;"
+											Command="{Binding deleteDevice}" AutomationProperties.Name="Delete" ToolTip="Remove from the list"/>
+									</StackPanel>
+								</Grid>
 								<DataTemplate.Triggers>
 									<DataTrigger Binding="{Binding IsManual}" Value="True">
 										<Setter TargetName="btnLogin" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding IsManual}" Value="False">
+										<Setter TargetName="btnEdit" Property="Visibility" Value="Collapsed"/>
+										<Setter TargetName="btnDelete" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+									<!--a device that hasn't answered yet has no name-->
+									<DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+										<Setter TargetName="name" Property="Text" Value="{Binding Address}"/>
+										<Setter TargetName="address" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding Location}" Value="{x:Null}">
+										<Setter TargetName="location" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding Location}" Value="">
+										<Setter TargetName="location" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding State}" Value="Online">
+										<Setter TargetName="dot" Property="Fill" Value="{DynamicResource StatusOnline}"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding State}" Value="LoginRefused">
+										<Setter TargetName="dot" Property="Fill" Value="{DynamicResource StatusRefused}"/>
+										<Setter TargetName="status" Property="Foreground" Value="{DynamicResource StatusRefused}"/>
+										<Setter TargetName="status" Property="FontWeight" Value="SemiBold"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding State}" Value="Failed">
+										<Setter TargetName="dot" Property="Fill" Value="{DynamicResource StatusRefused}"/>
+									</DataTrigger>
+									<DataTrigger Binding="{Binding State}" Value="Unreachable">
+										<Setter TargetName="dot" Property="Fill" Value="{DynamicResource StatusOffline}"/>
+										<Setter TargetName="status" Property="Foreground" Value="{DynamicResource StatusOffline}"/>
 									</DataTrigger>
 								</DataTemplate.Triggers>
 							</DataTemplate>
@@ -91,9 +87,8 @@
 						<ListBox.ItemContainerStyle>
 							<Style TargetType="{x:Type ListBoxItem}">
 								<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-								<Setter Property="Background" Value="{DynamicResource ButtonBackground}"/>
-								<Setter Property="Foreground" Value="{DynamicResource ButtonForeground}"/>
-								<Setter Property="BorderBrush" Value="{DynamicResource ButtonForeground}"/>
+								<Setter Property="Background" Value="Transparent"/>
+								<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
 								
 								<!--<Setter Property="HorizontalContentAlignment" Value="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"/>-->
 								<Setter Property="VerticalContentAlignment" Value="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"/>
@@ -101,26 +96,20 @@
 								<Setter Property="Template">
 									<Setter.Value>
 										<ControlTemplate TargetType="{x:Type ListBoxItem}">
-											<Border
-												Margin="3" CornerRadius="4"
-												Background="{TemplateBinding Background}" 
-												BorderThickness="1" 
-												BorderBrush="{DynamicResource ButtonBorder}">
-												<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+											<Border x:Name="row" Margin="6,2" CornerRadius="5" Background="{TemplateBinding Background}">
+												<Grid>
+													<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+													<Border x:Name="mark" Width="3" CornerRadius="1.5" Margin="0,10" HorizontalAlignment="Left" Background="{DynamicResource Accent}" Visibility="Collapsed"/>
+												</Grid>
 											</Border>
 											<ControlTemplate.Triggers>
-												<Trigger Property="IsSelected" Value="true">
-													<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
-													<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+												<Trigger Property="IsMouseOver" Value="True">
+													<Setter TargetName="row" Property="Background" Value="{DynamicResource ItemHover}"/>
 												</Trigger>
-												<MultiTrigger>
-													<MultiTrigger.Conditions>
-														<Condition Property="IsMouseOver" Value="True"/>
-														<Condition Property="IsSelected" Value="False"/>
-													</MultiTrigger.Conditions>
-													<Setter Property="Background" Value="{DynamicResource ButtonBackgroundHighlight}"/>
-													<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundHighlight}"/>
-												</MultiTrigger>
+												<Trigger Property="IsSelected" Value="True">
+													<Setter TargetName="row" Property="Background" Value="{DynamicResource Selected}"/>
+													<Setter TargetName="mark" Property="Visibility" Value="Visible"/>
+												</Trigger>
 											</ControlTemplate.Triggers>
 										</ControlTemplate>
 									</Setter.Value>
@@ -130,7 +119,7 @@
 
 						<ListBox.Template>
 							<ControlTemplate TargetType="{x:Type ListBox}">
-								<ScrollViewer Focusable="false" Padding="{TemplateBinding Padding}">
+								<ScrollViewer Focusable="false" HorizontalScrollBarVisibility="Disabled" Padding="{TemplateBinding Padding}">
 									<ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Margin="0,3"/>
 								</ScrollViewer>
 								<ControlTemplate.Triggers>

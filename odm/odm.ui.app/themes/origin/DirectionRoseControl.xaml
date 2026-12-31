@@ -50,8 +50,8 @@
 							</ToggleButton.RenderTransform>
 						</ToggleButton>
 
-                        <Button cmd:Click.Command="{TemplateBinding btnAll}" Content="{TemplateBinding captionAll}" Height="23" HorizontalAlignment="Left" Margin="0,106,0,0" VerticalAlignment="Top" Width="50" />
-                        <Button cmd:Click.Command="{TemplateBinding btnNone}" Content="{TemplateBinding captionNone}" Height="23" HorizontalAlignment="Right" Margin="0,106,0,0" VerticalAlignment="Top" Width="50"/>
+                        <Button cmd:Click.Command="{TemplateBinding btnAll}" Padding="2,0" Content="{TemplateBinding captionAll}" Height="23" HorizontalAlignment="Left" Margin="0,106,0,0" VerticalAlignment="Top" Width="50" />
+                        <Button cmd:Click.Command="{TemplateBinding btnNone}" Padding="2,0" Content="{TemplateBinding captionNone}" Height="23" HorizontalAlignment="Right" Margin="0,106,0,0" VerticalAlignment="Top" Width="50"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

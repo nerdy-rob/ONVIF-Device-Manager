@@ -100,6 +100,43 @@ namespace odm.ui.links {
 		public string LinkName {get { return (string)GetValue(LinkNameProperty); }set { SetValue(LinkNameProperty, value); }}
 		public static readonly DependencyProperty LinkNameProperty = DependencyProperty.Register("LinkName", typeof(string), typeof(ButtonBase));
 
+		/// <summary>The page's symbol in Segoe MDL2 Assets, the icon font of Windows 10 and 11.</summary>
+		public string Icon {
+			get {
+				string icon;
+				return icons.TryGetValue(GetType().Name, out icon) ? icon : "\uE76C";
+			}
+		}
+		static readonly System.Collections.Generic.Dictionary<string, string> icons = new System.Collections.Generic.Dictionary<string, string> {
+			{ "IdentificationButton", "\uE946" },
+			{ "DateTimeButton", "\uE917" },
+			{ "MaintenanceButton", "\uE90F" },
+			{ "NetworkButton", "\uE968" },
+			{ "UserManagerButton", "\uE716" },
+			{ "SequrityButton", "\uE72E" },
+			{ "SystemLogButton", "\uE8A5" },
+			{ "DigitalIOButton", "\uE945" },
+			{ "ActionsButton", "\uE768" },
+			{ "ActionTriggersButton", "\uE7C1" },
+			{ "WebPageButton", "\uE774" },
+			{ "DeviceEventsButton", "\uEA8F" },
+			{ "ReceiversButton", "\uE896" },
+			{ "LiveVideoButton", "\uE714" },
+			{ "VideoStreamingButton", "\uE9E9" },
+			{ "ImagingButton", "\uE706" },
+			{ "AnalyticsButton", "\uE9D9" },
+			{ "RulesButton", "\uE71C" },
+			{ "MetadataButton", "\uE943" },
+			{ "PTZButton", "\uE7C2" },
+			{ "ProfilesButton", "\uE8FD" },
+			{ "NVALiveVideoButton", "\uE714" },
+			{ "NVAControlsButton", "\uE9E9" },
+			{ "NVAAnalyticsButton", "\uE9D9" },
+			{ "NVAInputsButton", "\uE896" },
+			{ "NVAMetadataButton", "\uE943" },
+			{ "NVASettingsButton", "\uE713" },
+		};
+
 		public bool IsChBoxEnabled {get { return (bool)GetValue(IsChBoxEnabledProperty); }set { SetValue(IsChBoxEnabledProperty, value); }}
 		public static readonly DependencyProperty IsChBoxEnabledProperty = DependencyProperty.Register("IsChBoxEnabled", typeof(bool), typeof(ButtonBase), new UIPropertyMetadata(true));
 

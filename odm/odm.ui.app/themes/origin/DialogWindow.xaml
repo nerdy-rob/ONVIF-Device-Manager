@@ -8,6 +8,7 @@
 		<Setter Property="AllowsTransparency" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+		<Setter Property="FontSize" Value="13"/>
 		<Setter Property="ShowInTaskbar" Value="False"/>
 		<Setter Property="SnapsToDevicePixels" Value="true"/>
 		<Setter Property="OverridesDefaultStyle" Value="true"/>
@@ -17,18 +18,18 @@
 					<DockPanel>
 						<Border 
 							l:DialogWindow.IsNonClient="True"
-							BorderBrush="{DynamicResource ColumnBackground}"
+							BorderBrush="{DynamicResource BorderBrush}"
 							BorderThickness="1,1,1,0"
 							DockPanel.Dock="Top" Margin="0" CornerRadius="6,6,0,0" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
-							Background="{DynamicResource ColumnBackground}">
-							<DockPanel Margin="10,6,0,6">
+							Background="{DynamicResource Surface}">
+							<DockPanel Margin="14,10,4,8">
 								<TextBlock 
-									TextWrapping="Wrap" Foreground="{DynamicResource ForegroundHighlight}"
+									TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 									Text="{TemplateBinding Header}"
 									DockPanel.Dock="Left"
 									HorizontalAlignment="Left" VerticalAlignment="Bottom" 
-									FontSize="12" FontWeight="Bold"/>
+									FontSize="15" FontWeight="SemiBold"/>
 								<Button 
 									Cursor="Hand" ToolTip="Close"
 									HorizontalAlignment="Right"
@@ -42,7 +43,7 @@
 											<Viewbox Stretch="Uniform">
 												<Canvas Width="16" Height="16" IsHitTestVisible="True">
 													<Path 
-														Fill="{DynamicResource ButtonForegroundHighlight}" 
+														Fill="{DynamicResource ForegroundMuted}" 
 														Stretch="Fill" 
 														Stroke="{x:Null}" 
 														Data="M4,0 L8,0 8,4 12,4 12,8 8,8 8,12 4,12 4,8 0,8 0,4 4,4" 
@@ -61,7 +62,7 @@
 						<Border  
 							Grid.Row="1" Margin="0" Background="{DynamicResource Surface}" 
 							CornerRadius="0,0,5,5" BorderThickness="1"
-							BorderBrush="{DynamicResource ColumnBackground}">
+							BorderBrush="{DynamicResource BorderBrush}">
 							<ContentPresenter Margin="0" Grid.Row="2" ContentSource="Content" VerticalAlignment="Center"/>
 						</Border>
 					</DockPanel>

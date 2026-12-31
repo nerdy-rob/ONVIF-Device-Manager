@@ -8,7 +8,7 @@
 		<Setter Property="Foreground" Value="{DynamicResource ResourceKey=Foreground}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=BorderBrush}"/>
 		<Setter Property="BorderThickness" Value="1"/>
-		<Setter Property="Padding" Value="2"/>
+		<Setter Property="Padding" Value="4"/>
 
 		<Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
 		<Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -27,18 +27,21 @@
 						BorderBrush="{TemplateBinding BorderBrush}" 
 						BorderThickness="{TemplateBinding BorderThickness}" 
 						Background="{TemplateBinding Background}"
-						CornerRadius="2">
+						CornerRadius="4">
 						<ScrollViewer x:Name="PART_ContentHost"/>
 					</Border>
 					<ControlTemplate.Triggers>
+						<Trigger Property="IsKeyboardFocused" Value="true">
+							<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=Accent}"/>
+						</Trigger>
 						<Trigger Property="IsReadOnly" Value="true">
 							<Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundReadOnly}"/>
-							<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=ForegroundReadOnly}"/>
+							<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=Divider}"/>
 							<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundReadOnly}"/>
 						</Trigger>
 						<Trigger Property="IsEnabled" Value="false">
 							<Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundDisabled}"/>
-							<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=ForegroundDisabled}"/>
+							<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=Divider}"/>
 							<Setter Property="Foreground" Value="{DynamicResource ResourceKey=Foreground}"/>
 						</Trigger>
 					</ControlTemplate.Triggers>

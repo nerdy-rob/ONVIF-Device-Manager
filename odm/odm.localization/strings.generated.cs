@@ -3191,7 +3191,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_loggedAs = @"You logged in as";
+		private const string s_loggedAs = @"Shared login:";
 		private string m_loggedAs=null;
 		[XPath(@"/localized-strings/module[@name='LocalAccount' and @namespace='odm.ui']/descendant::string[@name='loggedAs']/@value")]
 		public string loggedAs {

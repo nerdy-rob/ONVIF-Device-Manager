@@ -94,7 +94,7 @@ namespace odm.ui.views {
 			});
 			sections.Add(spanel);
 			
-			spanel.header.Content = "NVT";
+			spanel.header.Content = "Video";
 			onvifEntitiesPanel.Children.Add(spanel);
 
 			spanel.CreateView(args, container);
@@ -109,7 +109,7 @@ namespace odm.ui.views {
 			});
 			sections.Add(spanel);
 
-			spanel.header.Content = "NVA";
+			spanel.header.Content = "Analytics";
 			onvifEntitiesPanel.Children.Add(spanel);
 
 			spanel.CreateView(args, container);

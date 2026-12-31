@@ -6,5 +6,5 @@
              xmlns:ctrl="clr-namespace:odm.ui.controls"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
-    <StackPanel Name="parent" Margin="0,4,4,0"/>
+    <StackPanel Name="parent" Margin="0"/>
 </UserControl>

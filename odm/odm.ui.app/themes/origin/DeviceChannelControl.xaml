@@ -9,16 +9,14 @@
 				<ControlTemplate TargetType="{x:Type l:DeviceChannelControl}">
 					<DockPanel Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 						<Border 
-							BorderBrush="{DynamicResource BorderBrush}"
-							BorderThickness="1,1,1,1"
-							DockPanel.Dock="Top" Margin="3,0,0,0" CornerRadius="6,6,6,6" 
+							DockPanel.Dock="Top" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
-							Background="{DynamicResource ButtonBackground}">
+							Background="Transparent">
 							<TextBlock 
-								Margin="8,6,8,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
+								Margin="12,8,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 								Text="{TemplateBinding Title}" 
 								HorizontalAlignment="Left" VerticalAlignment="Bottom" 
-								FontSize="10" FontWeight="Bold"/>
+								FontWeight="SemiBold"/>
 						</Border>
 						<Border Margin="0" Background="{DynamicResource Surface}">
 							<DockPanel HorizontalAlignment="Stretch">
@@ -36,16 +34,14 @@
                 <ControlTemplate TargetType="{x:Type l:DeviceEngineControl}">
                     <DockPanel Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                         <Border 
-							BorderBrush="{DynamicResource BorderBrush}"
-							BorderThickness="1,1,1,1"
-							DockPanel.Dock="Top" Margin="3,0,0,0" CornerRadius="6,6,6,6" 
+							DockPanel.Dock="Top" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
-							Background="{DynamicResource ButtonBackground}">
+							Background="Transparent">
                             <TextBlock 
-								Margin="8,6,8,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
+								Margin="12,8,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 								Text="{TemplateBinding Title}" 
 								HorizontalAlignment="Left" VerticalAlignment="Bottom" 
-								FontSize="10" FontWeight="Bold"/>
+								FontWeight="SemiBold"/>
                         </Border>
                         <Border Margin="0" Background="{DynamicResource Surface}">
                             <DockPanel HorizontalAlignment="Stretch">

@@ -8,26 +8,26 @@
 				<ControlTemplate TargetType="{x:Type l:ContentColumn}">
 					<DockPanel Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 						<Border 
-							BorderBrush="{DynamicResource ColumnBackground}"
+							BorderBrush="{DynamicResource Divider}"
 							BorderThickness="1,1,1,0"
-							DockPanel.Dock="Top" Margin="0" CornerRadius="0,6,0,0" 
+							DockPanel.Dock="Top" Margin="0" CornerRadius="6,6,0,0" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
-							Background="{DynamicResource ColumnBackground}">
+							Background="{DynamicResource Surface}">
 							<Grid 
 								VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
 								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="auto"/>
-									<ColumnDefinition Width="10"/>
 									<ColumnDefinition Width="*"/>
+									<ColumnDefinition Width="auto"/>
 								</Grid.ColumnDefinitions>
 								<TextBlock 
 									Text="{TemplateBinding Title}" 
-									Grid.Column="0" Margin="8,6"
-									TextWrapping="WrapWithOverflow" Foreground="{DynamicResource ForegroundHighlight}"
+									Grid.Column="0" Margin="12,10"
+									TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Foreground}"
+									ToolTip="{TemplateBinding Title}"
 									HorizontalAlignment="Left" VerticalAlignment="Center" 
-									FontSize="12" FontWeight="Bold"/>
+									FontSize="15" FontWeight="SemiBold"/>
 								<ContentPresenter 
-									Grid.Column="2"
+									Grid.Column="1"
 									ContentSource="Header" 
 									HorizontalAlignment="Stretch"
 									VerticalAlignment="Stretch"/>
@@ -36,7 +36,7 @@
 						<Border
 							Grid.Row="1" Margin="0" Background="{DynamicResource Surface}" 
 							CornerRadius="0,0,6,6" BorderThickness="1"
-							BorderBrush="{DynamicResource ColumnBackground}">
+							BorderBrush="{DynamicResource Divider}">
 							<Grid>
 								<Grid.RowDefinitions>
 									<RowDefinition Height="*"/>
@@ -49,11 +49,11 @@
 								<Rectangle 
 									x:Name="sep" Grid.Row="1" Height="1"
 									HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
-									Fill="{DynamicResource ColumnBackground}"/>
+									Fill="{DynamicResource Divider}"/>
 								<ContentPresenter 
 									ContentSource="Footer" 
 									Grid.Row="2" 
-									Margin="4" VerticalAlignment="Center"/>
+									Margin="8" VerticalAlignment="Center"/>
 							</Grid>
 						</Border>
 					</DockPanel>

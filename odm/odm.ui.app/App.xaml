@@ -58,71 +58,51 @@
                 </Style.Triggers>
             </Style>
 
+            <!--The pages of a device: a symbol and a name per row-->
             <Style x:Key="linkListStyle" TargetType="{x:Type ListBoxItem}">
-                <Setter Property="Margin" Value="0,2,0,2"/>
+                <Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
+                <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBoxItem}">
-                            <ContentPresenter HorizontalAlignment="Left"/>
+                            <Border x:Name="row" Margin="6,1" Padding="10,6" CornerRadius="5" Background="Transparent">
+                                <ContentPresenter/>
+                            </Border>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="row" Property="Background" Value="{DynamicResource ItemHover}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="row" Property="Background" Value="{DynamicResource Selected}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}"/>
                                 </Trigger>
-                                <MultiTrigger>
-                                    <MultiTrigger.Conditions>
-                                        <Condition Property="IsMouseOver" Value="False"/>
-                                        <Condition Property="IsSelected"  Value="False"/>
-                                    </MultiTrigger.Conditions>
-                                    <Setter Property="Foreground" Value="{DynamicResource LinkForeground}"/>
-                                </MultiTrigger>
-                                <MultiTrigger>
-                                    <MultiTrigger.Conditions>
-                                        <Condition Property="IsMouseOver" Value="True"/>
-                                        <Condition Property="IsSelected" Value="False"/>
-                                    </MultiTrigger.Conditions>
-                                    <Setter Property="Foreground" Value="{DynamicResource LinkForegroundHighlight}"/>
-                                </MultiTrigger>
-                                <MultiTrigger>
-                                    <MultiTrigger.Conditions>
-                                        <Condition Property="IsSelected" Value="True"/>
-                                    </MultiTrigger.Conditions>
-                                    <Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
-                                </MultiTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
             <Style x:Key="links" TargetType="{x:Type ListBox}">
-                <Setter Property="ItemContainerStyle" Value="{StaticResource linkListStyle}">
-                </Setter>
+                <Setter Property="ItemContainerStyle" Value="{StaticResource linkListStyle}"/>
                 <Setter Property="ItemTemplate">
                     <Setter.Value>
                         <DataTemplate>
-                            <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                                <!--IsEnabled="{Binding IsChBoxEnabled}"-->
-                                <CheckBox 
-								IsChecked="{Binding IsChBoxChecked}"
-								Visibility="{Binding IsCheckBox}"/>
-                                <TextBlock  Cursor="Hand"
-								HorizontalAlignment="Left"
-								IsEnabled="{Binding IsChBoxEnabled}"
-								TextDecorations="Underline">
-								<InlineUIContainer>
-									<ContentPresenter HorizontalAlignment="Left" Content="{Binding LinkName}"/>
-								</InlineUIContainer>
-                                </TextBlock>
-                            </StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Icon}" Width="16" Margin="0,0,10,0" Text="{Binding Icon}"/>
+                                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsChBoxChecked}" Visibility="{Binding IsCheckBox}"/>
+                                <TextBlock Text="{Binding LinkName}" IsEnabled="{Binding IsChBoxEnabled}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
                         </DataTemplate>
                     </Setter.Value>
                 </Setter>
+                <!--no ScrollViewer: the panel around the menu scrolls-->
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBox}">
-                            <ScrollViewer HorizontalAlignment="Left" Focusable="false" Padding="{TemplateBinding Padding}">
-                                <ItemsPresenter HorizontalAlignment="Left" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Margin="0"/>
-                            </ScrollViewer>
+                            <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

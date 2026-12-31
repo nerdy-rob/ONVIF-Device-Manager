@@ -13,6 +13,7 @@
 	Height="{Binding Source={x:Static Member=prop:Settings.Default}, Path=MainWindowHeight, Mode=TwoWay}"
 	WindowState="{Binding Source={x:Static Member=prop:Settings.Default}, Path=MainWindowState, Mode=TwoWay}"
 	Icon="{StaticResource ResourceKey='images.odm_icon'}" 
+	FontSize="13"
 	TextOptions.TextRenderingMode="ClearType"
 	TextOptions.TextFormattingMode="Display"
 	SnapsToDevicePixels="True" IsEnabled="True">
@@ -87,21 +88,21 @@
 	</Window.Resources>
 	<Grid
 		x:Name="rootLayout"
-		Margin="0,0,10,10"
+		Margin="0,0,8,8"
 		VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="auto"/>
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="auto" MinWidth="10"/>
+			<ColumnDefinition Width="auto" MinWidth="8"/>
 			<ColumnDefinition Width="*"/>
 		</Grid.ColumnDefinitions>
 
 		<Button 
 			x:Name="deviceListButton"
 			Grid.Row="1" Grid.Column="0"
-			Margin="0,0,3,3" Visibility="Collapsed"
+			Margin="0,0,8,0" Visibility="Collapsed"
 			HorizontalAlignment="Left" VerticalAlignment="Top"
 			BorderBrush="{DynamicResource ColumnBackground}"
 			BorderThickness="0,1,1,1">
@@ -109,11 +110,11 @@
 				<ControlTemplate TargetType="{x:Type Button}">
 					<Border 
 						x:Name="border"
-						BorderBrush="Transparent" 
-						BorderThickness="0" 
+						BorderBrush="{DynamicResource Divider}" 
+						BorderThickness="0,1,1,1" 
 						CornerRadius="0,6,6,0"
 						Padding="2,8,4,8"
-						Background="{DynamicResource ColumnBackground}">
+						Background="{DynamicResource Surface}">
 						<ContentPresenter
 							HorizontalAlignment="Stretch" 
 							VerticalAlignment="Stretch"
@@ -121,12 +122,12 @@
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="IsMouseOver" Value="True">
-							<Setter TargetName="border" Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+							<Setter TargetName="border" Property="Background" Value="{DynamicResource ItemHover}"/>
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Button.Template>
-			<TextBlock Name="devlistCaption" Foreground="{DynamicResource ForegroundHighlight}" FontWeight="Bold" Text="Device list"> 
+			<TextBlock Name="devlistCaption" Foreground="{DynamicResource Foreground}" FontWeight="SemiBold" Text="Device list"> 
 					<TextBlock.LayoutTransform> 
 						<RotateTransform Angle="90" />
 					</TextBlock.LayoutTransform>
@@ -149,7 +150,7 @@
 				x:Name="devlist" Grid.Column="0" p:RegionManager.RegionName="deviceslist" 
 				Style="{StaticResource devlistStyle}"
 				Background="{DynamicResource Surface}"
-				Margin="0,0,3,0" 
+				Margin="0,0,8,0" 
 				HorizontalAlignment="Stretch" 
 				VerticalAlignment="Stretch" 
 				HorizontalContentAlignment="Left"/>

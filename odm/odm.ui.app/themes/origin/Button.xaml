@@ -3,15 +3,15 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
 	<Style x:Key="{x:Type Button}"  TargetType="{x:Type Button}">
-		<Setter Property="Background" Value="{DynamicResource ResourceKey=ButtonBackgroundDark}"/>
+		<Setter Property="Background" Value="{DynamicResource ResourceKey=ButtonBackground}"/>
 		<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ButtonForeground}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=ButtonBorder}"/>
 		<Setter Property="Cursor" Value="Hand"/>
 		<Setter Property="BorderThickness" Value="1"/>
 		<Setter Property="HorizontalContentAlignment" Value="Center"/>
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
-		<Setter Property="Padding" Value="6,3"/>
-		<Setter Property="Border.CornerRadius" Value="3"/>
+		<Setter Property="Padding" Value="10,4"/>
+		<Setter Property="Border.CornerRadius" Value="4"/>
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type Button}">
@@ -39,25 +39,47 @@
 					<Condition Property="IsMouseOver" Value="True"/>
 					<Condition Property="IsPressed" Value="False"/>
 				</MultiTrigger.Conditions>
-				<Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundHighlight}"/>
-				<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundHighlight}"/>
+				<Setter Property="Background" Value="{DynamicResource ResourceKey=ButtonHover}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ButtonForeground}"/>
 			</MultiTrigger>
 			<MultiTrigger>
 				<MultiTrigger.Conditions>
 					<Condition Property="IsPressed" Value="True"/>
 				</MultiTrigger.Conditions>
-				<Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundPressed}"/>
-				<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundPressed}"/>
+				<Setter Property="Background" Value="{DynamicResource ResourceKey=ButtonDown}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ResourceKey=ButtonForeground}"/>
 			</MultiTrigger>
 		</Style.Triggers>
 	</Style>
 
+	<!--Symbols come from the icon font that ships with Windows 10 and 11-->
+	<FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
+	<Style x:Key="Icon" TargetType="{x:Type TextBlock}">
+		<Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+		<Setter Property="FontWeight" Value="Normal"/>
+		<Setter Property="FontSize" Value="14"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
+		<Setter Property="HorizontalAlignment" Value="Center"/>
+	</Style>
+	<!--A symbol without a frame. Give it a ToolTip and an AutomationProperties.Name-->
+	<Style x:Key="IconButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+		<Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+		<Setter Property="FontWeight" Value="Normal"/>
+		<Setter Property="FontSize" Value="14"/>
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundMuted}"/>
+		<Setter Property="Padding" Value="0"/>
+		<Setter Property="Width" Value="28"/>
+		<Setter Property="Height" Value="28"/>
+	</Style>
+
 	<Style x:Key="ButtonLeft" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-		<Setter Property="Border.CornerRadius" Value="3,0,0,3"/>
+		<Setter Property="Border.CornerRadius" Value="4,0,0,4"/>
 		<Setter Property="Margin" Value="0,0,2,0"/>
 	</Style>
 	<Style x:Key="ButtonRight" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-		<Setter Property="Border.CornerRadius" Value="0,3,3,0"/>
+		<Setter Property="Border.CornerRadius" Value="0,4,4,0"/>
 		<!--<Setter Property="BorderThickness" Value="0,1,1,1"/>-->
 	</Style>
 	<Style x:Key="ButtonMiddle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">

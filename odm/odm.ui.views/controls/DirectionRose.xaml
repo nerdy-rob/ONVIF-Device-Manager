@@ -60,8 +60,8 @@
 		<ToggleButton Content="Button" Height="23" HorizontalAlignment="Left" Margin="68,16,0,0" x:Name="bNE" VerticalAlignment="Top" Width="23"/>
 		<ToggleButton Content="Button" HorizontalAlignment="Left" Margin="68,68,0,0" x:Name="bSE" Width="23" Height="23" VerticalAlignment="Top" />
 		<ToggleButton Content="Button" Height="23" HorizontalAlignment="Left" Margin="14,14,0,0" x:Name="bNW" VerticalAlignment="Top" Width="23" />
-		<Button Content="All" Height="23" HorizontalAlignment="Left" Margin="0,106,0,0" x:Name="btnAll" VerticalAlignment="Top" Width="50" />
-		<Button Content="None" Height="23" HorizontalAlignment="Left" Margin="54,106,0,0" x:Name="btnNone" VerticalAlignment="Top" Width="50"/>
+		<Button Content="All" Padding="2,0" Height="23" HorizontalAlignment="Left" Margin="0,106,0,0" x:Name="btnAll" VerticalAlignment="Top" Width="50" />
+		<Button Content="None" Padding="2,0" Height="23" HorizontalAlignment="Left" Margin="54,106,0,0" x:Name="btnNone" VerticalAlignment="Top" Width="50"/>
     </Grid>
 	
 </UserControl>
