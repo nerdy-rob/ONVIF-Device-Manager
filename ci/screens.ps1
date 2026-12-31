@@ -1,0 +1,85 @@
+# Runs the built app against simulated devices, sets logins through its own screens,
+# takes pictures and checks which login each device was sent.
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms, System.Security
+$A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]; $CT = [System.Windows.Automation.ControlType]
+New-Item -ItemType Directory -Force shots | Out-Null
+$app = (Resolve-Path build).Path; $out = (Resolve-Path shots).Path
+$ip = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+Get-NetFirewallProfile | Set-NetFirewallProfile -Enabled False
+
+# the shared list, in the format ODM had before per-device logins
+New-Item -ItemType Directory -Force "$app\config" | Out-Null
+$xml = '<?xml version="1.0" encoding="utf-16"?><Credentials><Items><Account><Password>shared-pw</Password><Name>shared</Name></Account></Items></Credentials>'
+[IO.File]::WriteAllBytes("$app\config\credentials.dat", [Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($xml), $null, 'CurrentUser'))
+
+Push-Location shots
+$cams = @('CamOwn 8101 ownuser own-pw', 'CamShared 8102 shared shared-pw', "CamFound 8103 founduser found-pw") | ForEach-Object {
+  $extra = if ($_ -like 'CamFound*') { ' discover' } else { '' }
+  Start-Process python -ArgumentList "..\ci\fakecam.py $_ $ip$extra" -PassThru -NoNewWindow
+}
+Pop-Location
+function Shot($n) {
+  $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+  $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $bmp.Save("$out\$n.png"); $g.Dispose(); $bmp.Dispose()
+}
+function All($root, $type) { $root.FindAll($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, $type))) }
+function Windows() { $A::RootElement.FindAll($T::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $script:p.Id))) }
+function Button($name, $wait = 20) {
+  $end = (Get-Date).AddSeconds($wait)
+  do {
+    foreach ($w in Windows) { foreach ($b in (All $w $CT::Button)) { if ($b.Current.Name -eq $name -and -not $b.Current.IsOffscreen) { return $b } } }
+    Start-Sleep -Milliseconds 300
+  } while ((Get-Date) -lt $end)
+  $seen = foreach ($w in Windows) { "[$($w.Current.Name)] " + ((All $w $CT::Button | ForEach-Object { $_.Current.Name }) -join '|') }
+  Shot 'failed'; throw "no button '$name'; saw: $($seen -join ' ; ')"
+}
+# The click opens a modal window, so it is sent as a mouse click rather than a blocking Invoke.
+Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,System.UIntPtr e);[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'
+[W.M]::SetProcessDPIAware() | Out-Null
+function Click($e) {
+  $r = $e.Current.BoundingRectangle
+  [Windows.Forms.Cursor]::Position = New-Object Drawing.Point ([int]($r.X + $r.Width / 2)), ([int]($r.Y + $r.Height / 2))
+  Start-Sleep -Milliseconds 150; [W.M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W.M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+}
+function Fill($uri, $user, $pass, $shot) {
+  $apply = Button 'Apply'
+  $dlg = $null; foreach ($w in Windows) { if (@(All $w $CT::Button | Where-Object { $_.Current.Name -eq 'Apply' }).Count) { $dlg = $w } }
+  $edits = @(All $dlg $CT::Edit | Where-Object { -not $_.Current.IsOffscreen } | Sort-Object { $_.Current.BoundingRectangle.Y })
+  if ($edits.Count -ne 3) { Shot 'failed'; throw "expected 3 fields, saw $($edits.Count)" }
+  $i = 0; foreach ($v in $uri, $user, $pass) {
+    if ($null -ne $v) { $edits[$i].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }; $i++ }
+  Start-Sleep -Milliseconds 300; Shot $shot; Click (Button 'Apply')
+}
+try {
+  $script:p = Start-Process "$app\odm.exe" -WorkingDirectory $app -PassThru
+  Start-Sleep 12; Shot '1-start'
+  if ($p.HasExited) { throw "odm.exe exited with $($p.ExitCode)" }
+  Click (Button 'Add'); Fill "http://${ip}:8101/onvif/device_service" 'ownuser' 'own-pw' '2-add-dialog'
+  Click (Button 'Add'); Fill "http://${ip}:8102/onvif/device_service" $null $null '3-add-shared'
+  Start-Sleep 5; Shot '4-devices'
+  try { Click (Button 'Login' 25); Fill $null 'founduser' 'found-pw' '5-login-dialog'; $found = $true } catch { Write-Host "LOGIN BUTTON: $_"; $found = $false }
+  Start-Sleep 12; Shot '6-after-login'
+  Stop-Process -Id $p.Id -Force; Start-Sleep 2
+  $log = Get-Content shots\CamOwn.log; $log | Set-Content shots\CamOwn-first-run.log
+  $mark = $log.Count
+  $script:p = Start-Process "$app\odm.exe" -WorkingDirectory $app -PassThru
+  Start-Sleep 15; Shot '7-restarted'
+  Copy-Item "$app\config\manuallist.xml" shots\
+} finally {
+  if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+  $cams | ForEach-Object { if (-not $_.HasExited) { Stop-Process -Id $_.Id -Force } }
+  Get-ChildItem shots\*.log | ForEach-Object { "== $($_.Name)"; Get-Content $_ | Group-Object | ForEach-Object { "$($_.Count) x $($_.Name)" } }
+}
+$own = Get-Content shots\CamOwn.log; $shared = Get-Content shots\CamShared.log
+$bad = @()
+if (-not ($own -match 'user=ownuser ok')) { $bad += 'own login not used' }
+if ($own -match 'user=shared') { $bad += 'shared login was sent to the device with its own login' }
+if (-not (($own | Select-Object -Skip $mark) -match 'user=ownuser ok')) { $bad += 'own login not used after restart' }
+if (-not ($shared -match 'user=shared ok')) { $bad += 'shared login not used' }
+if ($shared -match 'user=ownuser') { $bad += 'own login leaked to another device' }
+if ((Get-Content shots\manuallist.xml -Raw) -match 'own-pw|ownuser') { $bad += 'login in plain-text list' }
+if ($found -and -not ((Get-Content shots\CamFound.log) -match 'user=founduser ok')) { $bad += 'login set on discovered device not used' }
+if (-not $found) { $bad += 'Login button of discovered device not reached' }
+if ($bad) { throw ($bad -join '; ') }
+'All login checks passed.'

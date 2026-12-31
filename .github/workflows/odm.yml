@@ -154,3 +154,22 @@ jobs:
       with:
         name: odm-build-zip
         path: build/
+
+
+  screens:
+    needs: build
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: odm-build-zip
+        path: build
+    - name: Drive the app against simulated devices
+      shell: powershell
+      run: .\ci\screens.ps1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: screens
+        path: shots/
