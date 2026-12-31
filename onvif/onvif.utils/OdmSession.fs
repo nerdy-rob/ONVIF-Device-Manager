@@ -1110,22 +1110,24 @@
                     try
                         use disposables = new CompositeDisposable()
                         let devUri = session.deviceUri
-                        let socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp)
+                        let isIPv6 = devUri.HostNameType = UriHostNameType.IPv6
+                        let family = if isIPv6 then AddressFamily.InterNetworkV6 else AddressFamily.InterNetwork
+                        let socket = new Socket(family, SocketType.Stream, ProtocolType.Tcp)
                         let conectAsync(socket:Socket, host:string, port:int) = Async.FromBeginEnd(host, port, (fun (host:string, port:int, cb:AsyncCallback, o:obj)->socket.BeginConnect(host, port, cb,o)), socket.EndConnect)
-                        do! conectAsync(socket, devUri.Host, devUri.Port)
+                        do! conectAsync(socket, devUri.DnsSafeHost, devUri.Port)
                         let localEndPoint = 
                             using (Disposable.Create(fun ()->socket.Close())) (fun _->
                                 socket.LocalEndPoint :?> IPEndPoint
                             )
                         let CheckConnectivity(locIp:System.Net.IPAddress) = async{
-                            use socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp)
+                            use socket = new Socket(family, SocketType.Stream, ProtocolType.Tcp)
                             socket.SendBufferSize <- 128
                             socket.SendTimeout <- 2000 //2 sec.
                             socket.ReceiveBufferSize <- 128
                             socket.ReceiveTimeout <- 2000 //2 sec.
                             socket.Bind(new IPEndPoint(locIp, 0))
                             try
-                                do! conectAsync(socket, devUri.Host, devUri.Port)
+                                do! conectAsync(socket, devUri.DnsSafeHost, devUri.Port)
                                 if socket.Connected then
                                     return Some locIp
                                 else
@@ -1145,7 +1147,7 @@
                                     let hostInfo = Dns.GetHostEntry(String.Empty)
                                     let locIps = 
                                         hostInfo.AddressList 
-                                            |> Seq.filter (fun x->x.AddressFamily = AddressFamily.InterNetwork) 
+                                            |> Seq.filter (fun x->x.AddressFamily = family) 
                                             |> Seq.filter (fun x->not(IPAddress.IsLoopback(x))) 
                                             |> Seq.toArray
                                     let cnt = ref locIps.Length
@@ -1191,7 +1193,11 @@
                                 )
                         }
                         
-                        let consumerReference = sprintf "http://%s:%d/subscription-%d" (localIp.ToString()) port (GetSubscriptionId())
+                        //an IPv6 address goes in brackets, without the number of the network card
+                        let localHost = 
+                            if isIPv6 then sprintf "[%s]" ((new System.Net.IPAddress(localIp.GetAddressBytes())).ToString())
+                            else localIp.ToString()
+                        let consumerReference = sprintf "http://%s:%d/subscription-%d" localHost port (GetSubscriptionId())
                         let binding = new WSHttpBinding(SecurityMode.None)
                         let serviceEndpoint = serviceHost.AddServiceEndpoint(typeof<NotificationConsumer>,binding, consumerReference)
                         let openHost() = Async.FromBeginEnd(serviceHost.BeginOpen, serviceHost.EndOpen)

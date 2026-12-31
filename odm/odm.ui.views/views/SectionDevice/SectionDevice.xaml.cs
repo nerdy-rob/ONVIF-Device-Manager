@@ -139,7 +139,10 @@ namespace odm.ui.views {
 					if (args.capabilities.events.wsPullPointSupport == true) {
 						SubscribePullPoint(args.odmSession, contArray.ToArray(), topArray.ToArray());
 					} else {
-						SubscribeBase(args.odmSession, contArray.ToArray(), topArray.ToArray());
+						//some cameras have pull points without reporting them here
+						SubscribePullPoint(args.odmSession, contArray.ToArray(), topArray.ToArray(), pullError =>
+							SubscribeBase(args.odmSession, contArray.ToArray(), topArray.ToArray(), baseError =>
+								events.Fail("PullPoint: " + pullError.Message + "\nBase subscription: " + baseError.Message)));
 					}
 				} else {
 					events.Fail(noEventService);
@@ -147,13 +150,13 @@ namespace odm.ui.views {
 				break;
 			}
 		}
-		void SubscribePullPoint(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray) {
-			Listen(facade.GetPullPointEvents(topArray, contArray));
+		void SubscribePullPoint(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray, Action<Exception> onError = null) {
+			Listen(facade.GetPullPointEvents(topArray, contArray), onError);
 		}
-		void SubscribeBase(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray) {
-			Listen(facade.GetBaseEvents(AppDefaults.visualSettings.Base_Subscription_Port, topArray, contArray));
+		void SubscribeBase(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray, Action<Exception> onError = null) {
+			Listen(facade.GetBaseEvents(AppDefaults.visualSettings.Base_Subscription_Port, topArray, contArray), onError);
 		}
-		void Listen(IObservable<OnvifEvent> source) {
+		void Listen(IObservable<OnvifEvent> source, Action<Exception> onError) {
 			var subscription = new SingleAssignmentDisposable();
 			EventSubscriptions.Add(subscription);
 			//what an older subscription still sends is left out
@@ -173,7 +176,13 @@ namespace odm.ui.views {
 					}
 				}, err => {
 					dbg.Error(err);
-					show(() => events.Fail(err.Message));
+					show(() => {
+						if (onError != null) {
+							onError(err);
+						} else {
+							events.Fail(err.Message);
+						}
+					});
 				}
 			);
 		}
