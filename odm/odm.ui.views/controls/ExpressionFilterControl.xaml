@@ -6,7 +6,7 @@
 		<CheckBox x:Name="includeEvents" Margin="0,3" Visibility="Collapsed" IsChecked="{Binding IsIncludeEvents, ElementName=ctrl}"/>
 		<StackPanel IsEnabled="{Binding IsChecked, ElementName=includeEvents}">
 			<TextBlock x:Name="groupFilters" Style="{DynamicResource SettingsSection}"/>
-			<TextBlock x:Name="noFilters" Style="{DynamicResource SettingsHint}" Text="No filters: all events are sent."/>
+			<TextBlock x:Name="noFilters" Style="{DynamicResource SettingsHint}" Text="No filters: every event passes."/>
 			<ListBox x:Name="valueFilters" MaxHeight="160" ItemContainerStyle="{DynamicResource SettingsListItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 				<ListBox.ItemTemplate>
 					<DataTemplate>
