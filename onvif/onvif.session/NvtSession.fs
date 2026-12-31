@@ -561,7 +561,10 @@ namespace odm.core
             // Some cameras (e.g. Hikvision) drop or reject connections when multiple
             // simultaneous TCP connections arrive during negotiation.
             let raceEndpoints (srcUris:Uri[]) = async {
-                let distinctUris = srcUris |> Seq.distinct |> Seq.toList
+                // IPv4 first: a discovered IPv6 address is often link-local, and not everything works over it.
+                // List.sortBy keeps the order of the others.
+                let isIPv6 (uri:Uri) = uri.IsAbsoluteUri && uri.HostNameType = UriHostNameType.IPv6
+                let distinctUris = srcUris |> Seq.distinct |> Seq.toList |> List.sortBy (fun uri -> if isIPv6 uri then 1 else 0)
                 let probeOne (uri:Uri) = async {
                     let! cr = soapProbeWithTimeout uri 5000
                     if cr then
