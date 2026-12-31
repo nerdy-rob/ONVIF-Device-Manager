@@ -43,7 +43,7 @@
 										<Button x:Name="btnEdit" Style="{DynamicResource IconButton}" Content="&#xE70F;"
 											Command="{Binding editDeviceUri}" AutomationProperties.Name="Edit" ToolTip="Edit address and login"/>
 										<Button x:Name="btnDelete" Style="{DynamicResource IconButton}" Content="&#xE74D;"
-											Command="{Binding deleteDevice}" AutomationProperties.Name="Delete" ToolTip="Remove from the list"/>
+											Command="{Binding deleteDevice}" AutomationProperties.Name="Remove" ToolTip="Remove from the list"/>
 									</StackPanel>
 								</Grid>
 								<DataTemplate.Triggers>
