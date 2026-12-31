@@ -112,6 +112,7 @@
     <Compile Include="activities\NavigationContext.cs" />
     <Compile Include="activities\ViewPresenter.cs" />
     <Compile Include="AppDefaults.cs" />
+    <Compile Include="AppTheme.cs" />
     <Compile Include="controls\BtnListBox.cs" />
     <Compile Include="controls\DateTimeControl.xaml.cs">
       <DependentUpon>DateTimeControl.xaml</DependentUpon>

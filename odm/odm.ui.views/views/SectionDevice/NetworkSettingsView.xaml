@@ -385,7 +385,7 @@
 			<DockPanel >
 				<CheckBox x:Name="zeroValue" DockPanel.Dock="Left"/>
 				<!--<TextBlock x:Name="zeroIp" Margin="3,0,0,0" Text="100.100.100.100"/>-->
-				<TextBox IsReadOnly="True" BorderThickness="0" Background="White" x:Name="zeroIp" Margin="0" Padding="3,0,0,0" Text="100.100.100.100" />
+				<TextBox IsReadOnly="True" BorderThickness="0" Background="{DynamicResource Surface}" x:Name="zeroIp" Margin="0" Padding="3,0,0,0" Text="100.100.100.100" />
 			</DockPanel>
 		</ContentControl>
 

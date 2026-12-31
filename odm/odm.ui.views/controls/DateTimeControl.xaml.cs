@@ -60,12 +60,12 @@ namespace odm.ui.controls {
 			if (dateTime.Kind != DateTimeKind.Utc) {
 				valueCaption.Text = LocalTimeZone.instance.captionLocal;
 				valueCaption.FontWeight = FontWeights.Normal;
-				valueCaption.Foreground = Brushes.DarkGray;
+				valueCaption.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundMuted");
 					
 			} else {
 				valueCaption.Text = LocalTimeZone.instance.captionUtc;
 				valueCaption.FontWeight = FontWeights.Bold;
-				valueCaption.Foreground = Brushes.DarkRed;
+				valueCaption.SetResourceReference(TextBlock.ForegroundProperty, "ErrorForeground");
 			}
 			
 		}

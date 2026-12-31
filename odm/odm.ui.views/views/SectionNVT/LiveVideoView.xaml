@@ -18,7 +18,7 @@
                 <!--<ColumnDefinition Width="1*"/>
                 <ColumnDefinition Width="Auto"/>-->
             <!--</Grid.ColumnDefinitions>-->
-        <!--<TextBox Name="uriString"  Margin="2,0,2,0" DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Background="White" Foreground="Black" IsReadOnly="True"/>-->
+        <!--<TextBox Name="uriString"  Margin="2,0,2,0" DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Background="{DynamicResource Surface}" Foreground="{DynamicResource Foreground}" IsReadOnly="True"/>-->
         <!--</Grid>-->
         <DockPanel>
             <Grid Margin="0,0,0,6">
@@ -66,7 +66,7 @@
                 </ItemsControl>
 
 
-                <TextBox Grid.Row="1" Name="uriString"  Margin="2,4,2,0" HorizontalAlignment="Stretch" Background="White" Foreground="Black" IsReadOnly="True" Visibility="Collapsed"/>
+                <TextBox Grid.Row="1" Name="uriString"  Margin="2,4,2,0" HorizontalAlignment="Stretch" Background="{DynamicResource Surface}" Foreground="{DynamicResource Foreground}" IsReadOnly="True" Visibility="Collapsed"/>
                 <views:MetadataStatusView x:Name="metadataStatus" Grid.Row="2" Visibility="Collapsed"/>
                 <!--<CheckBox Command="{Binding RecordCommand}" ToolTip="Start record" Content="CheckBox" Height="22" HorizontalAlignment="Left" Margin="6" Name="checkBox1" VerticalAlignment="Top" Width="57" Style="{StaticResource RecordCheckBox}" />-->
 			</Grid> 

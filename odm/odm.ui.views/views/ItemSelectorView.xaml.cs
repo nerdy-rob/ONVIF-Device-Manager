@@ -110,8 +110,10 @@ namespace odm.ui.activities {
 			panel.Margin = new Thickness(2);
 			panel.HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch;
 			panel.Orientation = Orientation.Horizontal;
-			panel.Children.Add(new TextBlock() { Foreground = Brushes.Black, FontWeight = FontWeights.Normal, Text = name + ":", Margin = new Thickness(0, 0, 10, 0) });
-			panel.Children.Add(new TextBlock() { Text = detail, Foreground = new SolidColorBrush(Color.FromArgb(255, 100, 100, 100)), FontWeight = FontWeights.Normal });
+			panel.Children.Add(new TextBlock() { FontWeight = FontWeights.Normal, Text = name + ":", Margin = new Thickness(0, 0, 10, 0) });
+			var value = new TextBlock() { Text = detail, FontWeight = FontWeights.Normal };
+			value.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundMuted");
+			panel.Children.Add(value);
 			return panel;
 		}
 

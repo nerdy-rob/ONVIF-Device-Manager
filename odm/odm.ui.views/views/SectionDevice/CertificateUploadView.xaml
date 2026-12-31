@@ -20,7 +20,7 @@
 			    Name="certificateNameValue" Text="Certificate ##"/>
         </StackPanel>
 
-        <TextBlock DockPanel.Dock="Top" Text="Details:" Name="captionDetails" Margin="3,10,3,6" Foreground="Black" FontWeight="Bold"/>
+        <TextBlock DockPanel.Dock="Top" Text="Details:" Name="captionDetails" Margin="3,10,3,6" Foreground="{DynamicResource Foreground}" FontWeight="Bold"/>
         
 
         <StackPanel 

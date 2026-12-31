@@ -131,7 +131,7 @@ namespace odm.ui.controls {
 			tblock.Margin = new Thickness(3);
 			tblock.Text = name;
 			tblock.MinWidth = 150;
-			tblock.Foreground = Brushes.DarkGray;
+			tblock.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundMuted");
 			tblock.FontWeight = FontWeights.Bold;
 			tblock.VerticalAlignment = System.Windows.VerticalAlignment.Center;
 
@@ -285,7 +285,7 @@ namespace odm.ui.controls {
 				tblock.Margin = new Thickness(3);
 				tblock.Text = element.Name;
 				tblock.MinWidth = 150;
-				tblock.Foreground = Brushes.DarkGray;
+				tblock.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundMuted");
 				tblock.FontWeight = FontWeights.Bold;
 				tblock.VerticalAlignment = System.Windows.VerticalAlignment.Center;
 

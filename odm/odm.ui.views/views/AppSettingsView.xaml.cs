@@ -65,7 +65,10 @@ namespace odm.ui {
 
 						vs.UseOnlyCommonFilterView = enableOnlyDefValue.IsChecked.Value;
 
+						vs.Theme = (ThemeChoice)themeValue.SelectedValue;
+
 						AppDefaults.UpdateVisualSettings(vs);
+						AppTheme.Apply(vs.Theme);
 
 
 						Success();
@@ -148,6 +151,11 @@ namespace odm.ui {
 			showVideoPlaybackStatisticsValue.IsChecked = vs.ShowVideoPlaybackStatistics;
 
 			enableOnlyDefValue.IsChecked = vs.UseOnlyCommonFilterView;
+
+			themeValue.ItemsSource = new Dictionary<ThemeChoice, string> {
+				{ ThemeChoice.System, "Same as Windows" }, { ThemeChoice.Light, "Light" }, { ThemeChoice.Dark, "Dark" }
+			};
+			themeValue.SelectedValue = vs.Theme;
 		}
 
 		void LocaLization() {

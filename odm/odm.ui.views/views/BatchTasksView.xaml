@@ -15,7 +15,7 @@
         <ScrollViewer VerticalAlignment="Top" 
                       HorizontalScrollBarVisibility="Auto" 
                       VerticalScrollBarVisibility="Auto">
-            <ListView Margin="3" Name="devicesList" 
+            <ListView ItemContainerStyle="{DynamicResource ListViewItemContainerStyle}" Margin="3" Name="devicesList" 
                      utils:GridViewSort.AutoSort="True"
                      ScrollViewer.HorizontalScrollBarVisibility="Hidden" 
                      ScrollViewer.VerticalScrollBarVisibility="Hidden">

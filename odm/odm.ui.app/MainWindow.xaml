@@ -103,7 +103,7 @@
 			Grid.Row="1" Grid.Column="0"
 			Margin="0,0,3,3" Visibility="Collapsed"
 			HorizontalAlignment="Left" VerticalAlignment="Top"
-			BorderBrush="{DynamicResource BackgroundHighlight}"
+			BorderBrush="{DynamicResource ColumnBackground}"
 			BorderThickness="0,1,1,1">
 			<Button.Template>
 				<ControlTemplate TargetType="{x:Type Button}">
@@ -113,7 +113,7 @@
 						BorderThickness="0" 
 						CornerRadius="0,6,6,0"
 						Padding="2,8,4,8"
-						Background="{DynamicResource BackgroundHighlight}">
+						Background="{DynamicResource ColumnBackground}">
 						<ContentPresenter
 							HorizontalAlignment="Stretch" 
 							VerticalAlignment="Stretch"
@@ -126,7 +126,7 @@
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Button.Template>
-			<TextBlock Name="devlistCaption" Foreground="White" FontWeight="Bold" Text="Device list"> 
+			<TextBlock Name="devlistCaption" Foreground="{DynamicResource ForegroundHighlight}" FontWeight="Bold" Text="Device list"> 
 					<TextBlock.LayoutTransform> 
 						<RotateTransform Angle="90" />
 					</TextBlock.LayoutTransform>
@@ -148,7 +148,7 @@
 			<ContentControl 
 				x:Name="devlist" Grid.Column="0" p:RegionManager.RegionName="deviceslist" 
 				Style="{StaticResource devlistStyle}"
-				Background="White"
+				Background="{DynamicResource Surface}"
 				Margin="0,0,3,0" 
 				HorizontalAlignment="Stretch" 
 				VerticalAlignment="Stretch" 

@@ -4,7 +4,7 @@
 
 	<Style TargetType="{x:Type TextBox}">
 		<Setter Property="Background" Value="{DynamicResource ResourceKey=TextBoxBackground}"/>
-		<!--<Setter Property="Background" Value="#FFCDCDCD"/>-->
+		<!--<Setter Property="Background" Value="{DynamicResource ButtonBackground}"/>-->
 		<Setter Property="Foreground" Value="{DynamicResource ResourceKey=Foreground}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=BorderBrush}"/>
 		<Setter Property="BorderThickness" Value="1"/>

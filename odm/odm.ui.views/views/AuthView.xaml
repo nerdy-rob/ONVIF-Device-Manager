@@ -17,7 +17,7 @@
                 <Setter.Value>
                     <ControlTemplate>
                         <Rectangle Margin="-2" StrokeThickness="1.5"
-                                   Stroke="White" StrokeDashArray="2 1"
+                                   Stroke="{DynamicResource WindowForeground}" StrokeDashArray="2 1"
                                    SnapsToDevicePixels="True"/>
                     </ControlTemplate>
                 </Setter.Value>
@@ -27,13 +27,13 @@
         <VisualBrush x:Key="NameWatermarkBrush" TileMode="None" Stretch="None"
                      AlignmentX="Left" AlignmentY="Center" Viewbox="-5,7,0,0" ViewboxUnits="Absolute">
             <VisualBrush.Visual>
-                <TextBlock Text="{Binding loginCaption, Source={StaticResource Strings}}" Foreground="Gray"/>
+                <TextBlock Text="{Binding loginCaption, Source={StaticResource Strings}}" Foreground="{DynamicResource ForegroundMuted}"/>
             </VisualBrush.Visual>
         </VisualBrush>
         <VisualBrush x:Key="PasswordWatermarkBrush" TileMode="None" Stretch="None"
                      AlignmentX="Left" AlignmentY="Center" Viewbox="-5,7,0,0" ViewboxUnits="Absolute">
             <VisualBrush.Visual>
-                <TextBlock Text="{Binding passwordCaption, Source={StaticResource Strings}}" Foreground="Gray"/>
+                <TextBlock Text="{Binding passwordCaption, Source={StaticResource Strings}}" Foreground="{DynamicResource ForegroundMuted}"/>
             </VisualBrush.Visual>
         </VisualBrush>
     </UserControl.Resources>
@@ -46,7 +46,7 @@
 
         <!-- Col 0: login panel (anonymous) or logged-in panel — mutually exclusive -->
         <StackPanel x:Name="panelEdit" Grid.Column="0" Orientation="Horizontal">
-            <Border Background="White" BorderThickness="0" CornerRadius="2" Margin="3" VerticalAlignment="Center">
+            <Border Background="{DynamicResource TextBoxBackground}" BorderThickness="0" CornerRadius="2" Margin="3" VerticalAlignment="Center">
                 <TextBox x:Name="username" MinWidth="100" MaxWidth="300"
                          KeyboardNavigation.TabIndex="0">
                     <TextBox.Style>
@@ -74,7 +74,7 @@
 
             <!-- TogglePasswordBox: Focusable=False on the UserControl means tab goes
                  directly to PasswordBox (tab stop 1) then the eye toggle (tab stop 2) -->
-            <Border Background="White" BorderThickness="0" CornerRadius="2" Margin="3" VerticalAlignment="Center">
+            <Border Background="{DynamicResource TextBoxBackground}" BorderThickness="0" CornerRadius="2" Margin="3" VerticalAlignment="Center">
                 <l:TogglePasswordBox x:Name="password"
                                      Height="{Binding Path=ActualHeight, ElementName=username}"
                                      MinWidth="100" MaxWidth="300"/>
@@ -88,7 +88,7 @@
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Style.Triggers>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter Property="BorderBrush" Value="White"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource WindowForeground}"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -106,7 +106,7 @@
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Style.Triggers>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter Property="BorderBrush" Value="White"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource WindowForeground}"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -114,7 +114,7 @@
                 <CheckBox x:Name="remember" IsChecked="True"
                           FocusVisualStyle="{x:Null}">
                     <CheckBox.Content>
-                        <TextBlock Text="{Binding remember, Source={StaticResource Strings}}" Foreground="WhiteSmoke"/>
+                        <TextBlock Text="{Binding remember, Source={StaticResource Strings}}" Foreground="{DynamicResource WindowForeground}"/>
                     </CheckBox.Content>
                 </CheckBox>
             </Border>
@@ -122,8 +122,8 @@
 
         <StackPanel x:Name="panelView" Grid.Column="0" Orientation="Horizontal" Visibility="Collapsed">
             <TextBlock Text="{Binding loggedAs, Source={StaticResource Strings}}"
-                       Margin="3" Foreground="WhiteSmoke" VerticalAlignment="Center"/>
-            <TextBlock x:Name="loggedUsername" Margin="3" Foreground="WhiteSmoke"
+                       Margin="3" Foreground="{DynamicResource WindowForeground}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="loggedUsername" Margin="3" Foreground="{DynamicResource WindowForeground}"
                        FontWeight="Bold" VerticalAlignment="Center"/>
             <Button x:Name="btLogout"
                     Content="{Binding logoutButton, Source={StaticResource Strings}}"
@@ -140,14 +140,14 @@
                     <Setter Property="BorderBrush" Value="Transparent"/>
                     <Style.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter Property="BorderBrush" Value="White"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource WindowForeground}"/>
                         </Trigger>
                     </Style.Triggers>
                 </Style>
             </Border.Style>
             <TextBlock>
                 <Hyperlink x:Name="lnkManageCredentials">
-                    <Run Text="Manage Credentials" Foreground="LightGray"/>
+                    <Run Text="Manage Credentials" Foreground="{DynamicResource LinkForeground}"/>
                 </Hyperlink>
             </TextBlock>
         </Border>

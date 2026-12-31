@@ -123,22 +123,22 @@ namespace odm.ui.activities {
 			public VideoResolution Resolution { get; private set; }
 			public Brush Foreground {
 				get {
-					Brush frgnd = Brushes.Black;
+					Brush frgnd = (Brush)Application.Current.FindResource("Foreground");
 					switch (Encoder) {
 						case VideoEncoding.h264:
 							//TODO: get rid of hardcode
-							frgnd = new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 0, 80, 0));
+							frgnd = AppTheme.TextShade(0, 80, 0);
 							break;
 						case VideoEncoding.jpeg:
 							//TODO: get rid of hardcode
-							frgnd = new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 0, 0, 80));
+							frgnd = AppTheme.TextShade(0, 0, 80);
 							break;
 						case VideoEncoding.mpeg4:
 							//TODO: get rid of hardcode
-							frgnd = new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 80, 0, 0));
+							frgnd = AppTheme.TextShade(80, 0, 0);
 							break;
 						case VideoEncoding.h265:
-							frgnd = new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 80, 0, 80));
+							frgnd = AppTheme.TextShade(80, 0, 80);
 							break;
 						default:
 							break;

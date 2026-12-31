@@ -22,16 +22,16 @@
 								<Path 
 									Data="M0,0 L8,8" 
 									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="Black" StrokeThickness="1" VerticalAlignment="Center"/>
+									Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
 								<Path 
 									Data="M0,8 L8,0" 
 									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="Black" StrokeThickness="1" VerticalAlignment="Center"/>
+									Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
 							</Grid>
 						</Border>
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="true">
-								<Setter TargetName="border" Property="BorderBrush" Value="Black"/>
+								<Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -53,11 +53,11 @@
 										Width="10"
 										Height="10"
 										HorizontalAlignment="Center" SnapsToDevicePixels="True"
-										Stroke="Black" StrokeThickness="1" VerticalAlignment="Center"/>
+										Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
 									<Path 
 										Data="M0,5 L10,5" 
 										HorizontalAlignment="Center" SnapsToDevicePixels="True"
-										Stroke="Black" StrokeThickness="1" VerticalAlignment="Center"/>
+										Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
 									<Canvas.RenderTransform>
 										<RotateTransform Angle="-45" CenterX="5" CenterY="5"/>
 									</Canvas.RenderTransform>
@@ -66,7 +66,7 @@
 						</Border>
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="true">
-								<Setter TargetName="border" Property="BorderBrush" Value="Black"/>
+								<Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -113,7 +113,7 @@
             <ItemsControl x:Name="taskItems" ItemsSource="{x:Static Member=l:BackgroundTaskManager.tasks}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type l:IBackgroundTask}">
-                        <Border BorderBrush="Black" BorderThickness="1" Margin="0,0,0,3" CornerRadius="3">
+                        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,3" CornerRadius="3">
                             <Grid HorizontalAlignment="Stretch" Margin="6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="auto"/>
