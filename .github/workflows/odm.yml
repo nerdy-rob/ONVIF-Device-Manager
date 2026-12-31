@@ -30,31 +30,6 @@ jobs:
     - name: Setup VS Dev Environment
       uses: seanmiddleditch/gha-setup-vsdevenv@v4
 
-    - name: Install .NET Framework targeting packs
-      shell: pwsh
-      run: |
-        # Install .NET 4.0 and 4.5 reference assemblies via NuGet packages
-        $nuget = "nuget"
-        $outDir = "$env:TEMP\netfx-ref"
-        & $nuget install Microsoft.NETFramework.ReferenceAssemblies.net40 -OutputDirectory $outDir -ExcludeVersion -NonInteractive
-        & $nuget install Microsoft.NETFramework.ReferenceAssemblies.net45 -OutputDirectory $outDir -ExcludeVersion -NonInteractive
-
-        $refRoot = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework"
-
-        # Copy .NET 4.0 reference assemblies
-        $src40 = "$outDir\Microsoft.NETFramework.ReferenceAssemblies.net40\build\.NETFramework\v4.0"
-        $dst40 = "$refRoot\v4.0"
-        if (-not (Test-Path $dst40)) { New-Item -ItemType Directory -Path $dst40 | Out-Null }
-        Copy-Item "$src40\*" $dst40 -Recurse -Force
-
-        # Copy .NET 4.5 reference assemblies
-        $src45 = "$outDir\Microsoft.NETFramework.ReferenceAssemblies.net45\build\.NETFramework\v4.5"
-        $dst45 = "$refRoot\v4.5"
-        if (-not (Test-Path $dst45)) { New-Item -ItemType Directory -Path $dst45 | Out-Null }
-        Copy-Item "$src45\*" $dst45 -Recurse -Force
-
-        Write-Host "Targeting packs installed."
-
     - name: Set build version
       shell: pwsh
       run: |

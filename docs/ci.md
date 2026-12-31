@@ -100,14 +100,7 @@ Building the full solution in step 1 (rather than just `odm.ui.app`) ensures nat
 
 ## .NET Framework Reference Assemblies
 
-`windows-2022` GitHub Actions runners include .NET 4.6+ reference assemblies but not 4.0 or 4.5. The workflow installs them via NuGet:
-
-```
-Microsoft.NETFramework.ReferenceAssemblies.net40
-Microsoft.NETFramework.ReferenceAssemblies.net45
-```
-
-Copies are installed to the standard reference assembly path (`C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.0` etc.) so MSBuild resolves them transparently.
+All projects target .NET Framework 4.8, whose reference assemblies are preinstalled on `windows-2022` runners.
 
 ---
 

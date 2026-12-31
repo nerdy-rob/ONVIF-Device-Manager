@@ -841,7 +841,8 @@
     end
     
     type System.Windows.Threading.Dispatcher with
-        member this.InvokeAsync f = async{
+        ///<summary>runs f on the dispatcher, as an Async (the framework has its own InvokeAsync since 4.5, which returns a DispatcherOperation)</summary>
+        member this.InvokeFSharp f = async{
             let disp = new SerialDisposable()
             use! cancellation = Async.OnCancel(fun()->
                 disp.Dispose()
