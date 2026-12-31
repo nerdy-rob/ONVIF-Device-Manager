@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:my="clr-namespace:odm.ui.controls"
-        Title="SetNtpServer" 
+        Title="SetNtpServer" Background="{DynamicResource Surface}" Foreground="{DynamicResource Foreground}" 
         SizeToContent="WidthAndHeight"
 		ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
     <DockPanel >

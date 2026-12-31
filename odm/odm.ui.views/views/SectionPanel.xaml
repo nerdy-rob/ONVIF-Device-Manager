@@ -11,7 +11,7 @@
             <ObjectDataProvider x:Key="Strings" MethodName="GetInstance" ObjectType="{x:Type uiloc:LocalButtons}"/>
             <Style x:Key="SectionHeader"  TargetType="{x:Type ToggleButton}">
                 <Setter Property="Background" Value="{DynamicResource ResourceKey=BackgroundHeader}"/>
-                <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ButtonForeground}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundHighlight}"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -39,7 +39,7 @@
                     <Trigger Property="IsEnabled" Value="False">
                         <Setter Property="Foreground" Value="{DynamicResource ResourceKey=ForegroundDisabled}"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource ResourceKey=BackgroundDisabled}"/>
-                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="Background" Value="{DynamicResource Surface}"/>
                     </Trigger>
                     <MultiTrigger>
                         <MultiTrigger.Conditions>

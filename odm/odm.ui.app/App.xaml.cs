@@ -78,6 +78,7 @@ namespace odm.ui {
             LoadCurrentLanguage();
 
 			base.OnStartup(e);
+			AppTheme.Init();
 			OdmBootstrapper bootstrapper = new OdmBootstrapper();
 			LoadPlugins();
             bootstrapper.Run();

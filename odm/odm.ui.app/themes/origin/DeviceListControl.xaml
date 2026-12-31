@@ -3,10 +3,6 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:l="clr-namespace:odm.ui.controls;assembly=odm.ui.views">
 
-	<SolidColorBrush x:Key="Background" Color="White"/>
-	<SolidColorBrush x:Key="BorderBrush" Color="#FF808080"/>
-	<SolidColorBrush x:Key="HighlightBackground" Color="#FF808080"/>
-
 	<Style TargetType="{x:Type l:DeviceListControl}">
 		<!--<Setter Property="Devices" Value="{StaticResource Devices}"/>-->
 		<Setter Property="Template">
@@ -16,7 +12,7 @@
 
 						<ListBox.ItemTemplate>
 							<DataTemplate>
-								<DockPanel MaxWidth="220" MinWidth="200">
+								<DockPanel MaxWidth="300" MinWidth="220">
 									<!--<StackPanel Margin="6">
 										<Rectangle Margin="0,0,0,6" Width="30" Height="30" Stroke="{StaticResource BorderBrush}"/>
 									</StackPanel>-->
@@ -48,15 +44,15 @@
                                             <TextBlock Grid.Column="0" Grid.Row="1" Text="Address" FontWeight="Bold"/>
                                             <TextBlock Grid.Column="0" Grid.Row="2" Text="Location" FontWeight="Bold"/>
 
-											<Border CornerRadius="4"
-													Background="White" 
+											<Border CornerRadius="4" VerticalAlignment="Center"
+													Background="{DynamicResource Surface}" 
 													Visibility="{Binding IsManual, Converter={StaticResource BoolToVisConverter}}"
 													Grid.Row="3" Grid.Column="0">
 												<Label Content="Manual"
 													   HorizontalContentAlignment="Center"
-													   Height="16" Padding="1"
+													   Padding="4,1"
 													   FontSize="12"
-														Foreground="DarkRed" 
+														Foreground="{DynamicResource ForegroundMuted}" 
 														FontWeight="Bold" />
 											</Border>
 											
@@ -68,10 +64,10 @@
 												
 												<Button
 													Command="{Binding deleteDevice}"
-													Margin="1" DockPanel.Dock="Right" Content="Delete" Height="16" Padding="1" Background="Gray"/>
+													Margin="1" DockPanel.Dock="Right" Content="Delete" Padding="8,2"/>
 												<Button
 													Command="{Binding editDeviceUri}"
-													Margin="1" DockPanel.Dock="Right"  Content="Edit" Height="16" Padding="1" Background="Gray"/>
+													Margin="1" DockPanel.Dock="Right"  Content="Edit" Padding="8,2"/>
 											</DockPanel>
 
 											<Button x:Name="btnLogin"
@@ -80,7 +76,7 @@
 												Grid.Row="3"
 												HorizontalAlignment="Right"
 												ToolTip="Set a separate username and password for this device"
-												Margin="1" Content="Login" Height="16" Padding="1" Background="Gray"/>
+												Margin="1" Content="Login" Padding="8,2"/>
 										</Grid>
 									</Grid>
 								</DockPanel>

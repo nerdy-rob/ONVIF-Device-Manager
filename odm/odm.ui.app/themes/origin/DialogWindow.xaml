@@ -7,6 +7,7 @@
 		<Setter Property="WindowStyle" Value="None"/>
 		<Setter Property="AllowsTransparency" Value="True"/>
 		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
 		<Setter Property="ShowInTaskbar" Value="False"/>
 		<Setter Property="SnapsToDevicePixels" Value="true"/>
 		<Setter Property="OverridesDefaultStyle" Value="true"/>
@@ -16,14 +17,14 @@
 					<DockPanel>
 						<Border 
 							l:DialogWindow.IsNonClient="True"
-							BorderBrush="{DynamicResource BackgroundHighlight}"
+							BorderBrush="{DynamicResource ColumnBackground}"
 							BorderThickness="1,1,1,0"
 							DockPanel.Dock="Top" Margin="0" CornerRadius="6,6,0,0" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
-							Background="{DynamicResource BackgroundHighlight}">
+							Background="{DynamicResource ColumnBackground}">
 							<DockPanel Margin="10,6,0,6">
 								<TextBlock 
-									TextWrapping="Wrap" Foreground="White"
+									TextWrapping="Wrap" Foreground="{DynamicResource ForegroundHighlight}"
 									Text="{TemplateBinding Header}"
 									DockPanel.Dock="Left"
 									HorizontalAlignment="Left" VerticalAlignment="Bottom" 
@@ -58,9 +59,9 @@
 							</DockPanel>
 						</Border>
 						<Border  
-							Grid.Row="1" Margin="0" Background="White" 
+							Grid.Row="1" Margin="0" Background="{DynamicResource Surface}" 
 							CornerRadius="0,0,5,5" BorderThickness="1"
-							BorderBrush="{DynamicResource BackgroundHighlight}">
+							BorderBrush="{DynamicResource ColumnBackground}">
 							<ContentPresenter Margin="0" Grid.Row="2" ContentSource="Content" VerticalAlignment="Center"/>
 						</Border>
 					</DockPanel>

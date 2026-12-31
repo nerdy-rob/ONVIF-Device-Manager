@@ -13,7 +13,7 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="ListView">
-					<Border Name="Border" BorderThickness="1" BorderBrush="#999999" Background="#DFDFDF">
+					<Border Name="Border" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource Surface}">
 						<ScrollViewer Style="{DynamicResource {x:Static GridView.GridViewScrollViewerStyleKey}}">
 							<ItemsPresenter />
 						</ScrollViewer>
@@ -23,7 +23,7 @@
 							<Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
 						</Trigger>
 						<Trigger Property="IsEnabled" Value="false">
-							<Setter TargetName="Border" Property="Background" Value="#BBBBBB"/>
+							<Setter TargetName="Border" Property="Background" Value="{DynamicResource BackgroundDisabled}"/>
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
@@ -71,56 +71,26 @@
 		</Setter>
 	</Style>
 	<Style x:Key="ListViewItemContainerStyle" TargetType="{x:Type ListViewItem}">
-		<Setter Property="Background" Value="#ffffff" />
+		<Setter Property="Background" Value="{DynamicResource Surface}" />
 		<Setter Property="HorizontalContentAlignment" Value="Left" />
 		<Setter Property="VerticalContentAlignment" Value="Center" />
-		<Setter Property="Foreground" Value="Black" />
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}" />
 		<Setter Property="Margin" Value="0,0,0,0" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type ListViewItem}">
-					<Border x:Name="Bd" Background="{TemplateBinding Background}" SnapsToDevicePixels="true" BorderThickness="0,0,0,1" BorderBrush="#6FBDE8">
+					<Border x:Name="Bd" Background="{TemplateBinding Background}" SnapsToDevicePixels="true" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}">
 						<GridViewRowPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
 					</Border>
 					<ControlTemplate.Triggers>
-						<Trigger Property="IsSelected"  Value="true">
-							<Setter TargetName="Bd" Property="BorderBrush" Value="#FF143c65" />
-							<Setter Property="Background" TargetName="Bd">
-								<Setter.Value>
-									<LinearGradientBrush EndPoint="0,1" StartPoint="0,0">
-										<LinearGradientBrush.GradientStops>
-											<GradientStopCollection>
-												<GradientStop Color="#FF75aac7" Offset="0"/>
-												<GradientStop Color="#FF143c65" Offset="1"/>
-											</GradientStopCollection>
-										</LinearGradientBrush.GradientStops>
-									</LinearGradientBrush>
-								</Setter.Value>
-							</Setter>
-						</Trigger>
 						<Trigger Property="IsMouseOver" Value="True">
-							<Setter TargetName="Bd" Property="Background" Value="#e0eff8" />
+							<Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceAlt}" />
 						</Trigger>
-						<MultiTrigger>
-							<MultiTrigger.Conditions>
-								<Condition Property="IsSelected" Value="true" />
-								<Condition Property="Selector.IsSelectionActive" Value="True" />
-							</MultiTrigger.Conditions>
-							<Setter Property="Background" TargetName="Bd">
-								<Setter.Value>
-									<LinearGradientBrush EndPoint="0,1" StartPoint="0,0">
-										<LinearGradientBrush.GradientStops>
-											<GradientStopCollection>
-												<GradientStop Color="#FF75aac7" Offset="0"/>
-												<GradientStop Color="#FF143c65" Offset="1"/>
-											</GradientStopCollection>
-										</LinearGradientBrush.GradientStops>
-									</LinearGradientBrush>
-								</Setter.Value>
-							</Setter>
-							<Setter Property="BorderBrush" TargetName="Bd" Value="#FF143c65"/>
-							<Setter Property="Foreground" Value="White"/>
-						</MultiTrigger>
+						<Trigger Property="IsSelected"  Value="true">
+							<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BackgroundHighlight}" />
+							<Setter Property="Background" TargetName="Bd" Value="{DynamicResource BackgroundHighlight}"/>
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundHighlight}"/>
+						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Setter.Value>

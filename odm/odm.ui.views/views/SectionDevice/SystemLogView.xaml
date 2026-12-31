@@ -122,7 +122,7 @@
                     <TextBlock DockPanel.Dock="Left"
                                Margin="3"
                                VerticalAlignment="Bottom"
-                               Foreground="DarkGray"
+                               Foreground="{DynamicResource ForegroundMuted}"
                                FontWeight="Bold"
                                Text="{Binding LogInfo}"/>
                     <Button HorizontalAlignment="Right" 

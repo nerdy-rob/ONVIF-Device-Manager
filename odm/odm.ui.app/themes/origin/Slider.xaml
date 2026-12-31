@@ -59,7 +59,7 @@
 						SnapsToDevicePixels="True"
 						BorderBrush="{TemplateBinding BorderBrush}" 
 						BorderThickness="{TemplateBinding BorderThickness}" 
-						Background="White" 						
+						Background="{DynamicResource Surface}" 						
                         Width="{TemplateBinding Width}"
 						CornerRadius="2">
 						<Track x:Name="PART_Track">
