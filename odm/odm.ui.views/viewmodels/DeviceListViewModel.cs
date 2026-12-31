@@ -192,7 +192,7 @@ namespace odm.ui.viewModels {
 			devHolder.Uris.ForEach(x => { devHolder.Address += x.DnsSafeHost + "; "; });
 			devHolder.Address = devHolder.Address.TrimEnd(new Char[] { ';', ' ' });
 
-			devHolder.Account = GetCurrentAccount();
+			PrepareLogin(devHolder);
 
 			ManualSessionProcess(devHolder);
 
@@ -209,7 +209,7 @@ namespace odm.ui.viewModels {
 			SaveManualList();
 		}
 		void ManualSessionProcess(DeviceDescriptionHolder devHolder) {
-			var creds = GetAllNetworkCredentials();
+			var creds = DeviceLogins.Candidates(devHolder.Uris, GetAllNetworkCredentials);
 			TryManualSessionWithCredentials(devHolder, creds, 0);
 		}
 
@@ -229,6 +229,7 @@ namespace odm.ui.viewModels {
 								devHolder.session = isession;
 								facade = odmSession;
 								_deviceFactories[devHolder] = factory;
+								devHolder.Account = creds[index];
 								devHolder.Init(mod);
 							}, err => {
 								TryManualSessionWithCredentials(devHolder, creds, index + 1);
@@ -237,26 +238,59 @@ namespace odm.ui.viewModels {
 					TryManualSessionWithCredentials(devHolder, creds, index + 1);
 				}));
 		}
+		/// <summary>
+		/// Selecting a device before (or without) a successful login must still use its own login.
+		/// </summary>
+		void PrepareLogin(DeviceDescriptionHolder devHolder) {
+			var own = DeviceLogins.ToNetworkCredential(DeviceLogins.Find(devHolder.Uris));
+			devHolder.Account = own ?? GetCurrentAccount();
+			if (own != null)
+				_deviceFactories[devHolder] = new NvtSessionFactory(own);
+		}
+		/// <summary>Removes a device's own login, unless another listed device has the same address.</summary>
+		void RemoveLogin(DeviceDescriptionHolder devHolder) {
+			var inUse = Devices.Where(d => d != devHolder).SelectMany(d => DeviceLogins.KeysFor(d.Uris)).ToList();
+			var unused = devHolder.Uris.Where(u => !inUse.Contains(DeviceLogins.KeyFor(u))).ToList();
+			if (!DeviceLogins.Find(unused).IsAnonymous)
+				DeviceLogins.Set(unused, Account.Anonymous);
+		}
+		void EditLogin(DeviceDescriptionHolder devHolder) {
+			var uri = devHolder.Uris.FirstOrDefault(u => DeviceLogins.KeyFor(u) != null);
+			if (uri == null)
+				return;
+			ManualUri dlg = new ManualUri("Device login", ManualUri.ManualType.LOGIN, uri.OriginalString, DeviceLogins.Find(devHolder.Uris));
+			dlg.Owner = Application.Current.MainWindow;
+			if (dlg.ShowDialog().Value == true) {
+				DeviceLogins.Set(devHolder.Uris, dlg.account);
+				Refresh();
+			}
+		}
 		void ManualAdd() {
-			ManualUri manUri = new ManualUri(LocalTitles.instance.manualAdd, ManualUri.ManualType.ADD, "");
+			ManualUri manUri = new ManualUri(LocalTitles.instance.manualAdd, ManualUri.ManualType.ADD, "", Account.Anonymous);
 			manUri.Owner = Application.Current.MainWindow;
 			if (manUri.ShowDialog().Value == true) {
 				var ret = manUri.devUri;
+				//blank fields keep a login that is already stored for this address
+				if (!manUri.account.IsAnonymous)
+					DeviceLogins.Set(new[] { new Uri(ret) }, manUri.account);
 				ManualLoaded(ret);
 			}
 		}
 		void ManualEdit(DeviceDescriptionHolder dhold) {
-			ManualUri manUri = new ManualUri(LocalTitles.instance.manualEdit, ManualUri.ManualType.EDIT, dhold.ManualDevice.DevUri);
+			ManualUri manUri = new ManualUri(LocalTitles.instance.manualEdit, ManualUri.ManualType.EDIT, dhold.ManualDevice.DevUri, DeviceLogins.Find(dhold.Uris));
 			manUri.Owner = Application.Current.MainWindow;
 
 			if (manUri.ShowDialog().Value == true) {
 				var ret = manUri.devUri;
 				Devices.Remove(dhold);
+				RemoveLogin(dhold);
+				DeviceLogins.Set(new[] { new Uri(ret) }, manUri.account);
 				ManualLoaded(ret);
 			}
 		}
 		void ManualDelete(DeviceDescriptionHolder dhold) {
 			Devices.Remove(dhold);
+			RemoveLogin(dhold);
 
 			SaveManualList();
 		}
@@ -398,7 +432,8 @@ namespace odm.ui.viewModels {
 					devHolder.Name = ScopeHelper.GetName(scopes);
 					devHolder.Location = ScopeHelper.GetLocation(scopes);
 					devHolder.DeviceIconUri = ScopeHelper.GetDeviceIconUri(scopes);
-					devHolder.Account = GetCurrentAccount();
+					PrepareLogin(devHolder);
+					devHolder.OnLogin = EditLogin;
 					SessionProcess(devHolder, false);
 
 					Devices.Add(devHolder);
@@ -429,7 +464,7 @@ namespace odm.ui.viewModels {
 			}
 		}
 		void SessionProcess(DeviceDescriptionHolder devHolder, bool publishEvent) {
-			var creds = GetAllNetworkCredentials();
+			var creds = DeviceLogins.Candidates(devHolder.Uris, GetAllNetworkCredentials);
 			TrySessionWithCredentials(devHolder, publishEvent, creds, 0);
 		}
 
@@ -449,6 +484,7 @@ namespace odm.ui.viewModels {
 								devHolder.session = isession;
 								facade = odmSession;
 								_deviceFactories[devHolder] = factory;
+								devHolder.Account = creds[index];
 								devHolder.Init(mod);
 								if (publishEvent) {
 									DeviceSelectedPublish(devHolder, factory);

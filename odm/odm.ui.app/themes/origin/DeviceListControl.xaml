@@ -73,9 +73,22 @@
 													Command="{Binding editDeviceUri}"
 													Margin="1" DockPanel.Dock="Right"  Content="Edit" Height="16" Padding="1" Background="Gray"/>
 											</DockPanel>
+
+											<Button x:Name="btnLogin"
+												Command="{Binding editDeviceLogin}"
+												Grid.Column="1"
+												Grid.Row="3"
+												HorizontalAlignment="Right"
+												ToolTip="Set a separate username and password for this device"
+												Margin="1" Content="Login" Height="16" Padding="1" Background="Gray"/>
 										</Grid>
 									</Grid>
 								</DockPanel>
+								<DataTemplate.Triggers>
+									<DataTrigger Binding="{Binding IsManual}" Value="True">
+										<Setter TargetName="btnLogin" Property="Visibility" Value="Collapsed"/>
+									</DataTrigger>
+								</DataTemplate.Triggers>
 							</DataTemplate>
 						</ListBox.ItemTemplate>
 

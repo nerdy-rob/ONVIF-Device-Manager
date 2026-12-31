@@ -175,7 +175,7 @@ namespace odm.ui.views.CustomAppro {
 				},
 				isUriEnabled: false,
 				metadataReceiver: null
-			));
+			), container);
 		}
 
 		public void Dispose() {

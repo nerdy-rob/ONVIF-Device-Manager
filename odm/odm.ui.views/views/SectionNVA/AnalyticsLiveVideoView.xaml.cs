@@ -161,7 +161,7 @@ namespace odm.ui.activities {
 				},
 				isUriEnabled: false, //TODO if true then annotation is not positioned correctly
 				metadataReceiver: metadataReceiver
-			));
+			), activityContext.container);
 
 			uriString.Visibility = System.Windows.Visibility.Visible;
 			uriString.Text = model.uri;

@@ -66,17 +66,16 @@ C# calling code.
 
 ### `TrySessionWithCredentials`
 
-For each device that needs a session, `TrySessionWithCredentials` is called. It:
+For each device, `DeviceLogins.Candidates` decides which logins to try:
 
-1. Checks the **per-device credential cache** (see below).
-2. If cache hit, tries that credential first.
-3. On cache miss or failure, calls `FullCredentialIteration`, which:
-   - Iterates `AccountManager.Instance.GetAllCredentials()` in order.
-   - For each credential, creates an `NvtSessionFactory` and calls `CreateSession`.
-   - On success: caches the credential (see below), sets `devHolder.Account`, continues.
-   - On failure: moves to the next credential.
-   - After all named credentials fail: tries an anonymous (null credential) session as a
-     final fallback.
+1. If the device has its own login (see below), only that one is tried. The shared logins
+   are not sent to it.
+2. Otherwise the current account, then every stored shared credential in order, then an
+   anonymous (null credential) session.
+
+The first one that opens the device is kept in `devHolder.Account` and `_deviceFactories`.
+Views that already have an `INvtSession` take the login from `session.credentials`
+(`DeviceLogins.ForSession`), so video, metadata and batch tasks use the login that worked.
 
 ### Auth failure is indistinguishable from network error
 
@@ -87,24 +86,20 @@ protocol. As a result, iteration treats **all** failures as "try the next creden
 The consequence: on a truly unreachable device, every credential is attempted before
 giving up, multiplying the timeout by N credentials.
 
-### Per-device credential cache (`_credentialCache`)
+### Per-device logins (`DeviceLogins`)
 
-```csharp
-private readonly Dictionary<string, Account> _credentialCache =
-    new Dictionary<string, Account>(StringComparer.OrdinalIgnoreCase);
-```
+**File:** `odm/odm.ui.views/core/DeviceLogins.cs`
 
-The cache key is the **host portion** of the device's first URI (e.g. `192.168.1.50`).
-When a credential succeeds, it is stored in the cache. On the next refresh, the cached
-credential is tried first — skipping the full iteration if it still works.
+A device can have its own username and password, entered in the Add/Edit dialog of a manually
+added device, or with the Login button of a discovered one. An empty username means "use the
+shared logins".
 
-**Eviction:** If a cached credential fails (e.g. the camera's password changed), the
-entry is evicted and `FullCredentialIteration` runs from the beginning. The cache is
-in-memory only — it resets on every application restart.
-
-**NAT edge case:** Multiple cameras behind a NAT that share the same host IP (different
-ports only) will share one cache slot. The last successful credential wins. This is an
-accepted trade-off for the common case where host IPs are unique.
+- Stored in the same encrypted `credentials.dat`, in a `Devices` list next to `Items`. Files
+  without that list still load. `manuallist.xml` is plain text and never holds a login.
+- The key is `host:port` of the device URI, so devices behind one NAT address stay separate.
+  If a camera's address changes, its login has to be entered again.
+- Logging out in `AuthView`, or clearing the shared list, does not remove per-device logins.
+- Deleting a manual device removes its login, unless another listed device has that address.
 
 ---
 
@@ -206,6 +201,4 @@ only the display controls.
 | Limitation | Detail |
 |------------|--------|
 | DPAPI scope | `credentials.dat` is bound to the current Windows user and machine. Cannot be decrypted by a different user or on a different machine. No export/import. |
-| Cache resets on restart | The per-device credential cache is in-memory only. Every app start re-authenticates each device from the full credential list. |
 | All failures look the same | Auth failures and network errors are both surfaced as `FaultException`/`CommunicationException`. Iteration cannot distinguish them — all failures trigger "try next credential." On unreachable devices this multiplies the connection timeout by the number of credentials. |
-| NAT host collision | Two cameras sharing the same host IP (different ports) share one cache slot. The last successful credential overwrites the previous one. |

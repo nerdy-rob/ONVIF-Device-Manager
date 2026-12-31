@@ -508,7 +508,7 @@ namespace odm.ui.views.CustomAnalytics {
 				},
 				isUriEnabled: false,
 				metadataReceiver: null
-			));
+			), container);
 		}
 
 		public new bool Initialized(IPlaybackSession playbackSession) {
