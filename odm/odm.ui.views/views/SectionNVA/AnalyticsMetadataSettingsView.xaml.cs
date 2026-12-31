@@ -185,7 +185,7 @@ namespace odm.ui.activities {
 		void VideoStartup() {
 			playerEngine = new HostedPlayer();
 
-			var account = AccountManager.Instance.CurrentAccount;
+			var account = DeviceLogins.ForContainer(activityContext.container);
 			UserNameToken usToken = null;
 			if (!account.IsAnonymous) {
 				usToken = new UserNameToken(account.Name, account.Password);

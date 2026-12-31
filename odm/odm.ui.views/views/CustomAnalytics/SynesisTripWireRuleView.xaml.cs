@@ -249,7 +249,7 @@ namespace odm.ui.views.CustomAnalytics {
 				},
 				isUriEnabled: false,
 				metadataReceiver: null
-			));
+			), container);
 		}
 
 		public void Dispose() {

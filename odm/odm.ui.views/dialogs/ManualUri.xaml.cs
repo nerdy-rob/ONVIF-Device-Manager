@@ -24,9 +24,9 @@ namespace odm.ui.views {
 	/// Interaction logic for About.xaml
 	/// </summary>
     public partial class ManualUri : DialogWindow {
-		public enum ManualType {ADD, EDIT };
+		public enum ManualType {ADD, EDIT, LOGIN };
 		
-		public ManualUri(string operation, ManualType mtype, string deviceUri) {
+		public ManualUri(string operation, ManualType mtype, string deviceUri, Account account) {
 			InitializeComponent();
 			operationName = operation;
             this.DataContext = this;
@@ -36,6 +36,9 @@ namespace odm.ui.views {
 			} else {
 				devUri = deviceUri;
 			}
+			userName = account.Name;
+			password = account.Password;
+			uriBox.IsReadOnly = mtype == ManualType.LOGIN;
 			ButtonName = LocalButtons.instance.apply;
 
             Closing += new System.ComponentModel.CancelEventHandler(Upgrade_Closing);
@@ -53,14 +56,43 @@ namespace odm.ui.views {
 		public static readonly DependencyProperty devUriProperty = DependencyProperty.Register("devUri", typeof(string), typeof(ManualUri), new PropertyMetadata((o, evarg) => {
 			var instance = o as ManualUri;
 			if (instance != null) {
-				instance.btnApply.IsEnabled = Uri.IsWellFormedUriString((string)evarg.NewValue, UriKind.RelativeOrAbsolute);
-				if (instance.btnApply.IsEnabled) {
-					instance.valueErrorInfo.Visibility = Visibility.Collapsed;
-				} else {
-					instance.valueErrorInfo.Visibility = Visibility.Visible;
-				}
+				instance.Validate();
 			}
 		}));
+
+		/// <summary>The device's own login. An empty name means it uses the shared logins.</summary>
+		public Account account {
+			get { return string.IsNullOrEmpty(userName) ? Account.Anonymous : new Account { Name = userName, Password = password }; }
+		}
+
+		public string userName {
+			get { return (string)GetValue(userNameProperty); }
+			set { SetValue(userNameProperty, value); }
+		}
+		public static readonly DependencyProperty userNameProperty = DependencyProperty.Register("userName", typeof(string), typeof(ManualUri), new PropertyMetadata("", (o, evarg) => ((ManualUri)o).Validate()));
+
+		public string password {
+			get { return (string)GetValue(passwordProperty); }
+			set { SetValue(passwordProperty, value); }
+		}
+		public static readonly DependencyProperty passwordProperty = DependencyProperty.Register("password", typeof(string), typeof(ManualUri), new PropertyMetadata("", (o, evarg) => ((ManualUri)o).Validate()));
+
+		/// <summary>What is wrong with the entered values, or null if they can be applied.</summary>
+		public static string GetError(string devUri, string userName, string password) {
+			Uri uri;
+			if (!Uri.IsWellFormedUriString(devUri, UriKind.Absolute) || !Uri.TryCreate(devUri, UriKind.Absolute, out uri) || DeviceLogins.KeyFor(uri) == null)
+				return "Invalid Uri";
+			if (string.IsNullOrEmpty(userName) && !string.IsNullOrEmpty(password))
+				return "Enter a username";
+			return null;
+		}
+
+		void Validate() {
+			var error = GetError(devUri, userName, password);
+			btnApply.IsEnabled = error == null;
+			valueErrorInfo.Text = error;
+			valueErrorInfo.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
+		}
 
         void CloseBtn() {
 			//devUri = "";

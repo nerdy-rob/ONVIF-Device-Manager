@@ -22,6 +22,7 @@ namespace odm.ui.core
         readonly string _legacyPath = AppDefaults.ConfigFolderPath + "account.def.xml";
 
         List<Account> _credentials;
+        List<DeviceAccount> _deviceAccounts = new List<DeviceAccount>();
 
         private CredentialStore()
         {
@@ -62,6 +63,33 @@ namespace odm.ui.core
         }
 
         // ------------------------------------------------------------------ //
+        // Logins that belong to one device (see DeviceLogins)                 //
+        // ------------------------------------------------------------------ //
+
+        /// <summary>Returns the login stored for this address, or Account.Anonymous.</summary>
+        public Account GetDeviceAccount(string address)
+        {
+            var found = _deviceAccounts.Find(d => d.Address == address);
+            return found == null
+                ? Account.Anonymous
+                : new Account { Name = found.Name, Password = found.Password };
+        }
+
+        /// <summary>
+        /// Stores one login for all the given addresses. An empty user name removes it.
+        /// </summary>
+        public void SetDeviceAccount(ICollection<string> addresses, Account account)
+        {
+            _deviceAccounts.RemoveAll(d => addresses.Contains(d.Address));
+            if (account.Name != string.Empty)
+            {
+                foreach (var address in addresses)
+                    _deviceAccounts.Add(new DeviceAccount { Address = address, Name = account.Name, Password = account.Password });
+            }
+            Save();
+        }
+
+        // ------------------------------------------------------------------ //
         // Serialization helpers                                               //
         // ------------------------------------------------------------------ //
 
@@ -69,11 +97,19 @@ namespace odm.ui.core
         public class CredentialList
         {
             public List<Account> Items { get; set; }
-            public CredentialList() { Items = new List<Account>(); }
+            /// <summary>Absent in files written before per-device logins existed.</summary>
+            public List<DeviceAccount> Devices { get; set; }
+            public CredentialList()
+            {
+                Items = new List<Account>();
+                Devices = new List<DeviceAccount>();
+            }
         }
 
         private List<Account> Load()
         {
+            _deviceAccounts = new List<DeviceAccount>();
+
             // Try encrypted store first
             if (File.Exists(_storePath))
             {
@@ -87,6 +123,7 @@ namespace odm.ui.core
                     using (var reader = new StringReader(xml))
                     {
                         var list = (CredentialList)serializer.Deserialize(reader);
+                        _deviceAccounts = list.Devices ?? new List<DeviceAccount>();
                         return list.Items ?? new List<Account>();
                     }
                 }
@@ -133,7 +170,7 @@ namespace odm.ui.core
 
         private void Save()
         {
-            var credList = new CredentialList { Items = _credentials };
+            var credList = new CredentialList { Items = _credentials, Devices = _deviceAccounts };
             SaveInternal(credList);
         }
 

@@ -53,7 +53,15 @@ namespace odm.ui.activities {
 		}
 		IPlaybackSession playbackSession;
 		public LocalVideoPlayer Strings { get { return LocalVideoPlayer.instance; } }
+		Account account = AccountManager.Instance.CurrentAccount;
+		/// <summary>For views that host the player themselves, so that it signs in like the open session.</summary>
+		public void Init(Model model, IUnityContainer container) {
+			account = DeviceLogins.ForContainer(container);
+			Init(model);
+		}
 		public void Init(Model model) {
+			if (activityContext != null)
+				account = DeviceLogins.ForContainer(activityContext.container);
 			OnCompleted += () => {
 				try {
 					disposables.Dispose();
@@ -108,7 +116,6 @@ namespace odm.ui.activities {
 			videoBuff = new VideoBuffer(res.width, res.height);
 			player.SetVideoBuffer(videoBuff);
 
-			var account = AccountManager.Instance.CurrentAccount;
 			UserNameToken utoken = null;
 			if (!account.IsAnonymous) {
 				utoken = new UserNameToken(account.Name, account.Password);

@@ -294,7 +294,7 @@ namespace odm.ui.views.CustomAnalytics {
 				},
 				isUriEnabled: false,
 				metadataReceiver: null
-			));
+			), container);
 
 		}
 

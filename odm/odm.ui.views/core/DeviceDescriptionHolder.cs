@@ -24,6 +24,10 @@ namespace odm.ui.core {
 					OnEdit(this);
 				}
 			});
+			editDeviceLogin = new DelegateCommand(() => {
+				if (OnLogin != null)
+					OnLogin(this);
+			});
         }
 
 		public bool IsInvalidUris = false;
@@ -35,6 +39,9 @@ namespace odm.ui.core {
 		}
 		Action<DeviceDescriptionHolder> OnDelete; 
 		Action<DeviceDescriptionHolder> OnEdit;
+
+		/// <summary>Called to set a separate login for a device found by discovery.</summary>
+		public Action<DeviceDescriptionHolder> OnLogin;
 
 		public bool IsManual { get; set; }
 		public ManualDevice ManualDevice { get; set; }
@@ -50,6 +57,12 @@ namespace odm.ui.core {
 			set { SetValue(editDeviceUriProperty, value); }
 		}
 		public static readonly DependencyProperty editDeviceUriProperty = DependencyProperty.Register("editDeviceUri", typeof(DelegateCommand), typeof(DeviceDescriptionHolder));
+
+		public DelegateCommand editDeviceLogin {
+			get { return (DelegateCommand)GetValue(editDeviceLoginProperty); }
+			set { SetValue(editDeviceLoginProperty, value); }
+		}
+		public static readonly DependencyProperty editDeviceLoginProperty = DependencyProperty.Register("editDeviceLogin", typeof(DelegateCommand), typeof(DeviceDescriptionHolder));
 #endregion
 
         public void Init(IChangeTrackable<IIdentificationModel> model) {
@@ -67,6 +80,7 @@ namespace odm.ui.core {
             this.CreateBinding(DeviceModelProperty, model.current, x => x.model);
         }
 
+        /// <summary>The login that opened this device, or the first one to try. Null means anonymous.</summary>
         public System.Net.NetworkCredential Account { get; set; }
 
         public Uri[] Uris { get; set; }

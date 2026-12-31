@@ -19,17 +19,25 @@
 
     <Grid Margin="3">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition/>
-            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Label Content="URI: " Grid.Column="0" Grid.Row="0"/>
-        <TextBox Text="{Binding devUri, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MinWidth="150" MaxWidth="400" Grid.Column="1" Grid.Row="0"/>
-        <TextBlock Name="valueErrorInfo" Text="Invalid Uri" Grid.Column="0" Grid.ColumnSpan="2"  Margin="8,2,2,2" Foreground="Red" Grid.Row="1"/>
-		<StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Grid.Column="1" Grid.Row="1">
+        <TextBox Name="uriBox" Text="{Binding devUri, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" MinWidth="150" MaxWidth="400" Grid.Column="1" Grid.Row="0"/>
+        <Label Content="Username: " Grid.Column="0" Grid.Row="1"/>
+        <TextBox Text="{Binding userName, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Margin="0,2,0,0" MinWidth="150" MaxWidth="400" Grid.Column="1" Grid.Row="1"/>
+        <Label Content="Password: " Grid.Column="0" Grid.Row="2"/>
+        <l:TogglePasswordBox Password="{Binding password, Mode=TwoWay}" Margin="0,2,0,0" MinWidth="150" MaxWidth="400" Grid.Column="1" Grid.Row="2"/>
+        <TextBlock Text="Leave the username empty to use the shared logins." Margin="8,4,2,2" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3"/>
+        <TextBlock Name="valueErrorInfo" Grid.Column="0" Grid.ColumnSpan="2"  Margin="8,2,2,2" VerticalAlignment="Center" Foreground="Red" Grid.Row="4"/>
+		<StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Grid.Column="1" Grid.Row="4">
 			<Button Name="btnApply" Content="{Binding ButtonName}" Click="Button_Click" Margin="2"/>
 			<Button Name="btnCancel" Click="btnCancel_Click" Margin="0,2,2,2" Content="{Binding Buttons.cancel, ElementName=root}"/>
 		</StackPanel>
