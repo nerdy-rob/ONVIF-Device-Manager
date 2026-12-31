@@ -9,7 +9,7 @@
     <OutputType>Library</OutputType>
     <RootNamespace>odm_infra</RootNamespace>
     <AssemblyName>odm.infra</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <Name>odm-infra</Name>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
