@@ -40,7 +40,7 @@
                 }
                 let disp = Application.Current.Dispatcher
                 Async.StartWithContinuations(
-                    disp.InvokeAsync(
+                    disp.InvokeFSharp(
                         (fun() -> callback.Invoke(context))
                     ),
                     (fun()->()), 

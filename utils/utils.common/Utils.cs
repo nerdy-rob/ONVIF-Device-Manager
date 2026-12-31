@@ -46,7 +46,7 @@ namespace utils {
 			var pathes = pathVar.Split(';').Select(x => x.Trim());
 			Environment.SetEnvironmentVariable("PATH",
 				String.Join(";",
-					pathes.Where(x => x != searchPath).Prepend(searchPath)
+					pathes.Where(x => x != searchPath).PrependItem(searchPath)
 				)
 			);
 		}

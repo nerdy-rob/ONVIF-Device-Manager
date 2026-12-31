@@ -546,7 +546,7 @@ namespace onvif.services {
 			}
 			int d;
 			v = Math.DivRem(v, 10, out d);
-			return GetDigitsFromInt(v).Append(d);
+			return GetDigitsFromInt(v).AppendItem(d);
 		}
 		public IEnumerable<int> GetDigits() {
 			yield return _major;
