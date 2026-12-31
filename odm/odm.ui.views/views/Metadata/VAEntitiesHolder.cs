@@ -27,6 +27,13 @@ namespace odm.ui.views
     {
         public virtual string Name { get { return GetType().Name; } }
         public virtual bool State { get; set; }
+
+        /// <summary>"name: rule, object", without the parts that the camera didn't send</summary>
+        protected static string Describe(string name, string rule, string objectId)
+        {
+            var details = string.Join(", ", new[] { rule, objectId }.Where(d => !string.IsNullOrEmpty(d)).ToArray());
+            return details == "" ? name : name + ": " + details;
+        }
     }
 
     [Serializable]

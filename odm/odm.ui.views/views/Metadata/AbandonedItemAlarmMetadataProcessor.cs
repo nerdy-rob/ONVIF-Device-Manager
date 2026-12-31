@@ -39,7 +39,7 @@ namespace odm.ui.views
 
         public override string ToString()
         {
-            return string.Format("{0}: {1}, {2}", Name, Rule, ObjectId);
+            return Describe(Name, Rule, ObjectId);
         }
 
         public override bool Fit(VAEntitySnapshot snapshot)
@@ -70,55 +70,18 @@ namespace odm.ui.views
 
         protected override bool VerifyTopic(TopicExpressionType topic)
         {
-            if (@"http://docs.oasis-open.org/wsn/t-1/TopicExpression/Concrete".Equals(topic.Dialect))
-            {
-                var innerTopic = topic.Any;
-                //TODO : resolve namespace prefixes!
-                if (innerTopic != null && innerTopic.Length == 1 && "tns1:RuleEngine/FieldDetector/tnsx:AbandonedAlarm".Equals(innerTopic[0].InnerText))
-                    return true;
-            }
-            return false;
+            return EventTopic.IsOneOf(topic, EventTopic.Abandoned);
         }
 
         protected override AbandonedItemAlarmSnapshot Parse(TopicExpressionType topic, Message message)
         {
-            if (message.source == null || message.source.simpleItem == null)
-                throw new InvalidOperationException();
-            string rule = null;
-            foreach (var s in message.source.simpleItem)
-                if (s.name == "Rule") rule = s.value;
-            if (string.IsNullOrEmpty(rule))
-                throw new InvalidOperationException();
-
-            if (message.key == null || message.key.simpleItem == null || message.key.simpleItem.Length != 1)
-                throw new InvalidOperationException();
-            var key = message.key.simpleItem[0];
-
-            if (key == null || key.name != "ObjectId")
-                throw new InvalidOperationException();
-            string objectId = key.value;
-
-            bool state = false;
-            
-            var data = message.data;
-            if (data.simpleItem != null)
-            {
-                foreach (var si in data.simpleItem)
+            //the standard event has no state: it is only sent when there is something to report
+            return new AbandonedItemAlarmSnapshot
                 {
-                    if (si.name == "State")
-                    {
-                        si.value.TryParseInvariant(out state);
-                    }
-                }
-            }
-            
-            var snapshot = new AbandonedItemAlarmSnapshot
-                {
-                    State = state,
-                    Rule = rule,
-                    ObjectId = objectId
+                    State = GetState(message) ?? true,
+                    Rule = GetRule(message),
+                    ObjectId = GetObjectId(message)
                 };
-            return snapshot;
         }
     }
 }

@@ -129,9 +129,12 @@ namespace odm.ui.activities {
 				eventMetadataProcessor.Processors.Add(new AbandonedItemAlarmMetadataProcessor(null, vaConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
 				eventMetadataProcessor.Processors.Add(new TripwireAlarmMetadataProcessor(null, vaConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
 				eventMetadataProcessor.Processors.Add(new TamperingDetectorAlarmMetadataProcessor(null, vaConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
+				eventMetadataProcessor.Processors.Add(new RuleAlarmMetadataProcessor(null, vaConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
 				var sceneMetadataProcessor = new SceneMetadataProcessor(movingObjectsHolder.EntityInitialized, movingObjectsHolder.EntityChanged, movingObjectsHolder.EntityDeleted);
 				var metadataProcessor = new MetadataProcessor(eventMetadataProcessor, sceneMetadataProcessor);
-				metadataReceiver = new MetadataFramer(metadataProcessor.Process);
+				metadataReceiver = new MetadataFramer(metadataProcessor.Process, metadataProcessor.Monitor.OnDropped);
+				metadataStatus.Visibility = Visibility.Visible;
+				disposables.Add(metadataStatus.Show(metadataProcessor.Monitor));
 			}
 
 			vidBuff = new VideoBuffer(resolution.width, resolution.height);

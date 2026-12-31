@@ -94,14 +94,6 @@ namespace odm.ui.activities {
 
 			InitializeComponent();
 
-			//TODO: possible incorrect behaviour when multiple instances of odm are running
-			if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-				var fi = AppDefaults.MetadataFileInfo;
-				if (fi.Exists) {
-					fi.Delete();
-				}
-			}
-
 			//commands
 			OnCompleted += () => {
 				disposables.Dispose();
@@ -198,49 +190,11 @@ namespace odm.ui.activities {
 			if (!account.IsAnonymous) {
 				usToken = new UserNameToken(account.Name, account.Password);
 			}
-			playerEngine.SetMetadataReciever(new MetadataFramer((stream) => {
-				using (Disposable.Create(() => stream.Dispose())) {
-					var xml = new XmlDocument();
-					xml.Load(stream);
-
-					try {
-						if (xml.DocumentElement != null && xml.DocumentElement.HasChildNodes) {
-							//TODO: possible incorrect behaviour when multiple instances of odm are running
-							if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-								try {
-									using (var sw = AppDefaults.MetadataFileInfo.AppendText()) {
-										using (var xw = XmlWriter.Create(sw, new XmlWriterSettings() { Indent = true, CloseOutput = false })) {
-											xml.DocumentElement.WriteTo(xw);
-										}
-										sw.WriteLine();
-										sw.WriteLine("<!--------------------------------------------------------------------------------!>");
-									}
-								} catch {
-									//swallow error
-								}
-							}
-							MetadataReceived(xml);
-						}
-					} catch (Exception err) {
-
-						//TODO: possible incorrect behaviour when multiple instances of odm are running
-						if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-							try {
-								using (var sw = AppDefaults.MetadataFileInfo.AppendText()) {
-									sw.WriteLine("<!---------------------------------------------------------------------------------");
-									sw.WriteLine("ERROR: {0}", err.Message);
-									sw.WriteLine("---------------------------------------------------------------------------------!>");
-								}
-							} catch {
-								//swallow error
-								dbg.Error(err);
-							}
-						}
-
-						dbg.Error(err);
-					}
-				}
-			}));
+			var capture = AppDefaults.visualSettings.EventsCollect_IsEnabled ? new MetadataCapture(AppDefaults.MetadataFolderPath) : null;
+			var feed = new MetadataFeed(capture);
+			disposables.Add(feed);
+			disposables.Add(metadataStatus.Show(feed, ShowMetadata));
+			playerEngine.SetMetadataReciever(feed.CreateReceiver());
 			var vs = AppDefaults.visualSettings;
 			MediaStreamInfo.Transport medtranp = MediaStreamInfo.Transport.Tcp;
 			switch (vs.Transport_Type) {
@@ -263,12 +217,10 @@ namespace odm.ui.activities {
 
 			disposables.Add(playerEngine);
 		}
-		void MetadataReceived(XmlDocument xml) {
-			dispatch.Invoke((ThreadStart)delegate {
-				var meta = new MetadataUnit(xml);
-				this.MetaData.ShiftPush(meta, 1000);
-				LastMeta = meta;
-			});
+		void ShowMetadata(XmlDocument xml) {
+			var meta = new MetadataUnit(xml);
+			this.MetaData.ShiftPush(meta, 1000);
+			LastMeta = meta;
 		}
 
 		public void Dispose() {

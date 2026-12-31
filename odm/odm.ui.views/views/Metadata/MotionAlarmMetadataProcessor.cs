@@ -61,37 +61,12 @@ namespace odm.ui.views
 
         protected override bool VerifyTopic(TopicExpressionType topic)
         {
-            if (@"http://docs.oasis-open.org/wsn/t-1/TopicExpression/Concrete".Equals(topic.Dialect))
-            {
-                var innerTopic = topic.Any;
-                //TODO : resolve namespace prefixes!
-                if (innerTopic != null && innerTopic.Length == 1 && "tns1:VideoAnalytics/tnsx:MotionAlarm".Equals(innerTopic[0].InnerText))
-                    return true;
-            }
-            return false;
+            return EventTopic.IsOneOf(topic, EventTopic.Motion);
         }
 
         protected override MotionAlarmSnapshot Parse(TopicExpressionType topic, Message message)
         {
-            bool state = false;
-            
-            var data = message.data;
-            if (data.simpleItem != null)
-            {
-                foreach (var si in data.simpleItem)
-                {
-                    if (si.name == "State")
-                    {
-                        si.value.TryParseInvariant(out state);
-                    }
-                }
-            }
-            
-            var snapshot = new MotionAlarmSnapshot
-                {
-                    State = state
-                };
-            return snapshot;
+            return new MotionAlarmSnapshot { State = GetState(message) ?? false };
         }
     }
 }

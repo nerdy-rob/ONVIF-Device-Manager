@@ -21,14 +21,7 @@ namespace odm.ui.views
 
         protected override bool VerifyTopic(TopicExpressionType topic)
         {
-            if (@"http://docs.oasis-open.org/wsn/t-1/TopicExpression/Concrete".Equals(topic.Dialect))
-            {
-                var innerTopic = topic.Any;
-                //TODO : resolve namespace prefixes!
-                if (innerTopic != null && innerTopic.Length == 1 && "tns1:VideoAnalytics/tnsx:ObjectMotion".Equals(innerTopic[0].InnerText))
-                    return true;
-            }
-            return false;
+            return EventTopic.IsOneOf(topic, EventTopic.ObjectMotion);
         }
 
         protected override VAObjectSnapshot Parse(TopicExpressionType topic, Message message)

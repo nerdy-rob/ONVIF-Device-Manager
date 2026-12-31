@@ -107,8 +107,11 @@ namespace odm.ui.activities {
                 eventMetadataProcessor.Processors.Add(new AbandonedItemAlarmMetadataProcessor(model.videoSourceConfToken, model.videoAnalyticsConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
                 eventMetadataProcessor.Processors.Add(new TripwireAlarmMetadataProcessor(model.videoSourceConfToken, model.videoAnalyticsConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
                 eventMetadataProcessor.Processors.Add(new TamperingDetectorAlarmMetadataProcessor(model.videoSourceToken, null, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
+                eventMetadataProcessor.Processors.Add(new RuleAlarmMetadataProcessor(model.videoSourceConfToken, model.videoAnalyticsConfToken, alarmsHolder.EntityInitialized, alarmsHolder.EntityChanged, alarmsHolder.EntityDeleted));
                 var metadataProcessor = new MetadataProcessor(eventMetadataProcessor, null);
-                metadataReceiver = new MetadataFramer(metadataProcessor.Process);
+                metadataReceiver = new MetadataFramer(metadataProcessor.Process, metadataProcessor.Monitor.OnDropped);
+                metadataStatus.Visibility = Visibility.Visible;
+                disposables.Add(metadataStatus.Show(metadataProcessor.Monitor));
             }
 
             var playerModel = new VideoPlayerActivityModel(

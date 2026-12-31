@@ -69,6 +69,7 @@
             <CheckBox IsChecked="{Binding Collect}" Content="{Binding strings.collect}" Margin="3"/>
             <TextBlock Text="{Binding MetaPath}" Margin="3"/>
         </StackPanel>-->
+        <util:MetadataStatusView x:Name="metadataStatus" DockPanel.Dock="Top"/>
         <ListBox 
             Name="metaListBox" ItemsSource="{Binding MetaData, ElementName=ctrl, Mode=TwoWay}" 
             util:ListBoxUtility.LastItem="{Binding LastMeta, ElementName=ctrl}"

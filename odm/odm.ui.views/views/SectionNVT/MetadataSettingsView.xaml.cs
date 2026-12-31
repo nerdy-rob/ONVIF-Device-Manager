@@ -100,14 +100,6 @@ namespace odm.ui.activities {
 			
 			InitializeComponent();
 
-			//TODO: possible incorrect behaviour when multiple instances of odm are running
-			if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-				var fi = AppDefaults.MetadataFileInfo;
-				if (fi.Exists) {
-					fi.Delete();
-				}
-			}
-
 			ExpressionArguments args = new ExpressionArguments(
 				model.messageContentFilterDialects, model.messageContentFilters,
 				model.topicExpressionDialects, model.topicExpressionFilters, model.topicSet, namespaces);
@@ -251,50 +243,11 @@ namespace odm.ui.activities {
 			if (!account.IsAnonymous) {
 				usToken = new UserNameToken(account.Name, account.Password);
 			}
-			playerEngine.SetMetadataReciever(new MetadataFramer((stream) => {
-				using (Disposable.Create(() => stream.Dispose())) {
-					var xml = new XmlDocument();
-					try {
-						xml.Load(stream);
-						if (xml.DocumentElement != null && xml.DocumentElement.HasChildNodes) {
-							
-							//TODO: possible incorrect behaviour when multiple instances of odm are running
-							if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-								try {
-									using (var sw = AppDefaults.MetadataFileInfo.AppendText()) {
-										using (var xw = XmlWriter.Create(sw, new XmlWriterSettings() { Indent = true, CloseOutput = false })) {
-											xml.DocumentElement.WriteTo(xw);
-										}
-										sw.WriteLine();
-										sw.WriteLine("<!--------------------------------------------------------------------------------!>");
-									}
-								} catch {
-									//swallow error
-								}
-							}
-
-							MetadataReceived(xml);
-						}
-					} catch (Exception err) {
-
-						//TODO: possible incorrect behaviour when multiple instances of odm are running
-						if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
-							try {
-								using (var sw = AppDefaults.MetadataFileInfo.AppendText()) {
-									sw.WriteLine("<!---------------------------------------------------------------------------------");
-									sw.WriteLine("ERROR: {0}", err.Message);
-									sw.WriteLine("---------------------------------------------------------------------------------!>");
-								}
-							} catch {
-								//swallow error
-								dbg.Error(err);
-							}
-						}
-
-						dbg.Error(err);
-					}
-				}
-			}));
+			var capture = AppDefaults.visualSettings.EventsCollect_IsEnabled ? new MetadataCapture(AppDefaults.MetadataFolderPath) : null;
+			var feed = new MetadataFeed(capture);
+			disposables.Add(feed);
+			disposables.Add(metadataStatus.Show(feed, ShowMetadata));
+			playerEngine.SetMetadataReciever(feed.CreateReceiver());
 			var vs = AppDefaults.visualSettings;
 			MediaStreamInfo.Transport medtranp = MediaStreamInfo.Transport.Tcp;
 			switch(vs.Transport_Type){
@@ -317,12 +270,10 @@ namespace odm.ui.activities {
 
 			disposables.Add(playerEngine);
 		}
-		void MetadataReceived(XmlDocument xml) {
-			dispatch.Invoke((ThreadStart)delegate {
-				var meta = new MetadataUnit(xml);
-				this.MetaData.ShiftPush(meta, 1000);
-				LastMeta = meta;
-			});
+		void ShowMetadata(XmlDocument xml) {
+			var meta = new MetadataUnit(xml);
+			this.MetaData.ShiftPush(meta, 1000);
+			LastMeta = meta;
 		}
 
 		public void Dispose() {
@@ -348,18 +299,11 @@ namespace odm.ui.activities {
 		}
 
 		void InitTextView() {
-			TextView = "";
-			Value.DocumentElement.ChildNodes.ForEach(chn => {
-				var el = chn as System.Xml.XmlElement;
-				if (el != null) {
-					TextView += "meta type: " + el.LocalName + "\n";
-				}
+			var text = new StringBuilder();
+			Value.DocumentElement.ChildNodes.OfType<XmlElement>().ForEach(el => {
+				text.Append("meta type: ").Append(el.LocalName).Append("\n");
 			});
-
-			var strs = Value.InnerText.Split(':');
-			strs.ForEach((string str) => {
-				TextView += str + ": ";
-			});
+			TextView = text.Append(Value.InnerText.Replace(":", ": ")).Append(": ").ToString();
 		}
 
 		private static object gate = new object();
@@ -409,22 +353,17 @@ namespace odm.ui.activities {
 		public static readonly DependencyProperty TextViewProperty =
 			DependencyProperty.Register("TextView", typeof(string), typeof(MetadataUnit), new UIPropertyMetadata());
 
+		//converting is slow, so it is only done for the documents that are selected
+		string m_html = null;
 		public string html {
-			get { return (string)GetValue(htmlProperty); }
-			set { SetValue(htmlProperty, value); }
+			get { return m_html ?? (m_html = ConvertToString(Value)); }
 		}
-		public static readonly DependencyProperty htmlProperty =
-			DependencyProperty.Register("html", typeof(string), typeof(MetadataUnit));
 
 		public XmlDocument Value {
 			get { return (XmlDocument)GetValue(ValueProperty); }
 			set { SetValue(ValueProperty, value); }
 		}
 		public static readonly DependencyProperty ValueProperty =
-			DependencyProperty.Register("Value", typeof(XmlDocument), typeof(MetadataUnit), new PropertyMetadata(null, (obj, evarg) => {
-				if (((XmlDocument)evarg.NewValue) != null) {
-					((MetadataUnit)obj).html = ((MetadataUnit)obj).ConvertToString((XmlDocument)evarg.NewValue);
-				}
-			}));
+			DependencyProperty.Register("Value", typeof(XmlDocument), typeof(MetadataUnit));
 	}
 }

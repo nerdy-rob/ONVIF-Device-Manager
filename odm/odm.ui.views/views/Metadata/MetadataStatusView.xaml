@@ -1,0 +1,21 @@
+<UserControl x:Class="odm.ui.views.MetadataStatusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<StackPanel>
+		<TextBlock x:Name="status" Margin="6,3" TextWrapping="Wrap"/>
+		<Expander x:Name="topicsExpander" Header="Topics" IsExpanded="True" Visibility="Collapsed">
+			<ListView x:Name="topicsList" MaxHeight="250" Margin="6,3">
+				<ListView.View>
+					<GridView>
+						<GridViewColumn Header="Topic" Width="280" DisplayMemberBinding="{Binding Topic}"/>
+						<GridViewColumn Header="Source" Width="200" DisplayMemberBinding="{Binding Source}"/>
+						<GridViewColumn Header="Count" Width="60" DisplayMemberBinding="{Binding Count}"/>
+						<GridViewColumn Header="Last received" Width="90" DisplayMemberBinding="{Binding LastReceived}"/>
+						<GridViewColumn Header="Operation" Width="80" DisplayMemberBinding="{Binding Operation}"/>
+						<GridViewColumn Header="Last values" Width="280" DisplayMemberBinding="{Binding LastValues}"/>
+					</GridView>
+				</ListView.View>
+			</ListView>
+		</Expander>
+	</StackPanel>
+</UserControl>
