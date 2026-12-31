@@ -1,7 +1,9 @@
 using System;
 using System.Net;
 using System.ServiceModel;
+using System.ServiceModel.Channels;
 using System.ServiceModel.Security;
+using System.Xml;
 
 namespace odm.ui.core
 {
@@ -23,7 +25,7 @@ namespace odm.ui.core
         {
             for (var err = error; err != null; err = err.InnerException)
             {
-                if (IsLoginRefusal(err))
+                if (IsLoginRefusal(err) || IsLoginRefusal(CorrectError(err)))
                     return DeviceState.LoginRefused;
             }
             for (var err = error; err != null; err = err.InnerException)
@@ -32,6 +34,40 @@ namespace odm.ui.core
                     return DeviceState.Unreachable;
             }
             return DeviceState.Failed;
+        }
+
+        /// <summary>
+        /// Some devices send a SOAP fault with an HTTP error status, which WCF reports as a
+        /// ProtocolException. This returns the fault that the device sent.
+        /// </summary>
+        public static Exception CorrectError(Exception error) {
+            var protoException = error as ProtocolException;
+            if (protoException == null) {
+                return error;
+            }
+            var webException = error.InnerException as WebException;
+            if (webException == null) {
+                return error;
+            }
+            var response = webException.Response as HttpWebResponse;
+            if (response == null) {
+                return error;
+            }
+            try {
+                using (var stream = response.GetResponseStream()) {
+                    using (var xmlReader = XmlReader.Create(stream)) {
+                        var msg = Message.CreateMessage(xmlReader, int.MaxValue, MessageVersion.Soap12WSAddressing10);
+                        if (msg.IsFault) {
+                            var fault = MessageFault.CreateFault(msg, Int16.MaxValue);
+                            return new FaultException(fault);
+                        }
+                    }
+                }
+            } catch {
+                return error;
+            }
+
+            return error;
         }
 
         static bool IsLoginRefusal(Exception err)

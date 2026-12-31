@@ -1,4 +1,5 @@
 ﻿using System;
+using odm.ui.core;
 using System.Net;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
@@ -60,7 +61,7 @@ namespace odm.ui.activities {
 			};
 			if (model.error is WebException) {
 			}
-			var err = CorrectError(model.error);
+			var err = DeviceStates.CorrectError(model.error);
 			if (err is FaultException) {
 				var faulrExc = (err as FaultException);
 				var msgFault = faulrExc.CreateMessageFault();
@@ -105,36 +106,6 @@ namespace odm.ui.activities {
 		//        }
 		//    }
 		//}
-
-		protected Exception CorrectError(Exception error) {
-			var protoException = error as ProtocolException;
-			if (protoException == null) {
-				return error;
-			}
-			var webException = error.InnerException as WebException;
-			if (webException == null) {
-				return error;
-			}
-			var response = webException.Response as HttpWebResponse;
-			if (response == null) {
-				return error;
-			}
-			try {
-				using (var stream = response.GetResponseStream()) {
-					using (var xmlReader = XmlReader.Create(stream)) {
-						var msg = Message.CreateMessage(xmlReader, int.MaxValue, MessageVersion.Soap12WSAddressing10);
-						if (msg.IsFault) {
-							var fault = MessageFault.CreateFault(msg, Int16.MaxValue);
-							return new FaultException(fault);
-						}
-					}
-				}
-			} catch {
-				return error;
-			}
-
-			return error;
-		}
 
 		public void Dispose() {
 			Cancel();
