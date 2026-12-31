@@ -23,7 +23,7 @@
 							DockPanel.Dock="Top" Margin="0" CornerRadius="6,6,0,0" 
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
 							Background="{DynamicResource Surface}">
-							<DockPanel Margin="14,10,4,8">
+							<DockPanel Margin="10,10,4,8">
 								<TextBlock 
 									TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 									Text="{TemplateBinding Header}"
