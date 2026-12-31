@@ -65,7 +65,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBoxItem}">
-                            <Border x:Name="row" Margin="6,1" Padding="10,6" CornerRadius="5" Background="Transparent">
+                            <Border x:Name="row" Margin="6,0" Padding="10,4" CornerRadius="5" Background="Transparent">
                                 <ContentPresenter/>
                             </Border>
                             <ControlTemplate.Triggers>

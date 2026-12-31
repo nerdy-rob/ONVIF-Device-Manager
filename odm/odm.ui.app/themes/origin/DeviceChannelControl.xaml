@@ -13,7 +13,7 @@
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
 							Background="Transparent">
 							<TextBlock 
-								Margin="12,8,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
+								Margin="12,2,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 								Text="{TemplateBinding Title}" 
 								HorizontalAlignment="Left" VerticalAlignment="Bottom" 
 								FontWeight="SemiBold"/>
@@ -38,7 +38,7 @@
 							VerticalAlignment="Stretch" HorizontalAlignment="Stretch" 
 							Background="Transparent">
                             <TextBlock 
-								Margin="12,8,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
+								Margin="12,2,12,6" TextWrapping="Wrap" Foreground="{DynamicResource Foreground}"
 								Text="{TemplateBinding Title}" 
 								HorizontalAlignment="Left" VerticalAlignment="Bottom" 
 								FontWeight="SemiBold"/>

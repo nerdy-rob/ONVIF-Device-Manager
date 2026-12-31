@@ -109,7 +109,7 @@ namespace odm.ui.links {
 		}
 		static readonly System.Collections.Generic.Dictionary<string, string> icons = new System.Collections.Generic.Dictionary<string, string> {
 			{ "IdentificationButton", "\uE946" },
-			{ "DateTimeButton", "\uE917" },
+			{ "DateTimeButton", "\uE823" },
 			{ "MaintenanceButton", "\uE90F" },
 			{ "NetworkButton", "\uE968" },
 			{ "UserManagerButton", "\uE716" },
