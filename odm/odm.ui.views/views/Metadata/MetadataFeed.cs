@@ -83,9 +83,10 @@ namespace odm.ui.views {
 			return documents;
 		}
 
+		/// <summary>The counts, and below them where the stream is saved.</summary>
 		public string StatusText {
 			get {
-				var text = Monitor.StatusText;
+				var text = Monitor.CountsText;
 				lock (gate) {
 					if (notShown > 0) {
 						text += ", " + notShown + " not shown because the screen was too slow";

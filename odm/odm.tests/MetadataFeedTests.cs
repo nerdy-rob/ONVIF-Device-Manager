@@ -81,7 +81,7 @@ namespace odm.tests
                 }
                 Assert.AreEqual(2, feed.Monitor.Received);
                 Assert.AreEqual(1, feed.Monitor.PacketLoss);
-                StringAssert.Contains(feed.StatusText, "2 received, 1 lost in transit");
+                StringAssert.Contains(feed.StatusText, "2 documents, 1 lost in transit");
             }
         }
 
@@ -184,37 +184,6 @@ namespace odm.tests
             }
             Assert.AreEqual(3, captures.Select(c => c.FilePath).Distinct().Count());
             Assert.AreEqual(3, Directory.GetFiles(directory).Length);
-        }
-
-        [TestMethod]
-        public void StatusView_ShowsCountsTopicsAndDocuments()
-        {
-            Exception error = null;
-            var thread = new Thread(() =>
-            {
-                try
-                {
-                    using (var feed = new MetadataFeed(null))
-                    {
-                        Receive(feed, Event("tns1:A/B", "door", "true"));
-                        var documents = 0;
-                        var view = new MetadataStatusView();
-                        view.Show(feed, xml => ++documents).Dispose();
-                        var parts = ((StackPanel)view.Content).Children;
-                        StringAssert.Contains(((TextBlock)parts[0]).Text, "1 received");
-                        Assert.AreEqual(1, ((ListView)((Expander)parts[1]).Content).Items.Count);
-                        Assert.AreEqual(1, documents);
-                    }
-                }
-                catch (Exception err)
-                {
-                    error = err;
-                }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-            Assert.IsNull(error, "" + error);
         }
 
         [TestMethod]

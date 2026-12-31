@@ -31,6 +31,7 @@ namespace odm.ui.views {
 		readonly object gate = new object();
 		readonly Dictionary<string, TopicSummary> byKey = new Dictionary<string, TopicSummary>();
 		readonly List<TopicSummary> topics = new List<TopicSummary>();
+		DateTime? lastReceived;
 		int received, packetLoss, tooLarge, unreadable;
 
 		public int Received { get { lock (gate) { return received; } } }
@@ -38,9 +39,15 @@ namespace odm.ui.views {
 		public int TooLarge { get { lock (gate) { return tooLarge; } } }
 		public int Unreadable { get { lock (gate) { return unreadable; } } }
 
+		/// <summary>When the last complete document arrived (UTC), or null.</summary>
+		public DateTime? LastReceived { get { lock (gate) { return lastReceived; } } }
+
 		/// <summary>A complete document has arrived, readable or not.</summary>
 		public void OnReceived() {
-			lock (gate) { ++received; }
+			lock (gate) {
+				++received;
+				lastReceived = DateTime.UtcNow;
+			}
 		}
 
 		/// <summary>The last document that arrived could not be parsed.</summary>
@@ -65,6 +72,25 @@ namespace odm.ui.views {
 					return string.Format(
 						"Metadata documents: {0} received, {1} lost in transit, {2} too large, {3} unreadable",
 						received, packetLoss, tooLarge, unreadable);
+				}
+			}
+		}
+
+		/// <summary>The counts in a few words, with only the problems that occurred.</summary>
+		public string CountsText {
+			get {
+				lock (gate) {
+					var text = received == 1 ? "1 document" : received + " documents";
+					if (packetLoss > 0) {
+						text += ", " + packetLoss + " lost in transit";
+					}
+					if (tooLarge > 0) {
+						text += ", " + tooLarge + " too large";
+					}
+					if (unreadable > 0) {
+						text += ", " + unreadable + " unreadable";
+					}
+					return packetLoss + tooLarge + unreadable > 0 || received == 0 ? text : text + ", none lost";
 				}
 			}
 		}
@@ -130,7 +156,7 @@ namespace odm.ui.views {
 			}
 		}
 
-		static string DescribeFrame(XmlElement frame) {
+		internal static string DescribeFrame(XmlElement frame) {
 			var objects = Elements(frame, "Object").ToArray();
 			var types = objects
 				.Select(o => ObjectType(o))
@@ -149,19 +175,19 @@ namespace odm.ui.views {
 				.FirstOrDefault();
 		}
 
-		static IEnumerable<string> DescribeItems(XmlElement message, string list) {
+		internal static IEnumerable<string> DescribeItems(XmlElement message, string list) {
 			return Elements(message, list).SelectMany(l => Elements(l)).Select(item =>
 				item.LocalName == "SimpleItem"
 					? item.GetAttribute("Name") + "=" + item.GetAttribute("Value")
 					: item.GetAttribute("Name") + "=<" + item.LocalName + ">");
 		}
 
-		static string Join(IEnumerable<string> parts) {
+		internal static string Join(IEnumerable<string> parts) {
 			return string.Join(", ", parts.ToArray());
 		}
 
 		//namespaces are ignored: cameras don't agree on them
-		static IEnumerable<XmlElement> Elements(XmlElement parent, string localName = null) {
+		internal static IEnumerable<XmlElement> Elements(XmlElement parent, string localName = null) {
 			return parent.ChildNodes.OfType<XmlElement>().Where(e => localName == null || e.LocalName == localName);
 		}
 	}

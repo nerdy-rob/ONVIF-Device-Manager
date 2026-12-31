@@ -307,8 +307,13 @@
     <Compile Include="views\Metadata\AbandonedItemAlarmMetadataProcessor.cs" />
     <Compile Include="views\Metadata\EventTopic.cs" />
     <Compile Include="views\Metadata\MetadataCapture.cs" />
+    <Compile Include="views\Metadata\MetadataEvents.cs" />
     <Compile Include="views\Metadata\MetadataFeed.cs" />
+    <Compile Include="views\Metadata\MetadataHealth.cs" />
     <Compile Include="views\Metadata\MetadataMonitor.cs" />
+    <Compile Include="views\Metadata\MetadataPage.xaml.cs">
+      <DependentUpon>MetadataPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="views\Metadata\MetadataProcessor.cs" />
     <Compile Include="views\Metadata\MetadataStatusView.xaml.cs">
       <DependentUpon>MetadataStatusView.xaml</DependentUpon>
@@ -655,9 +660,9 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="views\Resources.xaml">
-      <Generator>MSBuild:Compile</Generator>
+    <Page Include="views\Metadata\MetadataPage.xaml">
       <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="views\Metadata\MetadataStatusView.xaml">
       <SubType>Designer</SubType>

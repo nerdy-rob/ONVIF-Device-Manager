@@ -1,6 +1,7 @@
 ﻿<UserControl 
 	x:Class="odm.ui.activities.MetadataSettingsView"
 	xmlns:Local="clr-namespace:odm.ui.controls"
+	xmlns:act="clr-namespace:odm.ui.activities"
 	xmlns:util="clr-namespace:odm.ui.views"
 	xmlns:cmd="clr-namespace:Microsoft.Practices.Prism.Commands;assembly=Microsoft.Practices.Prism"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -12,79 +13,39 @@
 	x:Name="ctrl"
 	d:DesignHeight="600" d:DesignWidth="600">
 
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="..\Resources.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <util:NullSelectionToBooleanConverter x:Key="nullToBooleanConverter"/>
-        </ResourceDictionary>
-    </UserControl.Resources>
-	
-    <DockPanel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-<!--Metadata filters section-->
-        <Expander Visibility="Visible" DockPanel.Dock="Top" Header="{Binding strings.config, ElementName=ctrl}" IsExpanded="False">
-			<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-				<Grid Margin="0,6,0,0">
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-						<RowDefinition Height="Auto"/>
-					</Grid.RowDefinitions>
-					<!--Current fliters list-->
-					<Grid Grid.Row="0">
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="Auto"/>
-							<ColumnDefinition Width="Auto"/>
-						</Grid.ColumnDefinitions>
-					
-						<CheckBox Margin="3" Grid.Column="0" VerticalAlignment="Top" Grid.Row="1" Name="includeAnalitycs" Content="{Binding strings.includeAnalitycs, ElementName=ctrl}"/>
-						<StackPanel Orientation="Vertical" Grid.Column="1">
-							<CheckBox Margin="3" Name="includePtzPosition" Content="{Binding strings.includePtzPosition, ElementName=ctrl}"/>
-							<CheckBox Margin="3" Name="includePtzStatus" Content="{Binding strings.includePtzStatus, ElementName=ctrl}"/>
-						</StackPanel>
-						
-					</Grid>
-					<!--<GroupBox 
-						Margin="4"
-						Grid.Row="1"
-						Header="Fliter settings:">-->
-						<Local:ExpressionFilterControl x:Name="expressionFilters"
-													   Margin="4"
-													   Grid.Row="1"/>
-					<!--</GroupBox>-->
-					<!--Apply Button-->
-					<StackPanel Grid.Row="2" Margin="3,6,3,6" Orientation="Horizontal">
-						<Button Content="{Binding SaveCanel.apply, ElementName=ctrl}" Command="{Binding ApplyCmd, ElementName=ctrl}"/>
+	<Grid x:Name="root">
+		<util:MetadataPage x:Name="page"/>
+		<!--Moved to a tab of the page in the code: names can't be given to the content of another control.
+		The page has its own names, so bindings in here can't use ElementName.-->
+		<ScrollViewer x:Name="streamSettings" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+			<Grid Margin="0,6,0,0">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+				</Grid.RowDefinitions>
+				<!--Current fliters list-->
+				<Grid Grid.Row="0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto"/>
+						<ColumnDefinition Width="Auto"/>
+					</Grid.ColumnDefinitions>
+				
+					<CheckBox Margin="3" Grid.Column="0" VerticalAlignment="Top" Grid.Row="1" Name="includeAnalitycs" Content="{Binding strings.includeAnalitycs, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+					<StackPanel Orientation="Vertical" Grid.Column="1">
+						<CheckBox Margin="3" Name="includePtzPosition" Content="{Binding strings.includePtzPosition, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+						<CheckBox Margin="3" Name="includePtzStatus" Content="{Binding strings.includePtzStatus, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
 					</StackPanel>
-					<!--End metadata filters section-->
+					
 				</Grid>
-			</ScrollViewer>
-            
-        </Expander>
-        <Expander DockPanel.Dock="Top" Header="{Binding strings.details, ElementName=ctrl}">
-            <WebBrowser Margin="6" MaxHeight="300" Local:WebBrowserHelper.Body="{Binding SelectedMeta.html, ElementName=ctrl}"/>
-        </Expander>
-        <!--<StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
-            <CheckBox IsChecked="{Binding Collect}" Content="{Binding strings.collect}" Margin="3"/>
-            <TextBlock Text="{Binding MetaPath}" Margin="3"/>
-        </StackPanel>-->
-        <util:MetadataStatusView x:Name="metadataStatus" DockPanel.Dock="Top"/>
-        <ListBox 
-            Name="metaListBox" ItemsSource="{Binding MetaData, ElementName=ctrl, Mode=TwoWay}" 
-            util:ListBoxUtility.LastItem="{Binding LastMeta, ElementName=ctrl}"
-            util:ListBoxUtility.IsUnselectOnRBTN="True"
-            SelectionMode="Single" 
-			HorizontalAlignment="Stretch"
-            SelectedItem="{Binding SelectedMeta, ElementName=ctrl}"
-            ItemContainerStyle="{StaticResource MetadataItemStyle}"
-            >
-           
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-					<TextBlock HorizontalAlignment="Left" VerticalAlignment="Stretch" Text="{Binding TextView}" MaxWidth="1080" TextWrapping="Wrap" MaxHeight="250"/>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
+					<Local:ExpressionFilterControl x:Name="expressionFilters"
+												   Margin="4"
+												   Grid.Row="1"/>
+				<!--Apply Button-->
+				<StackPanel Grid.Row="2" Margin="3,6,3,6" Orientation="Horizontal">
+					<Button Content="{Binding SaveCanel.apply, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}" ToolTip="Changes the metadata settings in the camera" Command="{Binding ApplyCmd, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+				</StackPanel>
+			</Grid>
+		</ScrollViewer>
+	</Grid>
 </UserControl>

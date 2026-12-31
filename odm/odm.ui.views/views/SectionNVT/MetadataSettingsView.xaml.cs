@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Reactive.Disposables;
@@ -10,7 +9,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Xml;
-using System.Xml.Xsl;
 
 using Microsoft.FSharp.Control;
 using Microsoft.Practices.Prism.Commands;
@@ -99,6 +97,8 @@ namespace odm.ui.activities {
 			}
 			
 			InitializeComponent();
+			root.Children.Remove(streamSettings);
+			page.SetSettings(streamSettings);
 
 			ExpressionArguments args = new ExpressionArguments(
 				model.messageContentFilterDialects, model.messageContentFilters,
@@ -120,7 +120,6 @@ namespace odm.ui.activities {
 			//Start meta stream
 			profile = activityContext.container.Resolve<Profile>();
 			dispatch = Dispatcher.CurrentDispatcher;
-			MetaData = new ObservableCollection<MetadataUnit>();
 
 			VideoInfo = activityContext.container.Resolve<IVideoInfo>();
 			VideoInfo.Resolution = new Size(800, 600);
@@ -152,16 +151,6 @@ namespace odm.ui.activities {
 		}
 
 		public Dispatcher dispatch { get; private set; }
-		/*void MetadataReceived(DeviceMetadataArgs evarg) {
-			dispatch.Invoke((ThreadStart)delegate {
-				if (evarg.vsToken == VideoInfo.ChanToken) {
-					var meta = new MetadataUnit(evarg.xml);
-					this.MetaData.ShiftPush(meta, 1000);
-					LastMeta = meta;
-				}
-			});
-		}*/
-
 		public string MetaPath {
 			get {
 				return AppDefaults.MetadataFolderPath;
@@ -174,29 +163,6 @@ namespace odm.ui.activities {
 		}
 		public static readonly DependencyProperty ApplyCmdProperty =
 			DependencyProperty.Register("ApplyCmd", typeof(DelegateCommand), typeof(MetadataSettingsView));
-
-		public MetadataUnit SelectedMeta {
-			get { return (MetadataUnit)GetValue(SelectedMetaProperty); }
-			set { SetValue(SelectedMetaProperty, value); }
-		}
-		public static readonly DependencyProperty SelectedMetaProperty =
-			DependencyProperty.Register("SelectedMeta", typeof(MetadataUnit), typeof(MetadataSettingsView));
-
-		public MetadataUnit LastMeta {
-			get { return (MetadataUnit)GetValue(LastMetaProperty); }
-			set { SetValue(LastMetaProperty, value); }
-		}
-		public static readonly DependencyProperty LastMetaProperty =
-			DependencyProperty.Register("LastMeta", typeof(MetadataUnit), typeof(MetadataSettingsView));
-
-		public ObservableCollection<MetadataUnit> MetaData {
-			get { return (ObservableCollection<MetadataUnit>)GetValue(MetaDataProperty); }
-			set { SetValue(MetaDataProperty, value); }
-		}
-		public static readonly DependencyProperty MetaDataProperty =
-			DependencyProperty.Register("MetaData", typeof(ObservableCollection<MetadataUnit>), typeof(MetadataSettingsView));
-
-		//public ObservableCollection<MetadataUnit> MetaData { get; set; }
 
 		void Reload(INvtSession session) {
 			var vs = AppDefaults.visualSettings;
@@ -228,6 +194,8 @@ namespace odm.ui.activities {
 						VideoStartup(VideoInfo);
 					}, 
 					err => {
+						dbg.Error(err);
+						page.ShowError(err.Message);
 					}
 				)
 			);
@@ -246,7 +214,7 @@ namespace odm.ui.activities {
 			var capture = AppDefaults.visualSettings.EventsCollect_IsEnabled ? new MetadataCapture(AppDefaults.MetadataFolderPath) : null;
 			var feed = new MetadataFeed(capture);
 			disposables.Add(feed);
-			disposables.Add(metadataStatus.Show(feed, ShowMetadata));
+			disposables.Add(page.Show(feed));
 			playerEngine.SetMetadataReciever(feed.CreateReceiver());
 			var vs = AppDefaults.visualSettings;
 			MediaStreamInfo.Transport medtranp = MediaStreamInfo.Transport.Tcp;
@@ -270,12 +238,6 @@ namespace odm.ui.activities {
 
 			disposables.Add(playerEngine);
 		}
-		void ShowMetadata(XmlDocument xml) {
-			var meta = new MetadataUnit(xml);
-			this.MetaData.ShiftPush(meta, 1000);
-			LastMeta = meta;
-		}
-
 		public void Dispose() {
 			Cancel();
 		}
@@ -290,80 +252,5 @@ namespace odm.ui.activities {
 
 
 		public event PropertyChangedEventHandler PropertyChanged;
-	}
-
-	public class MetadataUnit : DependencyObject {
-		public MetadataUnit(XmlDocument value) {
-			Value = value;
-			InitTextView();
-		}
-
-		void InitTextView() {
-			var text = new StringBuilder();
-			Value.DocumentElement.ChildNodes.OfType<XmlElement>().ForEach(el => {
-				text.Append("meta type: ").Append(el.LocalName).Append("\n");
-			});
-			TextView = text.Append(Value.InnerText.Replace(":", ": ")).Append(": ").ToString();
-		}
-
-		private static object gate = new object();
-		private static XslCompiledTransform s_xml2html = null;
-		private static XslCompiledTransform xml2html {
-			get {
-				lock (gate) {
-					if (s_xml2html == null) {
-						var xslt = new XslCompiledTransform();
-
-						var xmlReaderSettings = new XmlReaderSettings() {
-							DtdProcessing = DtdProcessing.Parse
-						};
-						XsltSettings xsltSettings = new XsltSettings() {
-							EnableScript = false,
-							EnableDocumentFunction = false
-						};
-						using (var xsltStream = EmbeddedResource.xml2html_XmlToHtml10Basic_xslt.GetStream()) {
-							//using (var xmlReader = XmlReader.Create(AppDomain.CurrentDomain.BaseDirectory + @"/xml2html/XmlToHtml10Basic.xslt", xmlReaderSettings)) {
-							using (var xmlReader = XmlReader.Create(xsltStream, xmlReaderSettings)) {
-								xslt.Load(xmlReader, xsltSettings, new XmlUrlResolver());
-								xmlReader.Close();
-							}
-						}
-						s_xml2html = xslt;
-					}
-				}
-				return s_xml2html;
-			}
-		}
-
-		string ConvertToString(XmlDocument doc) {
-			try {
-				var html = new StringBuilder();
-				var writer = new StringWriter(html);
-				xml2html.Transform(doc, null, writer);
-				return html.ToString();
-			} catch (Exception err) {
-				return err.Message;
-			}
-		}
-
-		public string TextView {
-			get { return (string)GetValue(TextViewProperty); }
-			set { SetValue(TextViewProperty, value); }
-		}
-		public static readonly DependencyProperty TextViewProperty =
-			DependencyProperty.Register("TextView", typeof(string), typeof(MetadataUnit), new UIPropertyMetadata());
-
-		//converting is slow, so it is only done for the documents that are selected
-		string m_html = null;
-		public string html {
-			get { return m_html ?? (m_html = ConvertToString(Value)); }
-		}
-
-		public XmlDocument Value {
-			get { return (XmlDocument)GetValue(ValueProperty); }
-			set { SetValue(ValueProperty, value); }
-		}
-		public static readonly DependencyProperty ValueProperty =
-			DependencyProperty.Register("Value", typeof(XmlDocument), typeof(MetadataUnit));
 	}
 }
