@@ -44,9 +44,9 @@ function Click($e) {
 }
 function Fill($uri, $user, $pass, $shot) {
   $apply = Button 'Apply'
-  $dlg = $null; foreach ($w in Windows) { if (@(All $w $CT::Button | Where-Object { $_.Current.Name -eq 'Apply' }).Count) { $dlg = $w } }
+  $dlg = $null; foreach ($w in Windows) { if (@(All $w $CT::Button | Where-Object { $_.Current.Name -eq 'Apply' }).Count) { $dlg = $w; foreach ($c in (All $w $CT::Window)) { if (@(All $c $CT::Button | Where-Object { $_.Current.Name -eq 'Apply' }).Count) { $dlg = $c } } } }
   $edits = @(All $dlg $CT::Edit | Where-Object { -not $_.Current.IsOffscreen } | Sort-Object { $_.Current.BoundingRectangle.Y })
-  if ($edits.Count -ne 3) { Shot 'failed'; throw "expected 3 fields, saw $($edits.Count)" }
+  if ($edits.Count -ne 3) { Shot 'failed'; throw "expected 3 fields, saw: $(($edits | ForEach-Object { "$($_.Current.AutomationId)@$($_.Current.BoundingRectangle)" }) -join ' ')" }
   $i = 0; foreach ($v in $uri, $user, $pass) {
     if ($null -ne $v) { $edits[$i].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($v) }; $i++ }
   Start-Sleep -Milliseconds 300; Shot $shot; Click (Button 'Apply')
@@ -69,6 +69,13 @@ try {
 } finally {
   if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force }
   $cams | ForEach-Object { if (-not $_.HasExited) { Stop-Process -Id $_.Id -Force } }
+  # pictures also go to the log, scaled to fit
+  $enc = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+  $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 70L
+  Get-ChildItem shots\*.png | ForEach-Object {
+    $img = [Drawing.Image]::FromFile($_.FullName); $ms = New-Object IO.MemoryStream; $img.Save($ms, $enc, $q); $img.Dispose()
+    "IMG $($_.BaseName) $([Convert]::ToBase64String($ms.ToArray()))"
+  }
   Get-ChildItem shots\*.log | ForEach-Object { "== $($_.Name)"; Get-Content $_ | Group-Object | ForEach-Object { "$($_.Count) x $($_.Name)" } }
 }
 $own = Get-Content shots\CamOwn.log; $shared = Get-Content shots\CamShared.log
