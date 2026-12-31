@@ -7,7 +7,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
     <c:ContentColumn x:Name="parent" Width="248" VerticalAlignment="Stretch">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <DockPanel>
                 <ContentControl DockPanel.Dock="Top" Name="devicePanel" VerticalAlignment="Top"/>
                 <!--<DockPanel Name="onvifEntitiesPanel"/>-->
