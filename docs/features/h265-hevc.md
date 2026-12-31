@@ -21,7 +21,7 @@ End-to-end H.265/HEVC video stream playback in ODM, covering all five layers of 
 | Gap | Layer | Problem | Fix |
 |-----|-------|---------|-----|
 | 1 | FFmpeg | avcodec-54 (2012) has no HEVC decoder — `AV_CODEC_ID_HEVC` did not exist | Upgraded to FFmpeg n7.1-lgpl-shared (avcodec-61) |
-| 2 | live555 | 2013 build has no `H265VideoRTPSource` RTP depayloader | Upgraded live555; added `H265VirtualSink` |
+| 2 | live555 | 2013 build has no `H265VideoRTPSource` RTP depayloader | Upgraded live555 (now 2026.12.29); added `H265VirtualSink` |
 | 3 | C++ pipeline | `InitSubsession()` had no branch for `"H265"` codec name — stream silently dropped | Added H265 branch → `AV_CODEC_ID_HEVC` |
 | 4 | ONVIF types | `VideoEncoding` enum had no `h265` value; `H265Configuration`, `H265Profile`, `H265Options` types missing | Added all missing types to `onvif.types.cs` and both XSD copies |
 | 5 | F# UI | `VideoSettingsActivity.fs` match expression threw `ArgumentException` on unknown encoding | Added `h265` case to all encoder-dispatch match expressions |

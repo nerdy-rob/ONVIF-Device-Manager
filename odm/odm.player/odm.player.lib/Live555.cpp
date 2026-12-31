@@ -81,7 +81,7 @@ namespace onvifmp{
 				stop = nullptr;
 			}
 			volatile bool disposed;
-			volatile char* stop;			//(the event loop's watch variable: set, the loop ends)
+			EventLoopWatchVariable* stop;			//(the event loop's watch variable: set, the loop ends)
 			virtual void Dispose(){
 				disposed = true;
 				if(stop != nullptr){
@@ -106,11 +106,10 @@ namespace onvifmp{
 		bool videoArrived = false;	//(at least once in this player, over all sessions)
 		int attempt = 0;			//(reopenings since video last arrived)
 		for(;;){
-			if(!rtspClient->playMediaSession(*mediaSession) &&
-			   !policy::RetryAfter(policy::RtspStatusOf(usageEnvironment->getResultMsg()))){
+			if(!policy::RetryAfter(policy::RtspStatusOf(rtspClient->Play(*mediaSession, 10/*timeout in seconds*/)))){
 				// the camera refused the credentials at PLAY: stop, as after a refused DESCRIBE or SETUP
 				lastFailure = 401;
-				rtspClient->teardownMediaSession(*mediaSession);
+				rtspClient->sendTeardownCommand(*mediaSession, nullptr);
 				Cleanup();
 				if(!playbackSession.disposed){
 					playbackController->Shutdown();
@@ -121,7 +120,7 @@ namespace onvifmp{
 			struct Watch{
 				Live555* player;
 				MediaStreamInfo* streamInfo;
-				char stop;
+				EventLoopWatchVariable stop;
 				bool hasVideo;
 				bool* videoArrived;
 				int* attempt;
@@ -202,7 +201,7 @@ namespace onvifmp{
 			if(watch.tick != nullptr){
 				scheduler->unscheduleDelayedTask(watch.tick);
 			}
-			rtspClient->teardownMediaSession(*mediaSession);
+			rtspClient->sendTeardownCommand(*mediaSession, nullptr);
 			Cleanup();
 			if(playbackSession.disposed){
 				break;
@@ -299,18 +298,22 @@ namespace onvifmp{
 		auto streamUsingTcp = mediaStreamInfo->transport != StreamTransport::Udp;
 		//rtspClient->setupMediaSubsession(*subsession, false, false, false);
 		auto codecName = subsession->codecName();
-		// H264: fmtp_spropparametersets() carries SPS/PPS as base64 pairs.
-		// H265: RFC 7798 uses sprop-vps, sprop-sps, sprop-pps instead, which
-		//       live555-2013 does not expose via MediaSubsession accessors.
-		//       TODO(#20): add fmtp_spropvps/sps/pps to live555 MediaSubsession and
-		//       combine them into the sprops string here.  Until then, cameras that
-		//       do not inline VPS/SPS/PPS in-band before the first IDR will produce
-		//       a black frame until the next keyframe.
-		auto sprops = subsession->fmtp_spropparametersets();
+		// The decoder's parameter sets, as comma-separated base64: H264 has them in one SDP
+		// parameter, H265 (RFC 7798) in three. live555 gives "" for a parameter that isn't there.
+		string parameterSets;
+		if(_stricmp(codecName, "H265")==0){
+			for(auto set : {subsession->fmtp_spropvps(), subsession->fmtp_spropsps(), subsession->fmtp_sproppps()}){
+				if(set != nullptr && *set != 0){
+					parameterSets += (parameterSets.empty() ? "" : ",") + string(set);
+				}
+			}
+		}else if(subsession->fmtp_spropparametersets() != nullptr){
+			parameterSets = subsession->fmtp_spropparametersets();
+		}
+		auto sprops = parameterSets.empty() ? nullptr : parameterSets.c_str();
 		auto frameProcessorFactory = InitSubsession(codecName, sprops);
 		if(frameProcessorFactory!=nullptr){
-			if(!rtspClient->setupMediaSubsession(*subsession, false, streamUsingTcp, false) &&
-			   !policy::RetryAfter(policy::RtspStatusOf(usageEnvironment->getResultMsg()))){
+			if(!policy::RetryAfter(policy::RtspStatusOf(rtspClient->Setup(*subsession, streamUsingTcp, 10/*timeout in seconds*/)))){
 				lastFailure = 401;		//(credentials refused at SETUP: Init fails, and the reconnect stops)
 			}
 			VirtualSink* sink;
@@ -325,7 +328,10 @@ namespace onvifmp{
 			}
 			
 			//TODO: increase receiver buffer size for HD videos
-			increaseReceiveBufferTo(*usageEnvironment, rtpSource->RTPgs()->socketNum(), 5000*1024);
+			//(over TCP there is no datagram socket: live555 has closed it by now)
+			if(!streamUsingTcp){
+				increaseReceiveBufferTo(*usageEnvironment, rtpSource->RTPgs()->socketNum(), 5000*1024);
+			}
 
 			sink->AddFrameProcessor(frameProcessorFactory);
 			subsession->sink = sink;
@@ -349,62 +355,40 @@ namespace onvifmp{
 			Cleanup();
 			return false;
 		}
-		auto httpProt = 0U;
-		
+		portNumBits httpPort = 0;
 		if(mediaStreamInfo->transport == StreamTransport::Http){
-			char* username = nullptr;
-			char* password = nullptr;
-			NetAddress address;
-			portNumBits port;
-			if(!RTSPClient::parseRTSPURL(*usageEnvironment, mediaStreamInfo->url, username, password, address, port)){
+			httpPort = RtspConnection::PortOf(*usageEnvironment, mediaStreamInfo->url);
+			if(httpPort == 0){
 				//TODO: log error
 				fprintf(stderr, "failed to parse url with error message: %s\n", usageEnvironment->getResultMsg());
-				if(username != nullptr){
-					delete[] username;
-				}
-				if(password != nullptr){
-					delete[] password;
-				}
 				Cleanup();
 				return false;
 			}
-			httpProt = port;
-			delete[] username;
-			delete[] password;
 		}
-		rtspClient = RTSPClient::createNew(*usageEnvironment, nullptr, 1/*verbosityLevel*/, nullptr/*applicationName*/, httpProt);
-		if(rtspClient == NULL){
+		rtspClient = RtspConnection::CreateNew(*usageEnvironment, mediaStreamInfo->url, 1/*verbosityLevel*/, httpPort);
+
+		string options;
+		rtspClient->Options(mediaStreamInfo->authenticator, 5/*timeout in seconds*/, options);
+		rtspOptions.getParamSupported = options.find("GET_PARAMETER") != string::npos;
+
+		string sdp;
+		auto describeResult = rtspClient->Describe(mediaStreamInfo->authenticator, 5/*timeout in seconds*/, sdp);
+		if(describeResult != 0){
 			//TODO: log error
-			fprintf(stderr, "error %d: %s\n", usageEnvironment->getErrno(), usageEnvironment->getResultMsg());
+			fprintf(stderr, "error %d: %s", describeResult, usageEnvironment->getResultMsg());
+			//(the camera's answer, e.g. 401: the reconnect stops on refused credentials)
+			lastFailure = policy::RtspStatusOf(describeResult);
 			Cleanup();
 			return false;
 		}
 
-		//rtspClient->fCurrentAuthenticator = mediaStreamInfo->authenticator;
-		auto options = rtspClient->sendOptionsCmd(mediaStreamInfo->url, nullptr, nullptr, mediaStreamInfo->authenticator, 5/*timeout in seconds*/);
-		rtspOptions.getParamSupported = (options!= nullptr && strstr(options, "GET_PARAMETER")!=nullptr);
-
-		//should we take care of release sdp string???
-		auto sdp = rtspClient->describeURL(mediaStreamInfo->url, mediaStreamInfo->authenticator,0U, 5/*timeout in seconds*/);
-		if(sdp == NULL){
-			//TODO: log error
-			fprintf(stderr, "error %d: %s", usageEnvironment->getErrno(), usageEnvironment->getResultMsg());
-			//(the camera's answer, e.g. "... 401 Unauthorized": the reconnect stops on refused credentials)
-			lastFailure = policy::RtspStatusOf(usageEnvironment->getResultMsg());
-			Cleanup();
-			return false;
-		}
-
-		mediaSession = MediaSession::createNew(*usageEnvironment, sdp);
+		mediaSession = MediaSession::createNew(*usageEnvironment, sdp.c_str());
 		if(mediaSession == NULL){
 			//TODO: log error
 			fprintf(stderr, "error %d: %s", usageEnvironment->getErrno(), usageEnvironment->getResultMsg());
-			delete[] sdp;
 			Cleanup();
 			return false;
 		}
-		delete[] sdp;
-		sdp = nullptr;
 
 		MediaSubsessionIterator itor(*mediaSession);
 		auto subsession = itor.next();

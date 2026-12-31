@@ -40,14 +40,12 @@ int main(){
 	check(!RefusesGetParameter(500), "500 Internal Server Error is no refusal");
 	check(!RefusesGetParameter(400), "400 Bad Request is no refusal");
 
-	// the RTSP status of a failed request, from live555's result message
-	check(RtspStatusOf("401 Unauthorized") == 401, "\"401 Unauthorized\": 401");
-	check(RtspStatusOf("404 Stream Not Found") == 404, "\"404 Stream Not Found\": 404");
-	check(RtspStatusOf("503") == 503, "a bare \"503\": 503");
-	check(RtspStatusOf("connect() failed: 10061 ") == 0, "a connection error: no status");
-	check(RtspStatusOf("Failed to find network address for \"10.0.0.401\"") == 0, "a 401 elsewhere in the message: no status");
-	check(RtspStatusOf("4010 x") == 0, "four digits: no status");
-	check(RtspStatusOf("") == 0 && RtspStatusOf(nullptr) == 0, "no message: no status");
+	// the RTSP status in a request's result
+	check(RtspStatusOf(401) == 401, "401: 401");
+	check(RtspStatusOf(0) == 0, "success: no failure status");
+	check(RtspStatusOf(-10061) == 0, "a connection error: no status");
+	check(!RetryAfter(RtspStatusOf(401)), "refused credentials: not tried again");
+	check(RetryAfter(RtspStatusOf(-10060)), "a camera that didn't answer: tried again");
 
 	// stall: video only, only after video has arrived, 10 s without new video packets
 	check(!Stalled(true, 500, 9, false), "9 s without video: not yet stalled");
@@ -73,9 +71,9 @@ int main(){
 	check(!RetryAfter(401), "no retry after 401: repeated failed logins can lock the account");
 
 	// SETUP and PLAY: live555's result message after a refused request -> stop, as after DESCRIBE
-	check(!RetryAfter(RtspStatusOf("401 Unauthorized")), "SETUP/PLAY answered 401 Unauthorized: no retry");
-	check(RetryAfter(RtspStatusOf("454 Session Not Found")), "SETUP/PLAY answered 454: retried");
-	check(RetryAfter(RtspStatusOf("connect() failed: 10060 ")), "no answer at SETUP/PLAY: retried");
+	check(!RetryAfter(RtspStatusOf(401)), "SETUP/PLAY answered 401 Unauthorized: no retry");
+	check(RetryAfter(RtspStatusOf(454)), "SETUP/PLAY answered 454: retried");
+	check(RetryAfter(RtspStatusOf(-10060)), "no answer at SETUP/PLAY: retried");
 
 	printf("%d failure(s)\n", failures);
 	return failures;

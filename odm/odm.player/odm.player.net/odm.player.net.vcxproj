@@ -51,7 +51,7 @@
   <PropertyGroup>
     <OutDir>bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
-    <Live555Dir>$(SolutionDir)libs/live555-2013.02.11/</Live555Dir>
+    <Live555Dir>$(SolutionDir)libs/live555-2026.12.29/</Live555Dir>
     <FFMpegDir>$(SolutionDir)libs/ffmpeg-n7.1-lgpl-shared/</FFMpegDir>
     <LinkIncremental Condition="'$(Configuration)'=='Debug'">true</LinkIncremental>
     <LinkIncremental Condition="'$(Configuration)'=='Release'">false</LinkIncremental>
@@ -64,7 +64,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
-      <PreprocessorDefinitions>_WINDOWS;_USRDLL;LIBONVIFMP_EXPORTS;RTSPCLIENT_SYNCHRONOUS_INTERFACE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_WINDOWS;_USRDLL;LIBONVIFMP_EXPORTS;NO_OPENSSL=1;NO_STD_LIB=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Configuration)'=='Debug'">_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Configuration)'=='Release'">NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Platform)'=='Win32'">WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -124,7 +124,7 @@
     <ProjectReference Include="$(SolutionDir)odm\odm.player\odm.player.media\odm.player.media.csproj">
       <Project>{5ee86409-3ea7-482a-8702-6dca0d3bc4b1}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\libs\live555-2013.02.11\live555.vcxproj">
+    <ProjectReference Include="..\..\..\libs\live555-2026.12.29\live555.vcxproj">
       <Project>{9819b4d5-2f85-4349-8159-e3a64cf97dc1}</Project>
     </ProjectReference>
   </ItemGroup>

@@ -1,6 +1,7 @@
 #pragma once
 #include "odm.player.lib/core.h"
 #include "odm.player.lib/MetadataCollector.hpp"
+#include "odm.player.lib/RtspConnection.hpp"
 
 namespace onvifmp{
 	using namespace std;
@@ -39,7 +40,7 @@ namespace onvifmp{
 		//Authenticator* authenticator;
 		BasicTaskScheduler* scheduler;
 		BasicUsageEnvironment* usageEnvironment;
-		RTSPClient* rtspClient;
+		RtspConnection* rtspClient;
 		MediaSession* mediaSession;
 		RtspOptions rtspOptions;
 

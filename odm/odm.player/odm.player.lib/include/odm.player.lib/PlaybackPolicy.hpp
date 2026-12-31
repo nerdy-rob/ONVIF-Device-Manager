@@ -17,8 +17,8 @@ namespace onvifmp{
 		enum class KeepAlive{ GetParameter, Options };
 
 		///<summary>The keep-alive request to send. GET_PARAMETER, even when the camera's OPTIONS
-		///reply doesn't list it: live555 2013 sends OPTIONS without a Session header, so some cameras
-		///don't count it as session activity. OPTIONS only once the camera has refused GET_PARAMETER.</summary>
+		///reply doesn't list it: live555 may send OPTIONS without a Session header, and some cameras
+		///then don't count it as session activity. OPTIONS only once the camera has refused GET_PARAMETER.</summary>
 		inline KeepAlive KeepAliveMethod(bool getParameterRefused){
 			return getParameterRefused ? KeepAlive::Options : KeepAlive::GetParameter;
 		}
@@ -32,25 +32,10 @@ namespace onvifmp{
 			return resultCode == 405 || resultCode == 501 || resultCode == 551;
 		}
 
-		///<summary>The RTSP status at the start of live555's result message after a failed request
-		///(it sets the message to the reply's status line after "RTSP/1.0 ", e.g. "401 Unauthorized"),
-		///or 0 when the message isn't a reply (a connection error, a timeout, nothing).</summary>
-		inline int RtspStatusOf(const char* resultMsg){
-			if(resultMsg == nullptr){
-				return 0;
-			}
-			int status = 0;
-			for(int i = 0; i < 3; ++i){
-				if(resultMsg[i] < '0' || resultMsg[i] > '9'){
-					return 0;
-				}
-				status = status * 10 + (resultMsg[i] - '0');
-			}
-			char after = resultMsg[3];
-			if(after != '\0' && after != ' ' && after != '\t' && after != '\r' && after != '\n'){
-				return 0;
-			}
-			return status >= 100 && status <= 599 ? status : 0;
+		///<summary>The RTSP status in the result of a request, or 0 when the camera didn't answer:
+		///live555 gives 0 for success and a negative value for a network error.</summary>
+		inline int RtspStatusOf(int resultCode){
+			return resultCode >= 100 && resultCode <= 599 ? resultCode : 0;
 		}
 
 		///<summary>Whether the stream has stalled and should be opened again, after 10 s without new
