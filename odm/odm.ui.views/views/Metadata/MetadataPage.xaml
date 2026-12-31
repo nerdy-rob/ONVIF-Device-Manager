@@ -39,6 +39,7 @@
 		<!--Is the stream working?-->
 		<DockPanel Margin="0,0,0,8">
 			<Ellipse x:Name="healthDot" Width="9" Height="9" Margin="2,5,9,0" VerticalAlignment="Top" Fill="{DynamicResource StatusUnknown}"/>
+			<Button x:Name="retryButton" DockPanel.Dock="Right" Content="Try again" Margin="8,0,0,0" VerticalAlignment="Top" Visibility="Collapsed" Click="Retry_Click"/>
 			<StackPanel>
 				<TextBlock x:Name="healthText" FontWeight="SemiBold" TextWrapping="Wrap"/>
 				<TextBlock x:Name="healthHint" Style="{StaticResource muted}"/>
@@ -50,7 +51,7 @@
 		<Border Grid.Row="1" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Divider}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,4">
 			<DockPanel>
 				<TextBlock x:Name="activeHeader" DockPanel.Dock="Top" FontWeight="SemiBold"/>
-				<TextBlock x:Name="nothingActive" DockPanel.Dock="Top" Style="{StaticResource muted}" Text="Nothing that the camera has reported as started."/>
+				<TextBlock x:Name="nothingActive" DockPanel.Dock="Top" Style="{StaticResource muted}" Text="Nothing that the device has reported as started."/>
 				<ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="96">
 					<ItemsControl x:Name="activeList" Focusable="False">
 						<ItemsControl.ItemTemplate>

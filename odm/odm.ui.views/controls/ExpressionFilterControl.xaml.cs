@@ -41,7 +41,7 @@ namespace odm.ui.controls {
 		
 		void Localization() {
 			btnDeleteFilter.CreateBinding(Button.ContentProperty, LocalButtons.instance, x => x.delete);
-			groupFilters.CreateBinding(GroupBox.HeaderProperty, LocalMetadata.instance, x => x.filter);
+			groupFilters.CreateBinding(TextBlock.TextProperty, LocalMetadata.instance, x => x.filter);
 			includeEvents.CreateBinding(CheckBox.ContentProperty, LocalMetadata.instance, x => x.includeEvents);
 		}
 		
@@ -89,6 +89,9 @@ namespace odm.ui.controls {
 				}
 			});
 
+			filtersList.CollectionChanged += (o, e) => ShowList();
+			ShowList();
+
 			//fill startup filters
 			arguments.messageContentFilters.ForEach(f => {
 				filtersList.Add(ContentFilterExpression.CreateFilter(f));
@@ -96,6 +99,11 @@ namespace odm.ui.controls {
 			arguments.topicExpressionFilters.ForEach(f => {
 				filtersList.Add(TopicFilterExpression.CreateFilter(f));
 			});
+		}
+		void ShowList() {
+			var empty = filtersList.Count == 0;
+			noFilters.Visibility = empty ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+			valueFilters.Visibility = btnDeleteFilter.Visibility = empty ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 		}
 		void SelectUiElement(FilterExpression filterExpression) {
 			if (AppDefaults.visualSettings.UseOnlyCommonFilterView) {

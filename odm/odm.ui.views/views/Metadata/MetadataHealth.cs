@@ -39,6 +39,24 @@ namespace odm.ui.views {
 				"Some cameras only send metadata when something happens.");
 		}
 
+		/// <summary>The same for an event subscription, which is quiet as long as nothing happens.</summary>
+		public static MetadataHealth OfEvents(DateTime started, DateTime? last, DateTime now, string error) {
+			if (error != null) {
+				return new MetadataHealth(MetadataHealthState.Problem,
+					last == null ? "Could not subscribe to events" : "The event subscription has stopped", error);
+			}
+			if (last == null) {
+				if (now - started < quietAfter) {
+					return new MetadataHealth(MetadataHealthState.Waiting, "Waiting for events\u2026");
+				}
+				return new MetadataHealth(MetadataHealthState.Quiet, "No events for " + Duration(now - started),
+					"Devices send events when something happens. Many also send how things are when the subscription starts, so check the filters and the device's event settings if this stays empty.");
+			}
+			return now - last.Value < quietAfter
+				? new MetadataHealth(MetadataHealthState.Receiving, "Receiving events")
+				: new MetadataHealth(MetadataHealthState.Quiet, "Last event " + Duration(now - last.Value) + " ago");
+		}
+
 		static string Duration(TimeSpan time) {
 			var seconds = (int)time.TotalSeconds;
 			return seconds < 60 ? seconds + " s"

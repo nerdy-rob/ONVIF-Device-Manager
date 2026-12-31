@@ -1155,7 +1155,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_filter = @"Filters:";
+		private const string s_filter = @"Filters";
 		private string m_filter=null;
 		[XPath(@"/localized-strings/module[@name='LocalMetadata' and @namespace='odm.ui']/descendant::string[@name='filter']/@value")]
 		public string filter {
@@ -1175,7 +1175,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_expressionSettings = @"Filter expression settings:";
+		private const string s_expressionSettings = @"New filter";
 		private string m_expressionSettings=null;
 		[XPath(@"/localized-strings/module[@name='LocalMetadata' and @namespace='odm.ui']/descendant::string[@name='expressionSettings']/@value")]
 		public string expressionSettings {
@@ -1255,7 +1255,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_additionalSet = @"More details:";
+		private const string s_additionalSet = @"More details";
 		private string m_additionalSet=null;
 		[XPath(@"/localized-strings/module[@name='LocalMetadata' and @namespace='odm.ui']/descendant::string[@name='additionalSet']/@value")]
 		public string additionalSet {

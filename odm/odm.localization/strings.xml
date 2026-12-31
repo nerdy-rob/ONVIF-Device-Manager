@@ -70,12 +70,12 @@
         <string name="includePtzPosition" value="Include PTZ position" />
         <string name="includePtzStatus" value="Include PTZ status" />
         <string name="includeEvents" value="Include events" />
-        <string name="filter" value="Filters:" />
-        <string name="expressionSettings" value="Filter expression settings:" />
+        <string name="filter" value="Filters" />
+        <string name="expressionSettings" value="New filter" />
         <string name="expression" value="Expression" />
         <string name="expressionType" value="Expression type" />
         <string name="expressionDialect" value="Expression dialect" />
-        <string name="additionalSet" value="More details:" />
+        <string name="additionalSet" value="More details" />
         <string name="prefixList" value="Prefix list" />
         <string name="topicSets" value="TopicSet" />
         <string name="addFilter" value="Add filter" />

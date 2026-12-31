@@ -106,13 +106,15 @@ namespace odm.ui.views {
 		#region Events
 		public ObservableCollection<FilterExpression> filtersList { get; set; }
 		CompositeDisposable EventSubscriptions = new CompositeDisposable();
-		EventsStorage events = new EventsStorage();
+		readonly DeviceEvents events = new DeviceEvents();
+		const string noEventService = "The device doesn't report an event service.";
 
 		void ReSubscribe(DeviceViewArgs args) {
 			if (EventSubscriptions != null && !EventSubscriptions.IsDisposed) {
 				EventSubscriptions.Dispose();
 				EventSubscriptions = new CompositeDisposable();
 			}
+			events.Restart();
 
 			List<MessageContentFilter> contArray = new List<MessageContentFilter>();
 			List<TopicExpressionFilter> topArray = new List<TopicExpressionFilter>();
@@ -139,67 +141,50 @@ namespace odm.ui.views {
 					} else {
 						SubscribeBase(args.odmSession, contArray.ToArray(), topArray.ToArray());
 					}
+				} else {
+					events.Fail(noEventService);
 				}
 				break;
 			}
 		}
 		void SubscribePullPoint(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray) {
-			EventSubscriptions.Add(
-					 facade.GetPullPointEvents(topArray, contArray).Subscribe(
-						  onvifEvent => {
-							  try {
-								  dispatch.BeginInvoke(() => {
-									  var evdescr = new EventDescriptor(onvifEvent);
-									  events.AddEvent(evdescr);
-									  eventAggregator.GetEvent<DeviceEventReceived>().Publish(new DeviceEventArgs("", evdescr));
-								  });
-							  } catch (Exception err) {
-								  dbg.Error(err);
-							  }
-						  }, err => {
-
-							  dbg.Error(err);
-							  dispatch.BeginInvoke(() => {
-								  var evdescr = new EventDescriptor(null);
-								  evdescr.ErrorMessage = err.Message;
-								  events.AddEvent(evdescr);
-								  eventAggregator.GetEvent<DeviceEventReceived>().Publish(new DeviceEventArgs("", evdescr));
-							  });
-						  }
-					 )
-				);
+			Listen(facade.GetPullPointEvents(topArray, contArray));
 		}
 		void SubscribeBase(OdmSession facade, MessageContentFilter[] contArray, TopicExpressionFilter[] topArray) {
-			EventSubscriptions.Add(
-					 facade.GetBaseEvents(AppDefaults.visualSettings.Base_Subscription_Port, topArray, contArray).Subscribe(
-						  onvifEvent => {
-							  try {
-								  dispatch.BeginInvoke(() => {
-									  var evdescr = new EventDescriptor(onvifEvent);
-									  events.AddEvent(evdescr);
-									  eventAggregator.GetEvent<DeviceEventReceived>().Publish(new DeviceEventArgs("", evdescr));
-								  });
-							  } catch (Exception err) {
-								  dbg.Error(err);
-							  }
-						  }, err => {
-							  dbg.Error(err);
-							  dispatch.BeginInvoke(() => {
-								  var evdescr = new EventDescriptor(null);
-								  evdescr.ErrorMessage = err.Message;
-								  events.AddEvent(evdescr);
-								  eventAggregator.GetEvent<DeviceEventReceived>().Publish(new DeviceEventArgs("", evdescr));
-							  });
-						  }
-					 )
-				);
+			Listen(facade.GetBaseEvents(AppDefaults.visualSettings.Base_Subscription_Port, topArray, contArray));
+		}
+		void Listen(IObservable<OnvifEvent> source) {
+			var subscription = new SingleAssignmentDisposable();
+			EventSubscriptions.Add(subscription);
+			//what an older subscription still sends is left out
+			Action<Action> show = action => dispatch.BeginInvoke(() => {
+				if (!subscription.IsDisposed) {
+					action();
+				}
+			});
+			subscription.Disposable = source.Subscribe(
+				onvifEvent => {
+					try {
+						var time = System.DateTime.UtcNow;
+						var xml = DeviceEvents.ToDocument(onvifEvent.topic, onvifEvent.message);
+						show(() => events.Add(xml, time));
+					} catch (Exception err) {
+						dbg.Error(err);
+					}
+				}, err => {
+					dbg.Error(err);
+					show(() => events.Fail(err.Message));
+				}
+			);
 		}
 		void EventsSubscription(DeviceViewArgs args) {
-			if (AppDefaults.visualSettings.Events_IsEnabled && args.capabilities.events != null) {
-
-				//if (AppDefaults.visualSettings.DefEventFilter != "")
-				//    filtersList.Add(new FilterExpression() { Value = AppDefaults.visualSettings.DefEventFilter });
+			if (!AppDefaults.visualSettings.Events_IsEnabled) {
+				return;
+			}
+			if (args.capabilities.events != null) {
 				ReSubscribe(args);
+			} else {
+				events.Fail(noEventService);
 			}
 		}
 		#endregion Events
@@ -305,207 +290,5 @@ namespace odm.ui.views {
 		public string deviceIconUri { get; set; }
 		public string deviceModel { get; set; }
 		public string manufacturer { get; set; }
-	}
-
-	public class EventsStorage {
-
-		public EventsStorage() {
-			eventsCollection = new ObservableCollection<EventDescriptor>();
-		}
-		public void AddEvent(EventDescriptor ev) {
-			eventsCollection.Add(ev);
-			while (eventsCollection.Count > 1000)
-				eventsCollection.RemoveAt(0);
-		}
-		public void Clear() {
-			eventsCollection.Clear();
-		}
-
-		public ObservableCollection<EventDescriptor> eventsCollection { get; protected set; }
-	}
-	public class EventDescriptor {
-
-		const string KeyValueFormat = "{0}: {1}";
-
-		public string ErrorMessage { get; set; }
-		public EventDescriptor(OnvifEvent ev) {
-			_onvifEvent = ev;
-			//ev.message.Source.SimpleItem
-		}
-		OnvifEvent _onvifEvent;
-
-		public string PropertyOperation {
-			get {
-				string val = "";
-				if (_onvifEvent == null || _onvifEvent.message == null)
-					return val;
-
-				return _onvifEvent.message.propertyOperation.ToString();
-			}
-		}
-		public string ArrivalTime {
-			get {
-				string val = "";
-				if (_onvifEvent == null || _onvifEvent.message == null)
-					return val;
-				try {
-					val = _onvifEvent.message.utcTime.ToLongTimeString();
-				} catch { }
-
-				return val;
-			}
-		}
-		public string Key {
-			get {
-				if (_onvifEvent == null || _onvifEvent.message == null || _onvifEvent.message.key == null)
-					return string.Empty;
-
-				StringBuilder sb = new StringBuilder();
-
-				var key = _onvifEvent.message.key;
-				if (key.simpleItem != null) {
-					foreach (var item in key.simpleItem)
-						sb.AppendLine(string.Format(KeyValueFormat, item.name, item.value));
-				}
-
-				return sb.ToString().Trim();
-			}
-		}
-		public string Topic {
-			get {
-				string val = "";
-				if (_onvifEvent == null)
-					return val;
-				try {
-					StringBuilder sb = new StringBuilder();
-					int c = 0;
-
-					_onvifEvent.topic.Any.ForEach(x => {
-						if (c != 0)
-							sb.AppendLine();
-						sb.Append(x.Value);
-						c++;
-					});
-					_onvifEvent.topic.AnyAttr.ForEach(x => {
-						if (c != 0)
-							sb.AppendLine();
-						sb.Append(string.Format(KeyValueFormat, x.Name, x.Value));
-						c++;
-					});
-
-					val = sb.ToString();
-				} catch { }
-
-				return val;
-			}
-		}
-		public string Details {
-			get {
-				string val = "";
-				if (_onvifEvent == null)
-					return val;
-				try {
-					StringBuilder sb = new StringBuilder();
-					int c = 0;
-					if (_onvifEvent.message.extension != null) {
-						_onvifEvent.message.extension.any.ForEach(x => {
-							if (c != 0)
-								sb.AppendLine();
-							sb.Append(string.Format(KeyValueFormat, x.Name, x.Value));
-							c++;
-						});
-					}
-
-					val = sb.ToString();
-				} catch (Exception err) {
-					dbg.Error(err);
-				}
-
-				return val;
-			}
-		}
-		public string Source {
-			get {
-				if (_onvifEvent == null || _onvifEvent.message == null || _onvifEvent.message.source == null)
-					return string.Empty;
-
-				StringBuilder sb = new StringBuilder();
-
-				var source = _onvifEvent.message.source;
-				if (source.simpleItem != null) {
-					foreach (var item in source.simpleItem)
-						sb.AppendLine(string.Format(KeyValueFormat, item.name, item.value));
-				}
-
-				return sb.ToString().Trim();
-			}
-		}
-		public string Data {
-			get {
-				if (_onvifEvent == null || _onvifEvent.message == null || _onvifEvent.message.data == null)
-					return string.Empty;
-
-				StringBuilder sb = new StringBuilder();
-
-				var data = _onvifEvent.message.data;
-				if (data.simpleItem != null) {
-					foreach (var item in data.simpleItem)
-						sb.AppendLine(string.Format(KeyValueFormat, item.name, item.value));
-				}
-
-				return sb.ToString().Trim();
-			}
-		}
-
-		public override string ToString() {
-			string log = "";
-			log = Topic + Environment.NewLine +
-				 Key + Environment.NewLine +
-				 PropertyOperation + Environment.NewLine +
-				 Data + Environment.NewLine +
-				 Details + Environment.NewLine + Environment.NewLine;
-			return log;
-		}
-
-		private static object gate = new object();
-		private static XslCompiledTransform s_xml2html = null;
-		private static XslCompiledTransform xml2html {
-			get {
-				lock (gate) {
-					if (s_xml2html == null) {
-						var xslt = new XslCompiledTransform();
-
-						var xmlReaderSettings = new XmlReaderSettings() {
-							DtdProcessing = DtdProcessing.Parse
-						};
-						XsltSettings xsltSettings = new XsltSettings() {
-							EnableScript = false,
-							EnableDocumentFunction = false
-						};
-
-						using (var xmlReader = XmlReader.Create(@"xml2html/XmlToHtml10Basic.xslt", xmlReaderSettings)) {
-							xslt.Load(xmlReader, xsltSettings, new XmlUrlResolver());
-							xmlReader.Close();
-						}
-						s_xml2html = xslt;
-					}
-				}
-				return s_xml2html;
-			}
-		}
-		string ConvertToString(string doc) {
-			try {
-				var html = new StringBuilder();
-				var writer = new StringWriter(html);
-
-				XmlDocument xdoc = new XmlDocument();
-				xdoc.LoadXml(doc);
-
-				xml2html.Transform(xdoc, null, writer);
-				return html.ToString();
-			} catch (Exception err) {
-				return err.Message;
-			}
-		}
 	}
 }

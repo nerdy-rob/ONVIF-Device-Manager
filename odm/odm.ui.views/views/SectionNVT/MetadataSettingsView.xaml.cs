@@ -75,7 +75,7 @@ namespace odm.ui.activities {
 					var i = 0;
 					var prefixBase = prefix;
 					while (!TryAddExploredNamespace(prefix,ns)) {
-						prefix = prefixBase+i;
+						prefix = prefixBase + i++;
 					}
 				}
 				if(e.ChildNodes!=null){

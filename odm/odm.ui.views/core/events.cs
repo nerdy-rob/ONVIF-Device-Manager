@@ -34,7 +34,7 @@ namespace odm.ui.views {
 	public class ChannelLoadedEvent : CompositePresentationEvent<ChannelLoadedEventArgs> { }
 
     public class DeviceEventsEventArgs : DeviceLinkEventArgs {
-        public EventsStorage events;
+        public DeviceEvents events;
 		public ObservableCollection<FilterExpression> filters;
     }
 	public class MaintenanceLinkEventArgs : DeviceLinkEventArgs, IMaintenanceLinkEventArgs {
@@ -257,17 +257,6 @@ namespace odm.ui.views {
     public class ProfileChangedPreviewEvent : CompositePresentationEvent<ProfileChangedEventArgs>{}
 	public class ProfileChangedEvent : CompositePresentationEvent<ProfileChangedEventArgs> { }
 
-    public class DeviceEventArgs {
-        public DeviceEventArgs(String vsToken, EventDescriptor data) {
-            this.vsToken = vsToken;
-            this.data = data;
-        }
-        public String vsToken;
-        public EventDescriptor data;
-		public MessageContentFilter[] messageContentFilters;
-		public TopicExpressionFilter[] topicExpressionFilters;
-    }
-    public class DeviceEventReceived : CompositePresentationEvent<DeviceEventArgs> { }
     public class DeviceMetadataArgs {
         public DeviceMetadataArgs(String vsToken, XmlDocument xml) {
             this.vsToken = vsToken;

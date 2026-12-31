@@ -43,6 +43,72 @@ namespace odm.tests
 
         const string scene = "<tt:VideoAnalytics><tt:Frame UtcTime=\"2026-12-31T00:00:00Z\"><tt:Object ObjectId=\"1\"><tt:Appearance><tt:Class><tt:Type>Human</tt:Type></tt:Class></tt:Appearance></tt:Object></tt:Frame></tt:VideoAnalytics>";
 
+        static XmlDocument Notification(string topic, string data, string operation = "Changed")
+        {
+            var xml = new XmlDocument();
+            xml.LoadXml("<tt:Message xmlns:tt=\"http://www.onvif.org/ver10/schema\" UtcTime=\"2026-12-31T00:00:00Z\" PropertyOperation=\"" + operation + "\">" + Items("Data", data) + "</tt:Message>");
+            return DeviceEvents.ToDocument(new global::onvif.services.TopicExpressionType { Any = new XmlNode[] { xml.CreateTextNode(topic) } }, xml.DocumentElement);
+        }
+
+        [TestMethod]
+        public void DeviceEvents_AreReadLikeMetadata()
+        {
+            var events = new DeviceEvents();
+            events.Add(Notification("tns1:RuleEngine/LineDetector/Crossed", "ObjectId=5"), now);
+            events.Add(DeviceEvents.ToDocument(null, null), now);
+            var read = events.Read().Take(1);
+            Assert.AreEqual(2, read.Count);
+            Assert.AreEqual("Line crossed", read[0].Name);
+            Assert.AreEqual("5", read[0].ObjectId);
+            StringAssert.Contains(read[0].Xml, "UtcTime");
+            Assert.AreEqual("Event without a topic", read[1].Name);
+        }
+
+        [TestMethod]
+        public void DeviceEvents_KeepTheirPlace()
+        {
+            var events = new DeviceEvents();
+            var reader = events.Read();
+            events.Add(Notification("a/First", "x=1"), now);
+            Assert.AreEqual(1, reader.Take(50).Count);
+            Assert.AreEqual(0, reader.Take(50).Count);
+            for (var i = 0; i < DeviceEvents.Max + 5; ++i) events.Add(Notification("a/More", "x=1"), now);
+            Assert.AreEqual(DeviceEvents.Max, reader.Take(50).Count);
+            //a page that is opened later starts with what is still there
+            Assert.AreEqual(DeviceEvents.Max, events.Read().Take(50).Count);
+            reader.Clear();
+            Assert.AreEqual(0, events.Read().Take(50).Count);
+            events.Add(Notification("a/Last", "x=1"), now);
+            Assert.AreEqual(1, reader.Take(50).Count);
+            Assert.AreEqual((DeviceEvents.Max + 7) + " events", reader.CountsText);
+        }
+
+        [TestMethod]
+        public void DeviceEvents_ForgetWhatIsActive_WhenTheSubscriptionEnds()
+        {
+            var events = new DeviceEvents();
+            var reader = events.Read();
+            events.Add(Notification("tns1:VideoSource/MotionAlarm", "State=true", "Initialized"), now);
+            Assert.AreEqual(1, reader.Active.Items.Length);
+            var version = reader.Active.Version;
+            events.Fail("refused");
+            Assert.AreEqual(0, reader.Active.Items.Length);
+            Assert.AreNotEqual(version, reader.Active.Version);
+            Assert.IsTrue(reader.HasFailed);
+            Assert.AreEqual("The event subscription has stopped", reader.GetHealth(DateTime.UtcNow).Headline);
+            events.Restart();
+            Assert.IsFalse(reader.HasFailed);
+        }
+
+        [TestMethod]
+        public void EventHealth_SaysWhatToExpect()
+        {
+            Assert.AreEqual(MetadataHealthState.Waiting, MetadataHealth.OfEvents(now, null, now.AddSeconds(3), null).State);
+            Assert.AreEqual("No events for 1 min", MetadataHealth.OfEvents(now, null, now.AddSeconds(65), null).Headline);
+            Assert.AreEqual("Last event 2 min ago", MetadataHealth.OfEvents(now, now, now.AddSeconds(125), null).Headline);
+            Assert.AreEqual("Could not subscribe to events", MetadataHealth.OfEvents(now, null, now, "refused").Headline);
+        }
+
         [TestMethod]
         public void Topics_AreNamedInWords()
         {

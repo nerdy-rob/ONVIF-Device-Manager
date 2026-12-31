@@ -17,35 +17,20 @@
 		<util:MetadataPage x:Name="page"/>
 		<!--Moved to a tab of the page in the code: names can't be given to the content of another control.
 		The page has its own names, so bindings in here can't use ElementName.-->
-		<ScrollViewer x:Name="streamSettings" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-			<Grid Margin="0,6,0,0">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto"/>
-					<RowDefinition Height="Auto"/>
-					<RowDefinition Height="Auto"/>
-				</Grid.RowDefinitions>
-				<!--Current fliters list-->
-				<Grid Grid.Row="0">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="Auto"/>
-						<ColumnDefinition Width="Auto"/>
-					</Grid.ColumnDefinitions>
-				
-					<CheckBox Margin="3" Grid.Column="0" VerticalAlignment="Top" Grid.Row="1" Name="includeAnalitycs" Content="{Binding strings.includeAnalitycs, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
-					<StackPanel Orientation="Vertical" Grid.Column="1">
-						<CheckBox Margin="3" Name="includePtzPosition" Content="{Binding strings.includePtzPosition, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
-						<CheckBox Margin="3" Name="includePtzStatus" Content="{Binding strings.includePtzStatus, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
-					</StackPanel>
-					
-				</Grid>
-					<Local:ExpressionFilterControl x:Name="expressionFilters"
-												   Margin="4"
-												   Grid.Row="1"/>
-				<!--Apply Button-->
-				<StackPanel Grid.Row="2" Margin="3,6,3,6" Orientation="Horizontal">
-					<Button Content="{Binding SaveCanel.apply, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}" ToolTip="Changes the metadata settings in the camera" Command="{Binding ApplyCmd, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+		<DockPanel x:Name="streamSettings">
+			<Border Style="{DynamicResource SettingsFooter}">
+				<WrapPanel>
+					<Button Style="{DynamicResource PrimaryButton}" Content="{Binding SaveCanel.apply, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}" ToolTip="Changes the metadata settings in the camera" Command="{Binding ApplyCmd, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+				</WrapPanel>
+			</Border>
+			<ScrollViewer Style="{DynamicResource SettingsScroll}" Padding="2,8,2,4">
+				<StackPanel Style="{DynamicResource SettingsPage}">
+					<CheckBox Margin="0,3" x:Name="includeAnalitycs" Content="{Binding strings.includeAnalitycs, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+					<CheckBox Margin="0,3" x:Name="includePtzPosition" Content="{Binding strings.includePtzPosition, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+					<CheckBox Margin="0,3" x:Name="includePtzStatus" Content="{Binding strings.includePtzStatus, RelativeSource={RelativeSource AncestorType={x:Type act:MetadataSettingsView}}}"/>
+					<Local:ExpressionFilterControl x:Name="expressionFilters"/>
 				</StackPanel>
-			</Grid>
-		</ScrollViewer>
+			</ScrollViewer>
+		</DockPanel>
 	</Grid>
 </UserControl>
