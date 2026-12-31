@@ -23,7 +23,7 @@
                 <Setter Property="Grid.Row" Value="3"/>
             </Style>
         </Grid.Resources>
-        <Rectangle Grid.Row="0" Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" SnapsToDevicePixels="True"/>
+        <Rectangle Grid.Row="0" Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" SnapsToDevicePixels="True"/>
         <ContentControl Style="{StaticResource listBlock}">
             <ScrollViewer Name="scroll" VerticalScrollBarVisibility="Auto" MaxHeight="400">
                 <ListBox 
@@ -115,7 +115,7 @@
             </ScrollViewer>
         </ContentControl>
 
-        <Rectangle Grid.Row="2" Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" SnapsToDevicePixels="True"/>
+        <Rectangle Grid.Row="2" Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" SnapsToDevicePixels="True"/>
 
         <ContentControl Style="{StaticResource buttonsBlock}">
             <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0, 4, 0, 0">

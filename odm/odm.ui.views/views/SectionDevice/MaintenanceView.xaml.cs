@@ -6,6 +6,7 @@ using Microsoft.Practices.Prism.Commands;
 using Microsoft.Practices.Unity;
 using Microsoft.Win32;
 using odm.infra;
+using odm.ui.core;
 using odm.ui.views;
 using utils;
 
@@ -74,17 +75,29 @@ namespace odm.ui.activities
             );
 
             SoftResetCommand = new DelegateCommand(
-                () => Success(new Result.SoftReset()),
+                () =>
+                {
+                    if (Confirm.Ask("Reset this device to its factory settings, except its network address?\n\nIts users, video, analytics and event settings will be lost. Make a backup first if you may need them."))
+                        Success(new Result.SoftReset());
+                },
                 () => true
             );
 
             HardResetCommand = new DelegateCommand(
-                () => Success(new Result.HardReset()),
+                () =>
+                {
+                    if (Confirm.Ask("Reset ALL settings of this device to factory defaults?\n\nIts network address and users will be lost too, so it may not come back at the same address."))
+                        Success(new Result.HardReset());
+                },
                 () => true
             );
 
             RebootCommand = new DelegateCommand(
-                () => Success(new Result.Reboot()),
+                () =>
+                {
+                    if (Confirm.Ask("Reboot this device?\n\nIt will not send video or events until it has started again."))
+                        Success(new Result.Reboot());
+                },
                 () => true
             );
 
@@ -134,12 +147,12 @@ namespace odm.ui.activities
         #region Binding
         void Localization()
         {
-            configurationCaption.CreateBinding(Label.ContentProperty, Strings, s => s.configurationCaption);
-            diagnosticsCaption.CreateBinding(Label.ContentProperty, Strings, s => s.diagnosticsCaption);
-            hardResetCaption.CreateBinding(Label.ContentProperty, Strings, s => s.hardResetCaption);
-            resetCaption.CreateBinding(Label.ContentProperty, Strings, s => s.resetCaption);
-            softResetCaption.CreateBinding(Label.ContentProperty, Strings, s => s.softResetCaption);
-            upgradeCaption.CreateBinding(Label.ContentProperty, Strings, s => s.upgradeCaption);
+            configurationCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.configurationCaption);
+            hardResetCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.hardResetCaption);
+            resetCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.resetCaption);
+            softResetCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.softResetCaption);
+            upgradeCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.upgradeCaption);
+            backupUnsupportedTxt.CreateBinding(TextBlock.TextProperty, Strings, s => s.unsupported);
             upgradeUnsupportedTxt.CreateBinding(TextBlock.TextProperty, Strings, s => s.unsupported);
 
             backupBtn.CreateBinding(Button.ContentProperty, Strings, x => x.btnBackup);
@@ -147,8 +160,8 @@ namespace odm.ui.activities
             softResetBtn.CreateBinding(Button.ContentProperty, Strings, x => x.btnSoftReset);
             hardResetBtn.CreateBinding(Button.ContentProperty, Strings, x => x.btnHardReset);
 
-            softResetBtn.CreateBinding(Button.ToolTipProperty, Strings, x => x.btnSoftResetTooltip);
-            hardResetBtn.CreateBinding(Button.ToolTipProperty, Strings, x => x.btnHardResetTooltip);
+            softResetHint.CreateBinding(TextBlock.TextProperty, Strings, x => x.btnSoftResetTooltip);
+            hardResetHint.CreateBinding(TextBlock.TextProperty, Strings, x => x.btnHardResetTooltip);
 
             rebootBtn.CreateBinding(Button.ContentProperty, Strings, x => x.btnReboot);
             upgradeBtn.CreateBinding(Button.ContentProperty, Strings, x => x.btnUpgrate);
@@ -159,7 +172,7 @@ namespace odm.ui.activities
             restoreBtn.Command = RestoreCommand;
 
             backupUnsupportedTxt.Visibility =
-                model.isFirmwareUpgradeSupported ?
+                BackupCommand.CanExecute(null) ?
                 System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 
             softResetBtn.Command = SoftResetCommand;

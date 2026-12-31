@@ -41,42 +41,42 @@ namespace odm.ui.activities {
 			cancelButton.CreateBinding(Button.ContentProperty, ButtonsStrings, x => x.cancel);
 			cancelButton.Command = CancelCommand;
 
-			nameCaption.CreateBinding(Label.ContentProperty, Strings, x => x.name);
+			nameCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.name);
 			nameValue.CreateBinding(
 				TextBox.TextProperty, model,
 				x => x.name,
 				(m, v) => m.name = v
 			);
 
-			locationCaption.CreateBinding(Label.ContentProperty, Strings, x => x.location);
+			locationCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.location);
 			locationValue.CreateBinding(
 				TextBox.TextProperty, model,
 				x => x.location,
 				(m, v) => m.location = v
 			);
 
-			modelCaption.CreateBinding(Label.ContentProperty, Strings, x => x.model);
+			modelCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.model);
 			modelValue.Text = model.model;
 
-			firmwareCaption.CreateBinding(Label.ContentProperty, Strings, x => x.firmware);
+			firmwareCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.firmware);
 			firmwareValue.Text = model.firmware;
 
-			hardwareCaption.CreateBinding(Label.ContentProperty, Strings, x => x.hardware);
+			hardwareCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.hardware);
 			hardwareValue.Text = model.hardware;
 
-			ipAddressCaption.CreateBinding(Label.ContentProperty, Strings, x => x.ipAddress);
+			ipAddressCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.ipAddress);
 			ipAddressValue.Text = model.ip;
 
-			macCaption.CreateBinding(Label.ContentProperty, Strings, x => x.macAddress);
+			macCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.macAddress);
 			macValue.Text = model.mac;
 
-			manufacturerCaption.CreateBinding(Label.ContentProperty, Strings, x => x.manufacturer);
+			manufacturerCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.manufacturer);
 			manufacturerValue.Text = model.manufacturer;
 
-			serialCaption.CreateBinding(Label.ContentProperty, Strings, x => x.deviceID);
+			serialCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.deviceID);
 			serialValue.Text = model.serial;
 
-			onvifVersionCaption.CreateBinding(Label.ContentProperty, Strings, x => x.version);
+			onvifVersionCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, x => x.version);
 			onvifVersionValue.Text = model.onvifVersion !=null ? model.onvifVersion.ToString() : "unknown";
 
 			var uri = activityContext.container.Resolve<Uri>();

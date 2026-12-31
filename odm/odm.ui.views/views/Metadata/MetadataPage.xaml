@@ -28,26 +28,6 @@
 				</Setter.Value>
 			</Setter>
 		</Style>
-		<Style x:Key="row" TargetType="{x:Type ListBoxItem}">
-			<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-			<Setter Property="Template">
-				<Setter.Value>
-					<ControlTemplate TargetType="{x:Type ListBoxItem}">
-						<Border x:Name="back" Background="Transparent" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="8,5">
-							<ContentPresenter/>
-						</Border>
-						<ControlTemplate.Triggers>
-							<Trigger Property="IsMouseOver" Value="True">
-								<Setter TargetName="back" Property="Background" Value="{DynamicResource ItemHover}"/>
-							</Trigger>
-							<Trigger Property="IsSelected" Value="True">
-								<Setter TargetName="back" Property="Background" Value="{DynamicResource Selected}"/>
-							</Trigger>
-						</ControlTemplate.Triggers>
-					</ControlTemplate>
-				</Setter.Value>
-			</Setter>
-		</Style>
 	</UserControl.Resources>
 	<Grid Margin="8,6">
 		<Grid.RowDefinitions>
@@ -104,7 +84,7 @@
 							<TextBlock Text="Show scene and PTZ data" TextTrimming="CharacterEllipsis"/>
 						</CheckBox>
 					</DockPanel>
-					<ListBox x:Name="eventList" Grid.Row="1" ItemContainerStyle="{StaticResource row}" SelectionChanged="Events_SelectionChanged"
+					<ListBox x:Name="eventList" Grid.Row="1" ItemContainerStyle="{DynamicResource SettingsListItem}" SelectionChanged="Events_SelectionChanged"
 					         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Events">
 						<ListBox.ItemTemplate>
 							<DataTemplate>

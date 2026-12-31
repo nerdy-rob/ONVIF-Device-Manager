@@ -17,8 +17,8 @@
             </ContentControl>
             <Rectangle DockPanel.Dock="Top" Margin="2,10,2,10" 
 				HorizontalAlignment="Left" MinWidth="350" VerticalAlignment="Stretch" 
-				Height="2"
-				Fill="{DynamicResource BackgroundHighlight}"/>
+				Height="1"
+				Fill="{DynamicResource Divider}"/>
             <CheckBox Content="{Binding Strings.imageTooDark, ElementName=ctrl}" Name="imageTooDark" Height="16" Grid.Column="0" Grid.Row="2"/>
             <CheckBox Content="{Binding Strings.imageTooBlurry, ElementName=ctrl}" Name="imageTooBlurry" Height="16" Grid.Column="0" Grid.Row="0"/>
             <CheckBox Content="{Binding Strings.imageTooBright, ElementName=ctrl}" Name="imageTooBright" Height="16" Grid.Column="0" Grid.Row="1"/>

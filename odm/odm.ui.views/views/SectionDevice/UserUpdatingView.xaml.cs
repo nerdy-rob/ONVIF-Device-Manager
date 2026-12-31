@@ -5,6 +5,7 @@ using Microsoft.FSharp.Control;
 using Microsoft.Practices.Prism.Commands;
 using Microsoft.Practices.Unity;
 using odm.infra;
+using odm.ui.controls;
 using onvif.services;
 using utils;
 
@@ -68,13 +69,13 @@ namespace odm.ui.activities {
 
 			InitializeComponent();
 
-			userNameCaption.CreateBinding(Label.ContentProperty, this.Strings, s => s.nameCaption);
+			userNameCaption.CreateBinding(HeaderedContentControl.HeaderProperty, this.Strings, s => s.nameCaption);
 			userNameValue.CreateBinding(TextBox.TextProperty, model, m => m.name);
 
-			passwordCaption.CreateBinding(Label.ContentProperty, this.Strings, s => s.passwordCaption);
-			repeatPasswordCaption.CreateBinding(Label.ContentProperty, this.Strings, s => s.repeatPasswordCaption);
+			passwordCaption.CreateBinding(HeaderedContentControl.HeaderProperty, this.Strings, s => s.passwordCaption);
+			repeatPasswordCaption.CreateBinding(HeaderedContentControl.HeaderProperty, this.Strings, s => s.repeatPasswordCaption);
 			passwordValue.CreateBinding(
-				TextBox.TextProperty, model,
+				TogglePasswordBox.PasswordProperty, model,
 				m => m.password,
 				(m, v) => {
 					m.password = String.IsNullOrEmpty(v) ? null : v;
@@ -82,15 +83,18 @@ namespace odm.ui.activities {
 				}
 			);
 
-			//repeatPasswordCaption.CreateBinding(Label.ContentProperty, this.Strings, s => s.repeatPassword);
-			repeatPasswordValue.Text = repeatedPassword;
-			repeatPasswordValue.TextChanged += (s, a) => {
-				repeatedPassword = String.IsNullOrEmpty(repeatPasswordValue.Text) ? null : repeatPasswordValue.Text;
+			repeatPasswordValue.Password = repeatedPassword;
+			repeatPasswordValue.PasswordChanged += (s, a) => {
+				repeatedPassword = String.IsNullOrEmpty(repeatPasswordValue.Password) ? null : repeatPasswordValue.Password;
 			};
 
-			roleCaption.CreateBinding(Label.ContentProperty, this.Strings, s => s.roleCaption);
+			roleCaption.CreateBinding(HeaderedContentControl.HeaderProperty, this.Strings, s => s.roleCaption);
 			roleValue.ItemsSource = EnumHelper.GetValues<UserLevel>().Where(v => v != UserLevel.anonymous && v != UserLevel.extended);
 			roleValue.CreateBinding(ComboBox.SelectedValueProperty, model, m => m.level, (m, v) => m.level = v);
+
+			Action checkPasswords = () => passwordHint.Visibility = (passwordValue.Password ?? "") == (repeatPasswordValue.Password ?? "") ? Visibility.Collapsed : Visibility.Visible;
+			passwordValue.PasswordChanged += (s, a) => checkPasswords();
+			repeatPasswordValue.PasswordChanged += (s, a) => checkPasswords();
 
 			applyButton.Command = ApplyCommand;
 			applyButton.CreateBinding(Button.ContentProperty, SaveCancel, s => s.apply);

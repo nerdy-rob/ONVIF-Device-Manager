@@ -20,7 +20,7 @@
         <TextBlock Margin="4" Grid.ColumnSpan="2"  Name="captionVec" Text="Video Encoder Configuration" />
         <Rectangle 
 			Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			Height="1" Fill="{DynamicResource Divider}"/>
 
         <TextBlock Name="captionResolution" Text="Resolution" Grid.Column="0" Grid.Row="2"/>
         <StackPanel Orientation="Horizontal" Grid.Column="1" Grid.Row="2">

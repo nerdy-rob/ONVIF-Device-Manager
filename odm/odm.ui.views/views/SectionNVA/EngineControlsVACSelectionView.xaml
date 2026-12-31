@@ -9,7 +9,7 @@
         <Rectangle
             DockPanel.Dock="Bottom"
 			HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			Height="1" Fill="{DynamicResource Divider}"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                     DockPanel.Dock="Bottom">
             <Button 
@@ -35,7 +35,7 @@
                 </Border>
                 <Rectangle DockPanel.Dock="Top"
 			            Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			            Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			            Height="1" Fill="{DynamicResource Divider}"/>
                 <StackPanel Orientation="Vertical" Margin="8, 4, 8,4">
                     <StackPanel Orientation="Horizontal" MinWidth="100">
                         <TextBlock Text="VAC" FontWeight="Bold" Margin="0,1,12,1"/>

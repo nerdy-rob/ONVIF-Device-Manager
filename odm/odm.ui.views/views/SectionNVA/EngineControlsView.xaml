@@ -32,7 +32,7 @@
                 </Border>
                 <Rectangle DockPanel.Dock="Top"
 			            Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			            Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			            Height="1" Fill="{DynamicResource Divider}"/>
                 <ScrollViewer VerticalScrollBarVisibility="Visible" Margin="8,8,4,4" MaxHeight="250" MinHeight="100">
                     <ListBox Name="controls"  
                              ScrollViewer.CanContentScroll="False"
@@ -117,7 +117,7 @@
                 </Border>
                 <Rectangle DockPanel.Dock="Top"
 			            Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			            Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			            Height="1" Fill="{DynamicResource Divider}"/>
                 <StackPanel Orientation="Vertical" Margin="8, 4, 8,4">
                     <StackPanel Orientation="Horizontal" MinWidth="100">
                         <TextBlock Text="VAC" FontWeight="Bold" Margin="0,1,12,1"/>

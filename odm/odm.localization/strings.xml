@@ -139,7 +139,7 @@
         <string name="ntpServerSetupTitle" value="NTP server setup" />
         <string name="ntpServerSetupSet" value="Set" />
         <string name="warning" value="Warning: the time zone of the device is not the same as the time zone of the PC" />
-        <string name="ntpSetupInfo" value="Please go to Network settings link to set up NTP servers"/>
+        <string name="ntpSetupInfo" value="The NTP servers are set on the Network settings page."/>
         <string name="fromDHCP" value="From DHCP"/>
         <string name="newDateTime" value="New time:"/>
         <string name="applySuccess" value="Changes have been applied successfully. Please notice that it may affect security aspects and device will be inaccessible in current session."/>
@@ -280,20 +280,20 @@
         <string name="search" value="name, location or address"/>
     </module>
     <module name="LocalNetworkSettings" namespace="odm.ui">
-        <string name="portsHttp" value="HTTP ports:" />
-        <string name="portsHttps" value="HTTPS ports:" />
-        <string name="portsRtsp" value="RTSP ports:" />
-        <string name="hostName" value="Host name:" />
-        <string name="zeroCaption" value="Enable zero config:" />
-        <string name="ipAddress" value="IP Address:" />
-        <string name="ipMask" value="Subnet mask:" />
-        <string name="gateway" value="Default gateway:" />
-        <string name="dnsFromDhcp" value="Obtain DNS from DHCP:" />
-        <string name="dns" value="DNS:" />
-        <string name="ntp" value="NTP servers:" />
-        <string name="ntpFromDhcp" value="Obtain NTP servers from DHCP:" />
-        <string name="dhcp" value="DHCP:" />
-        <string name="discoveryMode" value="ONVIF discovery mode:" />
+        <string name="portsHttp" value="HTTP ports" />
+        <string name="portsHttps" value="HTTPS ports" />
+        <string name="portsRtsp" value="RTSP ports" />
+        <string name="hostName" value="Host name" />
+        <string name="zeroCaption" value="Enable zero config" />
+        <string name="ipAddress" value="IP address" />
+        <string name="ipMask" value="Subnet mask" />
+        <string name="gateway" value="Default gateway" />
+        <string name="dnsFromDhcp" value="Obtain DNS from DHCP" />
+        <string name="dns" value="DNS" />
+        <string name="ntp" value="NTP servers" />
+        <string name="ntpFromDhcp" value="Obtain NTP servers from DHCP" />
+        <string name="dhcp" value="DHCP" />
+        <string name="discoveryMode" value="ONVIF discovery mode" />
         <string name="applyindNtp" value="Applying new ntp settings..." />
         <string name="applyindDns" value="Applying new dns settings..." />
         <string name="applyindGateway" value="Applying new gateway settings..." />
@@ -316,18 +316,18 @@
         <string name="sensitivity" value="Sensitivity value" />
     </module>
     <module name="LocalUserManagement" namespace="odm.ui">
-        <string name="usersCaption" value="Users:" />
-        <string name="policiesCaption" value="Policies:" />
+        <string name="usersCaption" value="Users" />
+        <string name="policiesCaption" value="Policies" />
         <string name="createUserButton" value="Create" />
         <string name="modifyUserButton" value="Modify" />
         <string name="deleteUserButton" value="Delete" />
         <string name="editPoliciesButton" value="Edit" />
         <string name="downloadPoliciesButton" value="Backup" />
         <string name="uploadPoliciesButton" value="Restore" />
-        <string name="nameCaption" value="Name: " />
-        <string name="passwordCaption" value="Password: " />
-        <string name="repeatPasswordCaption" value="Repeat password: " />
-        <string name="roleCaption" value="Role: " />
+        <string name="nameCaption" value="Name" />
+        <string name="passwordCaption" value="Password" />
+        <string name="repeatPasswordCaption" value="Repeat password" />
+        <string name="roleCaption" value="Role" />
         <string name="createSuccess" value="User has been created successfully. Please notice that it may affect security aspects and device will be inaccessible in current session." />
         <string name="changeSuccess" value="Changes have been applied successfully. Please notice that it may affect security aspects and device will be inaccessible in current session." />
         <string name="deleteSuccess" value="User has been deleted successfully. Please notice that it may affect security aspects and device will be inaccessible in current session." />
@@ -648,22 +648,22 @@
     <module name="PropertyTimeZoneStrings" namespace="odm.ui.controls">
         <string name="title" value="Time settings" />
         <string name="currentTime" value="Current time" />
-        <string name="timeZone" value="Time zone:" />
-        <string name="timeSettings" value="Time settings:" />
+        <string name="timeZone" value="Time zone" />
+        <string name="timeSettings" value="Time settings" />
         <string name="autoAdjustString" value="Automatically adjust for daylight saving time changes." />
         <string name="synchronizeWithComp" value="Synchronize with computer time" />
-        <string name="date" value="Date:" />
-        <string name="time" value="Time:" />
+        <string name="date" value="Date" />
+        <string name="time" value="Time" />
         <string name="synchronizeWithNtp" value="Synchronize with NTP server" />
-        <string name="NTPserver" value="NTP server:" />
+        <string name="NTPserver" value="NTP server" />
         <string name="manually" value="Set manually" />
-        <string name="timeMode" value="Time mode:" />
+        <string name="timeMode" value="Time mode" />
         <string name="ntpServerSetupTitle" value="NTP server setup" />
         <string name="ntpServerSetupSet" value="Set" />
         <string name="warning" value="Warning: the time zone of the device is not the same as the time zone of the PC" />
-        <string name="ntpSetupInfo" value="Please go to Network settings link to set up NTP servers"/>
+        <string name="ntpSetupInfo" value="The NTP servers are set on the Network settings page."/>
         <string name="fromDHCP" value="From DHCP"/>
-        <string name="newDateTime" value="New time:"/>
+        <string name="newDateTime" value="New time"/>
         <string name="applySuccess" value="Changes have been applied successfully. Please notice that it may affect security aspects and device will be inaccessible in current session."/>
     </module>
     <module name="PropertyNetworkSettingsStrings" namespace="odm.ui.controls">

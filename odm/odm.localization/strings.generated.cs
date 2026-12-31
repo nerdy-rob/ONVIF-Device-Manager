@@ -2439,7 +2439,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ntpSetupInfo = @"Please go to Network settings link to set up NTP servers";
+		private const string s_ntpSetupInfo = @"The NTP servers are set on the Network settings page.";
 		private string m_ntpSetupInfo=null;
 		[XPath(@"/localized-strings/module[@name='LocalTimeZone' and @namespace='odm.ui']/descendant::string[@name='ntpSetupInfo']/@value")]
 		public string ntpSetupInfo {
@@ -4971,7 +4971,7 @@ namespace odm.ui {
 		
 
 
-		private const string s_portsHttp = @"HTTP ports:";
+		private const string s_portsHttp = @"HTTP ports";
 		private string m_portsHttp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='portsHttp']/@value")]
 		public string portsHttp {
@@ -4991,7 +4991,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_portsHttps = @"HTTPS ports:";
+		private const string s_portsHttps = @"HTTPS ports";
 		private string m_portsHttps=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='portsHttps']/@value")]
 		public string portsHttps {
@@ -5011,7 +5011,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_portsRtsp = @"RTSP ports:";
+		private const string s_portsRtsp = @"RTSP ports";
 		private string m_portsRtsp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='portsRtsp']/@value")]
 		public string portsRtsp {
@@ -5031,7 +5031,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_hostName = @"Host name:";
+		private const string s_hostName = @"Host name";
 		private string m_hostName=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='hostName']/@value")]
 		public string hostName {
@@ -5051,7 +5051,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_zeroCaption = @"Enable zero config:";
+		private const string s_zeroCaption = @"Enable zero config";
 		private string m_zeroCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='zeroCaption']/@value")]
 		public string zeroCaption {
@@ -5071,7 +5071,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ipAddress = @"IP Address:";
+		private const string s_ipAddress = @"IP address";
 		private string m_ipAddress=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='ipAddress']/@value")]
 		public string ipAddress {
@@ -5091,7 +5091,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ipMask = @"Subnet mask:";
+		private const string s_ipMask = @"Subnet mask";
 		private string m_ipMask=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='ipMask']/@value")]
 		public string ipMask {
@@ -5111,7 +5111,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_gateway = @"Default gateway:";
+		private const string s_gateway = @"Default gateway";
 		private string m_gateway=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='gateway']/@value")]
 		public string gateway {
@@ -5131,7 +5131,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_dnsFromDhcp = @"Obtain DNS from DHCP:";
+		private const string s_dnsFromDhcp = @"Obtain DNS from DHCP";
 		private string m_dnsFromDhcp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='dnsFromDhcp']/@value")]
 		public string dnsFromDhcp {
@@ -5151,7 +5151,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_dns = @"DNS:";
+		private const string s_dns = @"DNS";
 		private string m_dns=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='dns']/@value")]
 		public string dns {
@@ -5171,7 +5171,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ntp = @"NTP servers:";
+		private const string s_ntp = @"NTP servers";
 		private string m_ntp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='ntp']/@value")]
 		public string ntp {
@@ -5191,7 +5191,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ntpFromDhcp = @"Obtain NTP servers from DHCP:";
+		private const string s_ntpFromDhcp = @"Obtain NTP servers from DHCP";
 		private string m_ntpFromDhcp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='ntpFromDhcp']/@value")]
 		public string ntpFromDhcp {
@@ -5211,7 +5211,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_dhcp = @"DHCP:";
+		private const string s_dhcp = @"DHCP";
 		private string m_dhcp=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='dhcp']/@value")]
 		public string dhcp {
@@ -5231,7 +5231,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_discoveryMode = @"ONVIF discovery mode:";
+		private const string s_discoveryMode = @"ONVIF discovery mode";
 		private string m_discoveryMode=null;
 		[XPath(@"/localized-strings/module[@name='LocalNetworkSettings' and @namespace='odm.ui']/descendant::string[@name='discoveryMode']/@value")]
 		public string discoveryMode {
@@ -5627,7 +5627,7 @@ namespace odm.ui {
 		
 
 
-		private const string s_usersCaption = @"Users:";
+		private const string s_usersCaption = @"Users";
 		private string m_usersCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='usersCaption']/@value")]
 		public string usersCaption {
@@ -5647,7 +5647,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_policiesCaption = @"Policies:";
+		private const string s_policiesCaption = @"Policies";
 		private string m_policiesCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='policiesCaption']/@value")]
 		public string policiesCaption {
@@ -5787,7 +5787,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_nameCaption = @"Name: ";
+		private const string s_nameCaption = @"Name";
 		private string m_nameCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='nameCaption']/@value")]
 		public string nameCaption {
@@ -5807,7 +5807,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_passwordCaption = @"Password: ";
+		private const string s_passwordCaption = @"Password";
 		private string m_passwordCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='passwordCaption']/@value")]
 		public string passwordCaption {
@@ -5827,7 +5827,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_repeatPasswordCaption = @"Repeat password: ";
+		private const string s_repeatPasswordCaption = @"Repeat password";
 		private string m_repeatPasswordCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='repeatPasswordCaption']/@value")]
 		public string repeatPasswordCaption {
@@ -5847,7 +5847,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_roleCaption = @"Role: ";
+		private const string s_roleCaption = @"Role";
 		private string m_roleCaption=null;
 		[XPath(@"/localized-strings/module[@name='LocalUserManagement' and @namespace='odm.ui']/descendant::string[@name='roleCaption']/@value")]
 		public string roleCaption {
@@ -10995,7 +10995,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_timeZone = @"Time zone:";
+		private const string s_timeZone = @"Time zone";
 		private string m_timeZone=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='timeZone']/@value")]
 		public string timeZone {
@@ -11015,7 +11015,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_timeSettings = @"Time settings:";
+		private const string s_timeSettings = @"Time settings";
 		private string m_timeSettings=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='timeSettings']/@value")]
 		public string timeSettings {
@@ -11075,7 +11075,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_date = @"Date:";
+		private const string s_date = @"Date";
 		private string m_date=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='date']/@value")]
 		public string date {
@@ -11095,7 +11095,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_time = @"Time:";
+		private const string s_time = @"Time";
 		private string m_time=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='time']/@value")]
 		public string time {
@@ -11135,7 +11135,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_NTPserver = @"NTP server:";
+		private const string s_NTPserver = @"NTP server";
 		private string m_NTPserver=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='NTPserver']/@value")]
 		public string NTPserver {
@@ -11175,7 +11175,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_timeMode = @"Time mode:";
+		private const string s_timeMode = @"Time mode";
 		private string m_timeMode=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='timeMode']/@value")]
 		public string timeMode {
@@ -11255,7 +11255,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_ntpSetupInfo = @"Please go to Network settings link to set up NTP servers";
+		private const string s_ntpSetupInfo = @"The NTP servers are set on the Network settings page.";
 		private string m_ntpSetupInfo=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='ntpSetupInfo']/@value")]
 		public string ntpSetupInfo {
@@ -11295,7 +11295,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_newDateTime = @"New time:";
+		private const string s_newDateTime = @"New time";
 		private string m_newDateTime=null;
 		[XPath(@"/localized-strings/module[@name='PropertyTimeZoneStrings' and @namespace='odm.ui.controls']/descendant::string[@name='newDateTime']/@value")]
 		public string newDateTime {

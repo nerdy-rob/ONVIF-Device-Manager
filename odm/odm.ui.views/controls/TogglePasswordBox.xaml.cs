@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -75,12 +76,18 @@ namespace odm.ui.controls
         static void OnPasswordPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var ctrl = (TogglePasswordBox)d;
-            if (ctrl._updating) return;
-            ctrl._updating = true;
-            string val = (e.NewValue as string) ?? string.Empty;
-            ctrl.passwordBox.Password = val;
-            ctrl.textBox.Text = val;
-            ctrl._updating = false;
+            if (!ctrl._updating) ctrl.ShowPassword((e.NewValue as string) ?? string.Empty);
+            if (ctrl.PasswordChanged != null) ctrl.PasswordChanged(ctrl, EventArgs.Empty);
+        }
+
+        public event EventHandler PasswordChanged;
+
+        void ShowPassword(string val)
+        {
+            _updating = true;
+            passwordBox.Password = val;
+            textBox.Text = val;
+            _updating = false;
         }
 
         public void SelectAll()

@@ -6,6 +6,7 @@ using Microsoft.Practices.Prism.Commands;
 using Microsoft.Practices.Unity;
 using odm.infra;
 using odm.ui.controls;
+using odm.ui.core;
 using utils;
 
 namespace odm.ui.activities {
@@ -89,7 +90,11 @@ namespace odm.ui.activities {
 				() => (model.flags & Flags.CanCreate) == Flags.CanCreate
 			);
 			DeleteCommand = new DelegateCommand(
-				() => Success(new Result.Delete(model.selection)),
+				() => {
+					if (Confirm.Ask("Delete \"" + model.selection.name + "\" from this device?\n\nAnything that uses it, such as a recorder, will stop working.")) {
+						Success(new Result.Delete(model.selection));
+					}
+				},
 				() => (model.flags & Flags.CanDelete) == Flags.CanDelete
 			);
 			ModifyCommand = new DelegateCommand(

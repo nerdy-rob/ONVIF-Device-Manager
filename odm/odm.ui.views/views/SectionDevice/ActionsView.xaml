@@ -16,7 +16,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Rectangle Grid.Row="0" Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" SnapsToDevicePixels="True" Margin="0,1"/>
+        <Rectangle Grid.Row="0" Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" SnapsToDevicePixels="True" Margin="0,1"/>
 
         <ListBox 
 			    Grid.Row="1"
@@ -92,7 +92,7 @@
         </ListBox>
 
 
-        <Rectangle Grid.Row="2" Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" SnapsToDevicePixels="True" Margin="0,1"/>
+        <Rectangle Grid.Row="2" Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" SnapsToDevicePixels="True" Margin="0,1"/>
 
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0, 4, 0, 0">

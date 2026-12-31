@@ -320,15 +320,15 @@ namespace odm.ui.activities {
 				TextBlock.TextProperty, Strings,
 				s => s.ntpSetupInfo
 			);
-			deviceDateTimeCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.currentTime);
+			deviceDateTimeCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.currentTime);
 			syncWithNtp.CreateBinding(ComboBoxItem.ContentProperty, Strings, s => s.synchronizeWithNtp);
 			setManual.CreateBinding(ComboBoxItem.ContentProperty, Strings, s => s.manually);
-			timeZoneGroupBox.CreateBinding(GroupBox.HeaderProperty, Strings, s => s.timeZone);
-            timeSettingsGroupBox.CreateBinding(GroupBox.HeaderProperty, Strings, s => s.timeSettings);
-			newCompTimeCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.newDateTime);
+			timeZoneCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.timeZone);
+            timeSettingsCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.timeSettings);
+			newCompTimeCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.newDateTime);
 			applyButton.CreateBinding(Button.ContentProperty, SaveCancelStrings.instance, s => s.save);
 			cancelButton.CreateBinding(Button.ContentProperty, SaveCancelStrings.instance, s => s.cancel);
-			newManualTimeCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.newDateTime);
+			newManualTimeCaption.CreateBinding(HeaderedContentControl.HeaderProperty, Strings, s => s.newDateTime);
 			syncWithComp.CreateBinding(ComboBoxItem.ContentProperty, Strings, s => s.synchronizeWithComp);
 		}
 

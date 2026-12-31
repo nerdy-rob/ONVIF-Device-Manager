@@ -34,7 +34,7 @@
 				</StackPanel>
 				<StackPanel Grid.Column="1" Orientation="Vertical">
 					<Label Content="{Binding Strings.relayOptions}"/>
-					<Rectangle Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" Margin="2, 2,10,10"/>
+					<Rectangle Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" Margin="2, 2,10,10"/>
 					<Grid VerticalAlignment="Top" HorizontalAlignment="Left">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto"/>
@@ -63,7 +63,7 @@
 						<Button Grid.Column="1" Grid.Row="4" Command="{Binding SetIO}" Content="{Binding Strings.btnSet}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
 					</Grid>
 					<Label Content="{Binding Strings.relayState}"/>
-					<Rectangle Height="2" HorizontalAlignment="Stretch" Fill="{DynamicResource BackgroundHighlight}" Margin="2, 2,10,10"/>
+					<Rectangle Height="1" HorizontalAlignment="Stretch" Fill="{DynamicResource Divider}" Margin="2, 2,10,10"/>
 					<StackPanel Orientation="Horizontal">
 						<Button Command="{Binding Activate}" Margin="3" Content="{Binding Strings.btnActivate}"/>
 						<Button Command="{Binding Deactivate}" Margin="3" Content="{Binding Strings.btnDeactivate}"/>

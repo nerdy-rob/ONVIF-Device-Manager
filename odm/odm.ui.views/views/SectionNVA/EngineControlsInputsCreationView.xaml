@@ -24,7 +24,7 @@
             Grid.Row="1"
             Grid.ColumnSpan="3"
 			HorizontalAlignment="Stretch" VerticalAlignment="Center" 
-			Height="2" Fill="{DynamicResource BackgroundHighlight}"/>
+			Height="1" Fill="{DynamicResource Divider}"/>
 
         <StackPanel Name="panelInputs" Grid.Row="2" Grid.Column="0" Margin="0,4,0,0" Orientation="Vertical"/>
         <StackPanel Name="panelReceivers" Grid.Row="2" Grid.Column="1" Margin="20,4,0,0" Orientation="Vertical"/>

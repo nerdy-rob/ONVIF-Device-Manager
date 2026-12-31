@@ -1,0 +1,132 @@
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="Button.xaml"/>
+	</ResourceDictionary.MergedDictionaries>
+
+	<!--The parts of a settings page: a footer with the buttons, which stays in view, and a scrolling column of rows-->
+
+	<Style x:Key="SettingsFooter" TargetType="{x:Type Border}">
+		<Setter Property="DockPanel.Dock" Value="Bottom"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
+		<Setter Property="BorderThickness" Value="0,1,0,0"/>
+		<Setter Property="Padding" Value="12,8"/>
+	</Style>
+
+	<Style x:Key="SettingsScroll" TargetType="{x:Type ScrollViewer}">
+		<Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+		<Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+		<Setter Property="Focusable" Value="False"/>
+		<Setter Property="Padding" Value="12,10,12,4"/>
+	</Style>
+
+	<!--The width of the column of rows: it fills a narrow page, and stays on the left of a wide one-->
+	<Style x:Key="SettingsPage" TargetType="{x:Type StackPanel}">
+		<Setter Property="MaxWidth" Value="560"/>
+	</Style>
+
+	<Style x:Key="SettingsSection" TargetType="{x:Type TextBlock}">
+		<Setter Property="FontWeight" Value="SemiBold"/>
+		<Setter Property="Margin" Value="0,12,0,8"/>
+		<Setter Property="TextWrapping" Value="Wrap"/>
+	</Style>
+
+	<Style x:Key="SettingsHint" TargetType="{x:Type TextBlock}">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundMuted}"/>
+		<Setter Property="TextWrapping" Value="Wrap"/>
+		<Setter Property="Margin" Value="0,2,0,4"/>
+	</Style>
+
+	<!--A name and its value: Header is the name-->
+	<Style x:Key="SettingsRow" TargetType="{x:Type HeaderedContentControl}">
+		<Setter Property="Focusable" Value="False"/>
+		<Setter Property="Margin" Value="0,0,0,6"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type HeaderedContentControl}">
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="140"/>
+							<ColumnDefinition Width="*"/>
+						</Grid.ColumnDefinitions>
+						<TextBlock Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" Margin="0,5,10,5" VerticalAlignment="Top"/>
+						<ContentPresenter Grid.Column="1" MinHeight="27"/>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--A value that can be selected and copied, but not changed-->
+	<Style x:Key="SettingsValue" TargetType="{x:Type TextBox}">
+		<Setter Property="IsReadOnly" Value="True"/>
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundMuted}"/>
+		<Setter Property="TextWrapping" Value="Wrap"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
+		<Setter Property="Margin" Value="-2,0,0,0"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type TextBox}">
+					<ScrollViewer x:Name="PART_ContentHost" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--The button that does what the page is for-->
+	<Style x:Key="PrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+		<Setter Property="Background" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+		<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundHighlight}"/>
+		<Setter Property="Margin" Value="0,0,6,0"/>
+		<Style.Triggers>
+			<Trigger Property="IsMouseOver" Value="True">
+				<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+			</Trigger>
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Background" Value="{DynamicResource BackgroundDisabled}"/>
+				<Setter Property="BorderBrush" Value="{DynamicResource BackgroundDisabled}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}"/>
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--A button that takes something away-->
+	<Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+		<Setter Property="Foreground" Value="{DynamicResource ErrorForeground}"/>
+		<Style.Triggers>
+			<Trigger Property="IsMouseOver" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource ErrorForeground}"/>
+			</Trigger>
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}"/>
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--A row of a list-->
+	<Style x:Key="SettingsListItem" TargetType="{x:Type ListBoxItem}">
+		<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ListBoxItem}">
+					<Border x:Name="back" Background="Transparent" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="8,5">
+						<ContentPresenter/>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="back" Property="Background" Value="{DynamicResource ItemHover}"/>
+						</Trigger>
+						<Trigger Property="IsSelected" Value="True">
+							<Setter TargetName="back" Property="Background" Value="{DynamicResource Selected}"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>
