@@ -425,7 +425,7 @@ namespace odm.ui.viewModels {
 					
 					devHolder.Address = "";
 
-					devHolder.Uris.ForEach(x => {
+					NvtAddresses.ToShow(devHolder.Uris).ForEach(x => {
 						if (x.IsAbsoluteUri) {
 							devHolder.Address += x.DnsSafeHost + "; ";
 						} else {
