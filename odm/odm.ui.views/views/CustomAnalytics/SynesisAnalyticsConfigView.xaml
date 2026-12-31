@@ -8,7 +8,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="400" d:DesignWidth="600">
     <Grid>
-        <TabControl HorizontalAlignment="Stretch" Background="White" Name="analyticsTabCtrl" VerticalAlignment="Stretch">
+        <TabControl HorizontalAlignment="Stretch" Background="{DynamicResource Surface}" Name="analyticsTabCtrl" VerticalAlignment="Stretch">
             <TabItem Header="{Binding Titles.objectTracker, ElementName=ctrl}" Name="tabObjectTracker">
                 <l:ObjectTrackerView x:Name="pageObjectTracker"/>
             </TabItem>

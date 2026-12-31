@@ -87,7 +87,7 @@
             </Viewbox>
             
 
-            <TextBox Grid.Row="1" Name="uriString"  Margin="2,4,2,0" HorizontalAlignment="Stretch" Background="White" Foreground="Black" IsReadOnly="True" Visibility="Collapsed"/>
+            <TextBox Grid.Row="1" Name="uriString"  Margin="2,4,2,0" HorizontalAlignment="Stretch" Background="{DynamicResource Surface}" Foreground="{DynamicResource Foreground}" IsReadOnly="True" Visibility="Collapsed"/>
             <views:MetadataStatusView x:Name="metadataStatus" Grid.Row="2" Visibility="Collapsed"/>
         </Grid>
     </DockPanel>

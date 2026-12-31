@@ -75,7 +75,7 @@
 		</StackPanel>
 
 
-		<GroupBox Name="focusSettingsPanel" Visibility="Collapsed" Margin="2,2,2,15" DockPanel.Dock="Bottom" BorderThickness="1" BorderBrush="DarkGray" HorizontalAlignment="Left">
+		<GroupBox Name="focusSettingsPanel" Visibility="Collapsed" Margin="2,2,2,15" DockPanel.Dock="Bottom" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" HorizontalAlignment="Left">
 			<StackPanel Orientation="Vertical">
 				<Grid>
 					<Grid.ColumnDefinitions>
@@ -91,7 +91,7 @@
 					<Label Grid.Column="0" Name="focusSettingsStatus" Visibility="Visible" />
 					<TextBlock Grid.Column="1" Grid.ColumnSpan="2" Name="focusSettingsStatusSuccess" Visibility="Collapsed" Text="OK" VerticalAlignment="Center" />
 					<TextBlock Grid.Column="1" Grid.ColumnSpan="2" Name="focusSettingsStatusWaiting" Visibility="Collapsed" Text="Waiting..." VerticalAlignment="Center" />
-					<TextBlock Grid.Column="1" Grid.ColumnSpan="2" Name="focusSettingsStatusError"  Visibility="Collapsed" Foreground="Red" VerticalAlignment="Center"/>
+					<TextBlock Grid.Column="1" Grid.ColumnSpan="2" Name="focusSettingsStatusError"  Visibility="Collapsed" Foreground="{DynamicResource ErrorForeground}" VerticalAlignment="Center"/>
 
 					<Label Name="captionPositionFocusMove" Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" />
 					<TextBlock Grid.Column="1" Grid.Row="1" Margin="2,0,2,0" VerticalAlignment="Center" 

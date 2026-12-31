@@ -18,7 +18,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Name="captionInputs" Grid.ColumnSpan="3" Text="Inputs:" Foreground="DarkGray" FontWeight="Bold" Margin="5"/>
+        <TextBlock Name="captionInputs" Grid.ColumnSpan="3" Text="Inputs:" Foreground="{DynamicResource ForegroundMuted}" FontWeight="Bold" Margin="5"/>
 
         <Rectangle 
             Grid.Row="1"

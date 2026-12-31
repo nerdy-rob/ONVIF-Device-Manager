@@ -17,7 +17,10 @@
 		x:Name="content">
 		<DockPanel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
 			<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="2,1,2,2">
-				<Image Name="devImage" Height="128" Width="128" HorizontalAlignment="Center" Stretch="Uniform" VerticalAlignment="Center" Margin="0,3" />
+				<!--(device pictures and the ONVIF logo are drawn for a white background)-->
+				<Border Background="White" CornerRadius="3" Margin="3" VerticalAlignment="Center">
+					<Image Name="devImage" Height="128" Width="128" HorizontalAlignment="Center" Stretch="Uniform" VerticalAlignment="Center"/>
+				</Border>
             <ctrl:BtnListBox x:Name="buttonsList" HorizontalAlignment="Left" Margin="3,0,3,3" Style="{DynamicResource links}"/>
 			</StackPanel>
 		</DockPanel>

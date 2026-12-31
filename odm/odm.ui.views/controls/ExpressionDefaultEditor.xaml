@@ -103,7 +103,7 @@
 											Content="Delete"/>
 							</StackPanel>
 							<TextBlock Name="captionPrefList" Text="Type information list:" DockPanel.Dock="Top" Margin="2,6,2,4"/>
-							<Border BorderBrush="Gray" BorderThickness="1" CornerRadius="2">
+							<Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="2">
 								<ScrollViewer Height="200" VerticalScrollBarVisibility="Auto">
 									<ListBox Name="valuePrefixList" BorderThickness="0"
 													 ScrollViewer.VerticalScrollBarVisibility="Hidden"
@@ -123,7 +123,7 @@
 						<DockPanel Grid.Row="1">
 							<TextBlock Name="captionTopicSet" Text="TopicSet:" DockPanel.Dock="Top" Margin="2,6,2,4"/>
 							<Border
-								BorderBrush="Gray"
+								BorderBrush="{DynamicResource BorderBrush}"
 								BorderThickness="1"
 								CornerRadius="2"
 								Margin="2,4,2,4">

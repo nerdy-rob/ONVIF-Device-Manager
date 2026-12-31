@@ -13,7 +13,7 @@
 					<Button Name="navigateLeft" Margin="0,0,1,0"/>
 					<Button Name="navigateRight"/>
 				</StackPanel>
-				<TextBox Margin="4,0,0,0" Name="valueUri" DockPanel.Dock="Top" HorizontalAlignment="Stretch" Background="White" Foreground="Black" IsReadOnly="True"/>
+				<TextBox Margin="4,0,0,0" Name="valueUri" DockPanel.Dock="Top" HorizontalAlignment="Stretch" Background="{DynamicResource Surface}" Foreground="{DynamicResource Foreground}" IsReadOnly="True"/>
 			</DockPanel>
 			<WebBrowser ScrollViewer.VerticalScrollBarVisibility="Hidden" Name="webContent"/>
 		</DockPanel>

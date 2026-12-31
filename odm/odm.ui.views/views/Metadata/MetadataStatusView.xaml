@@ -4,7 +4,7 @@
 	<StackPanel>
 		<TextBlock x:Name="status" Margin="6,3" TextWrapping="Wrap"/>
 		<Expander x:Name="topicsExpander" Header="Topics" IsExpanded="True" Visibility="Collapsed">
-			<ListView x:Name="topicsList" MaxHeight="250" Margin="6,3">
+			<ListView x:Name="topicsList" ItemContainerStyle="{DynamicResource ListViewItemContainerStyle}" MaxHeight="250" Margin="6,3">
 				<ListView.View>
 					<GridView>
 						<GridViewColumn Header="Topic" Width="280" DisplayMemberBinding="{Binding Topic}"/>

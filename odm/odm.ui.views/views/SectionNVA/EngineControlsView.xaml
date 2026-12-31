@@ -15,7 +15,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <Border CornerRadius="4" BorderThickness="1" BorderBrush="Black">
+            <Border CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
             <DockPanel Margin="4">
                 <Border CornerRadius="4" Height="24" VerticalAlignment="Center" DockPanel.Dock="Top" Background="Transparent">
                     <Grid Margin="14,2,14,2" VerticalAlignment="Center">
@@ -58,7 +58,7 @@
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="{x:Type ListBoxItem}">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Background" Value="{DynamicResource Surface}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource ButtonForeground}"/>
                                 <Setter Property="BorderBrush" Value="{DynamicResource ButtonForeground}"/>
 

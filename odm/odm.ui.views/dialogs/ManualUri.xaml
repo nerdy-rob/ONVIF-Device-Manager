@@ -36,7 +36,7 @@
         <Label Content="Password: " Grid.Column="0" Grid.Row="2"/>
         <l:TogglePasswordBox Password="{Binding password, Mode=TwoWay}" Margin="0,2,0,0" MinWidth="150" MaxWidth="400" Grid.Column="1" Grid.Row="2"/>
         <TextBlock Text="Leave the username empty to use the shared logins." Margin="8,4,2,2" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="3"/>
-        <TextBlock Name="valueErrorInfo" Grid.Column="0" Grid.ColumnSpan="2"  Margin="8,2,2,2" VerticalAlignment="Center" Foreground="Red" Grid.Row="4"/>
+        <TextBlock Name="valueErrorInfo" Grid.Column="0" Grid.ColumnSpan="2"  Margin="8,2,2,2" VerticalAlignment="Center" Foreground="{DynamicResource ErrorForeground}" Grid.Row="4"/>
 		<StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Grid.Column="1" Grid.Row="4">
 			<Button Name="btnApply" Content="{Binding ButtonName}" Click="Button_Click" Margin="2"/>
 			<Button Name="btnCancel" Click="btnCancel_Click" Margin="0,2,2,2" Content="{Binding Buttons.cancel, ElementName=root}"/>
