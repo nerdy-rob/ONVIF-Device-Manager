@@ -7703,7 +7703,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_details = @"Details :";
+		private const string s_details = @"Details";
 		private string m_details=null;
 		[XPath(@"/localized-strings/module[@name='CommonApplicationStrings' and @namespace='odm.ui.controls']/descendant::string[@name='details']/@value")]
 		public string details {

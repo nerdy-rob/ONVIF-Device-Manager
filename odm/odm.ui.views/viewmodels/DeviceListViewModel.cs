@@ -294,6 +294,9 @@ namespace odm.ui.viewModels {
 			}
 		}
 		void ManualDelete(DeviceDescriptionHolder dhold) {
+			var name = String.IsNullOrEmpty(dhold.Name) ? dhold.Address : dhold.Name;
+			if (!Confirm.Ask("Remove \"" + name + "\" from the device list?\n\nIts saved login is removed too. Nothing changes on the device itself."))
+				return;
 			Devices.Remove(dhold);
 			RemoveLogin(dhold);
 

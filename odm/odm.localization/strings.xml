@@ -433,7 +433,7 @@
         <string name="Yes" value="Yes" />
         <string name="No" value="No" />
         <string name="contactInfo" value="Contact Info" />
-        <string name="details" value="Details :" />
+        <string name="details" value="Details" />
         <string name="startExpanded" value="Start view expanded" />
         <string name="streaming" value="Streaming" />
         <string name="analytics" value="Analytics" />
