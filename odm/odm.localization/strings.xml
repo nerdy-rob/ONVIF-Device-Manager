@@ -66,7 +66,7 @@
         <string name="empty" value="No metadata available" />
         <string name="details" value="Metadata details" />
         <string name="config" value="Filters" />
-        <string name="includeAnalitycs" value="Include analitycs" />
+        <string name="includeAnalitycs" value="Include analytics" />
         <string name="includePtzPosition" value="Include PTZ position" />
         <string name="includePtzStatus" value="Include PTZ status" />
         <string name="includeEvents" value="Include events" />

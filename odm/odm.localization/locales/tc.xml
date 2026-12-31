@@ -347,7 +347,7 @@
     <string name="empty" value="No metadata available" />
     <string name="details" value="Metadata details" />
     <string name="config" value="Metadata configuration" />
-    <string name="includeAnalitycs" value="Include analitycs" />
+    <string name="includeAnalitycs" value="Include analytics" />
     <string name="includePtzPosition" value="Include ptz position" />
     <string name="includePtzStatus" value="Include ptz status" />
     <string name="filter" value="Filter:" />
