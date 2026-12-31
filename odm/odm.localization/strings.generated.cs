@@ -1075,7 +1075,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_includeAnalitycs = @"Include analitycs";
+		private const string s_includeAnalitycs = @"Include analytics";
 		private string m_includeAnalitycs=null;
 		[XPath(@"/localized-strings/module[@name='LocalMetadata' and @namespace='odm.ui']/descendant::string[@name='includeAnalitycs']/@value")]
 		public string includeAnalitycs {

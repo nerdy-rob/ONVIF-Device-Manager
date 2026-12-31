@@ -132,7 +132,7 @@
 					<DockPanel x:Name="details" Grid.Row="2" Margin="0,6,0,0" Height="170" Visibility="Collapsed">
 						<DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
 							<Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE711;" ToolTip="Close" AutomationProperties.Name="Close event details" Click="CloseDetails_Click"/>
-							<TextBlock x:Name="detailsTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+							<TextBlock x:Name="detailsTitle" Foreground="{DynamicResource Foreground}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 						</DockPanel>
 						<TextBox x:Name="detailsText" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap" VerticalContentAlignment="Top"
 						         HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Event XML"/>
