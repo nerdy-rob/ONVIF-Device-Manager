@@ -595,14 +595,14 @@ namespace odm.ui.links {
         public LinkButtonsStrings Titles { get { return LinkButtonsStrings.instance; } }
     }
     public class DeviceEventsButton : DeviceButtonBase {
-        public DeviceEventsButton(IEventAggregator eventAggregator, ObservableCollection<FilterExpression> filters, EventsStorage events, INvtSession session, Account currentAccount)
+        public DeviceEventsButton(IEventAggregator eventAggregator, ObservableCollection<FilterExpression> filters, DeviceEvents events, INvtSession session, Account currentAccount)
             : base(eventAggregator, session, currentAccount) {
             Init();
             this.events = events;
 			this.filters = filters;
         }
 		ObservableCollection<FilterExpression> filters;
-        EventsStorage events;
+        DeviceEvents events;
         public override void ButtonClick() {
             DeviceEventsEventArgs evargs = new DeviceEventsEventArgs() {
                 session = session,

@@ -63,9 +63,10 @@
         abstract name: String
     end
 
-    type OnvifEvent((*arrivalTime: System.DateTime,*) topic: TopicExpressionType, message: Message, subscriptionReference: EndpointReferenceType1, producerReference: EndpointReferenceType1) = class
+    type OnvifEvent((*arrivalTime: System.DateTime,*) topic: TopicExpressionType, message: XmlElement, subscriptionReference: EndpointReferenceType1, producerReference: EndpointReferenceType1) = class
         //member this.arrivalTime = arrivalTime
         member this.topic = topic
+        /// <summary>The tt:Message as the device sent it, or null.</summary>
         member this.message = message
         member this.subscriptionReference = subscriptionReference
         member this.producerReference = producerReference
@@ -961,22 +962,13 @@
                         
                         let notify(resp:PullMessagesResponse) = 
                             for x in resp.NotificationMessage do
-                                let msg = 
-                                    if x.Message |> NotNull then
-                                        let tt = "http://www.onvif.org/ver10/schema"
-                                        if x.Message.LocalName = "Message" && x.Message.NamespaceURI = tt then
-                                            x.Message.Deserialize<Message>()
-                                        else
-                                            null
-                                    else
-                                        null
                                 let evt = 
                                     new OnvifEvent(
                                         //arrivalTime = resp.CurrentTime,
                                         producerReference = x.ProducerReference,
                                         subscriptionReference = x.SubscriptionReference,
                                         topic = x.Topic,
-                                        message = msg
+                                        message = x.Message
                                     )
                                 observer.OnNext(evt)
 
@@ -1104,21 +1096,12 @@
                 let cts = new CancellationTokenSource()
                 let consumerInstance = NotificationConsumerService.Create(fun messages ->
                     for x in messages do
-                        let msg = 
-                            if x.Message |> NotNull then
-                                let tt = "http://www.onvif.org/ver10/schema"
-                                if x.Message.LocalName = "Message" && x.Message.NamespaceURI = tt then
-                                    x.Message.Deserialize<Message>()
-                                else
-                                    null
-                            else
-                                null
                         let evt = 
                             new OnvifEvent(
                                 producerReference = x.ProducerReference,
                                 subscriptionReference = x.SubscriptionReference,
                                 topic = x.Topic,
-                                message = msg
+                                message = x.Message
                             )
                         observer.OnNext(evt)
                 )

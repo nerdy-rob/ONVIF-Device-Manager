@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace odm.ui.views {
 	/// <summary>
-	/// Shows a metadata stream: whether it works, what is going on now, the events and the topics.
+	/// Shows a metadata stream or the events of a device: whether it works, what is going on now, the events and the topics.
 	/// </summary>
 	public partial class MetadataPage : UserControl {
 		public const int MaxEvents = 1000;
@@ -21,8 +21,9 @@ namespace odm.ui.views {
 		readonly ObservableCollection<MetadataEvent> events = new ObservableCollection<MetadataEvent>();
 		readonly ObservableCollection<TopicRow> topics = new ObservableCollection<TopicRow>();
 		readonly Queue<MetadataEvent> held = new Queue<MetadataEvent>();
-		readonly ActiveEvents active = new ActiveEvents();
 		readonly DateTime started = DateTime.UtcNow;
+		IEventSource source;
+		int activeVersion;
 		string error;
 		bool paused;
 		bool sceneSeen;
@@ -31,14 +32,15 @@ namespace odm.ui.views {
 			InitializeComponent();
 			eventList.ItemsSource = events;
 			topicsList.ItemsSource = topics;
-			ShowActive();
-			ShowHealth(null);
+			ShowActive(new ActiveEvent[0]);
+			ShowHealth();
 			ShowEmptyText();
 			showScene.Click += (s, e) => ShowEmptyText();
 		}
 
 		/// <summary>Adds a page with settings of the stream.</summary>
-		public void SetSettings(FrameworkElement content) {
+		public void SetSettings(FrameworkElement content, string header = "Stream settings") {
+			settingsTab.Header = header;
 			settingsTab.Content = content;
 			settingsTab.Visibility = Visibility.Visible;
 		}
@@ -46,35 +48,48 @@ namespace odm.ui.views {
 		/// <summary>Says that there will be no stream, and why.</summary>
 		public void ShowError(string message) {
 			error = message;
-			ShowHealth(null);
+			ShowHealth();
 		}
 
 		/// <summary>Shows what arrives. Dispose the result to stop.</summary>
 		public IDisposable Show(MetadataFeed feed) {
-			Update(feed);
-			var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (s, e) => Update(feed), Dispatcher);
+			return Show(new FeedEvents(feed, started));
+		}
+
+		/// <summary>Shows the events of a device, which has no scene descriptions among them. Dispose the result to stop.</summary>
+		public IDisposable Show(DeviceEvents deviceEvents) {
+			showScene.Visibility = Visibility.Collapsed;
+			return Show(deviceEvents.Read());
+		}
+
+		/// <summary>The user wants to try again after a failure.</summary>
+		public event EventHandler Retry;
+
+		IDisposable Show(IEventSource eventSource) {
+			source = eventSource;
+			activeVersion = -1;
+			Update();
+			var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (s, e) => Update(), Dispatcher);
 			timer.Start();
 			return Disposable.Create(timer.Stop);
 		}
 
-		void Update(MetadataFeed feed) {
-			var now = DateTime.UtcNow;
-			var activeChanged = false;
-			foreach (var e in feed.TakePending(maxPerTick).SelectMany(xml => MetadataEventReader.Read(xml, now))) {
-				activeChanged |= active.Update(e);
+		void Update() {
+			foreach (var e in source.Take(maxPerTick)) {
 				if (e.IsEvent || showScene.IsChecked == true) {
 					Add(e);
 				} else {
 					sceneSeen = true;
 				}
 			}
-			if (activeChanged) {
-				ShowActive();
+			if (activeVersion != source.Active.Version) {
+				activeVersion = source.Active.Version;
+				ShowActive(source.Active.Items);
 			}
-			ShowHealth(feed);
+			ShowHealth();
 			ShowPauseButton();
 			ShowEmptyText();
-			UpdateTopics(feed.Monitor.GetTopics());
+			UpdateTopics(source.Monitor.GetTopics());
 		}
 
 		void Add(MetadataEvent e) {
@@ -92,20 +107,21 @@ namespace odm.ui.views {
 			}
 		}
 
-		void ShowHealth(MetadataFeed feed) {
-			var health = MetadataHealth.Of(started, feed == null ? null : feed.Monitor.LastReceived, DateTime.UtcNow, error);
+		void ShowHealth() {
+			var now = DateTime.UtcNow;
+			var health = source == null || error != null ? MetadataHealth.Of(started, null, now, error) : source.GetHealth(now);
 			healthText.Text = health.Headline;
 			healthHint.Text = health.Hint;
 			healthHint.Visibility = health.Hint == "" ? Visibility.Collapsed : Visibility.Visible;
-			counts.Text = feed == null ? "" : feed.StatusText;
-			counts.Visibility = feed == null || feed.Monitor.Received == 0 && feed.Monitor.PacketLoss + feed.Monitor.TooLarge == 0 ? Visibility.Collapsed : Visibility.Visible;
+			counts.Text = source == null ? "" : source.CountsText;
+			counts.Visibility = counts.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+			retryButton.Visibility = source != null && source.HasFailed && Retry != null ? Visibility.Visible : Visibility.Collapsed;
 			healthDot.SetResourceReference(Shape.FillProperty,
 				health.State == MetadataHealthState.Receiving ? "StatusOnline" :
 				health.State == MetadataHealthState.Problem ? "StatusOffline" : "StatusUnknown");
 		}
 
-		void ShowActive() {
-			var items = active.Items;
+		void ShowActive(ActiveEvent[] items) {
 			activeList.ItemsSource = items;
 			activeHeader.Text = items.Length == 0 ? "Active now" : "Active now (" + items.Length + ")";
 			nothingActive.Visibility = items.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -148,8 +164,17 @@ namespace odm.ui.views {
 		void Clear_Click(object sender, RoutedEventArgs e) {
 			events.Clear();
 			held.Clear();
+			if (source != null) {
+				source.Clear();
+			}
 			ShowPauseButton();
 			ShowEmptyText();
+		}
+
+		void Retry_Click(object sender, RoutedEventArgs e) {
+			if (Retry != null) {
+				Retry(this, EventArgs.Empty);
+			}
 		}
 
 		void CloseDetails_Click(object sender, RoutedEventArgs e) {

@@ -913,7 +913,6 @@ namespace odm.controllers {
 			var view = container.Resolve<DeviceEventsView>();
 
 			view.Init(evarg);
-			view.BindEvents(evarg.events);
 
 			ShowView(view, "deviceevents_view", RegionNames.reg_property);
 		}

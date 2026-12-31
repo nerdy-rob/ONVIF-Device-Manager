@@ -54,7 +54,7 @@ namespace odm.ui.controls {
 		}
 
 		void Localization() {
-			groupAddFilter.CreateBinding(GroupBox.HeaderProperty, LocalMetadata.instance, x => x.expressionSettings);
+			groupAddFilter.CreateBinding(TextBlock.TextProperty, LocalMetadata.instance, x => x.expressionSettings);
 			groupAddition.CreateBinding(GroupBox.HeaderProperty, LocalMetadata.instance, x => x.additionalSet);
 			captionExpressionType.CreateBinding(Label.ContentProperty, LocalMetadata.instance, x => x.expressionType);
 			captionExpression.CreateBinding(Label.ContentProperty, LocalMetadata.instance, x => x.expression);

@@ -310,6 +310,7 @@
     <Compile Include="views\Metadata\MetadataCapture.cs" />
     <Compile Include="views\Metadata\MetadataEvents.cs" />
     <Compile Include="views\Metadata\MetadataFeed.cs" />
+    <Compile Include="views\Metadata\DeviceEvents.cs" />
     <Compile Include="views\Metadata\MetadataHealth.cs" />
     <Compile Include="views\Metadata\MetadataMonitor.cs" />
     <Compile Include="views\Metadata\MetadataPage.xaml.cs">

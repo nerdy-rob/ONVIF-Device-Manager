@@ -234,11 +234,27 @@ namespace odm.ui.views {
 
 		readonly List<ActiveEvent> items = new List<ActiveEvent>();
 
+		/// <summary>Another number whenever the list has changed.</summary>
+		public int Version { get; private set; }
+
+		public void Clear() {
+			items.Clear();
+			++Version;
+		}
+
 		/// <summary>The latest to start comes first.</summary>
 		public ActiveEvent[] Items { get { return items.ToArray(); } }
 
 		/// <summary>Returns true if the list has changed.</summary>
 		public bool Update(MetadataEvent e) {
+			var changed = Change(e);
+			if (changed) {
+				++Version;
+			}
+			return changed;
+		}
+
+		bool Change(MetadataEvent e) {
 			if (!e.IsEvent) {
 				return false;
 			}
