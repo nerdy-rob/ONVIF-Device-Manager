@@ -11,33 +11,6 @@
 	mc:Ignorable="d" 
 	x:Name="ctrl"
 	d:DesignHeight="600" d:DesignWidth="600">
-	
-	<UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="..\Resources.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-		    <util:NullSelectionToBooleanConverter x:Key="nullToBooleanConverter"/>
-        </ResourceDictionary>
-	</UserControl.Resources>
-	
-    <DockPanel>
-        <util:MetadataStatusView x:Name="metadataStatus" DockPanel.Dock="Top"/>
-        <ListBox 
-            Name="metaListBox" ItemsSource="{Binding MetaData, ElementName=ctrl, Mode=TwoWay}" 
-            util:ListBoxUtility.LastItem="{Binding LastMeta, ElementName=ctrl}"
-            util:ListBoxUtility.IsUnselectOnRBTN="True"
-            SelectionMode="Single" 
-			HorizontalAlignment="Stretch"
-            SelectedItem="{Binding SelectedMeta, ElementName=ctrl}"
-            ItemContainerStyle="{StaticResource MetadataItemStyle}"
-            >
-            
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-					<TextBlock HorizontalAlignment="Left" VerticalAlignment="Stretch" Text="{Binding TextView}" MaxWidth="1080" TextWrapping="Wrap" MaxHeight="250"/>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
+
+	<util:MetadataPage x:Name="page"/>
 </UserControl>

@@ -10,23 +10,6 @@ using System.Reflection;
 using System.Globalization;
 
 namespace odm.ui.views {
-	public class NullSelectionToBooleanConverter : IValueConverter {
-		public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
-			if (value == null) return false;
-			PropertyInfo propertyInfo = value.GetType().GetProperty("SelectedItem");
-			if (propertyInfo != null) {
-				var item = propertyInfo.GetValue(value, null);
-				return item != null;
-			}
-			if (!(value is bool || value is bool?)) return true;
-			return value;
-		}
-
-		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
-			return value;
-		}
-	}
-
     public class ListBoxUtility {
         public static readonly DependencyProperty IsUnselectOnRBTNProperty =
             DependencyProperty.RegisterAttached("IsUnselectOnRBTN", typeof(bool), typeof(ListBoxUtility), new PropertyMetadata(OnIsUnselectChanged));

@@ -108,7 +108,6 @@ namespace odm.ui.activities {
 
 			//Start meta stream
 			dispatch = Dispatcher.CurrentDispatcher;
-			MetaData = new ObservableCollection<MetadataUnit>();
 
 			Reload(activityContext.container.Resolve<INvtSession>());
 
@@ -132,28 +131,6 @@ namespace odm.ui.activities {
 		}
 		public static readonly DependencyProperty ApplyCmdProperty =
 			DependencyProperty.Register("ApplyCmd", typeof(DelegateCommand), typeof(AnalyticsMetadataSettingsView));
-
-		public MetadataUnit SelectedMeta {
-			get { return (MetadataUnit)GetValue(SelectedMetaProperty); }
-			set { SetValue(SelectedMetaProperty, value); }
-		}
-		public static readonly DependencyProperty SelectedMetaProperty =
-			DependencyProperty.Register("SelectedMeta", typeof(MetadataUnit), typeof(AnalyticsMetadataSettingsView));
-
-		public MetadataUnit LastMeta {
-			get { return (MetadataUnit)GetValue(LastMetaProperty); }
-			set { SetValue(LastMetaProperty, value); }
-		}
-		public static readonly DependencyProperty LastMetaProperty =
-			DependencyProperty.Register("LastMeta", typeof(MetadataUnit), typeof(AnalyticsMetadataSettingsView));
-
-		public ObservableCollection<MetadataUnit> MetaData {
-			get { return (ObservableCollection<MetadataUnit>)GetValue(MetaDataProperty); }
-			set { SetValue(MetaDataProperty, value); }
-		}
-		public static readonly DependencyProperty MetaDataProperty =
-				DependencyProperty.Register("MetaData", typeof(ObservableCollection<MetadataUnit>), typeof(AnalyticsMetadataSettingsView));
-
 
 		void Reload(INvtSession session) {
 			var vs = AppDefaults.visualSettings;
@@ -193,7 +170,7 @@ namespace odm.ui.activities {
 			var capture = AppDefaults.visualSettings.EventsCollect_IsEnabled ? new MetadataCapture(AppDefaults.MetadataFolderPath) : null;
 			var feed = new MetadataFeed(capture);
 			disposables.Add(feed);
-			disposables.Add(metadataStatus.Show(feed, ShowMetadata));
+			disposables.Add(page.Show(feed));
 			playerEngine.SetMetadataReciever(feed.CreateReceiver());
 			var vs = AppDefaults.visualSettings;
 			MediaStreamInfo.Transport medtranp = MediaStreamInfo.Transport.Tcp;
@@ -217,12 +194,6 @@ namespace odm.ui.activities {
 
 			disposables.Add(playerEngine);
 		}
-		void ShowMetadata(XmlDocument xml) {
-			var meta = new MetadataUnit(xml);
-			this.MetaData.ShiftPush(meta, 1000);
-			LastMeta = meta;
-		}
-
 		public void Dispose() {
 			Cancel();
 		}
