@@ -92,7 +92,7 @@ namespace odm.ui.activities {
 			roleValue.ItemsSource = EnumHelper.GetValues<UserLevel>().Where(v => v != UserLevel.anonymous && v != UserLevel.extended);
 			roleValue.CreateBinding(ComboBox.SelectedValueProperty, model, m => m.level, (m, v) => m.level = v);
 
-			Action checkPasswords = () => passwordHint.Visibility = (passwordValue.Password ?? "") == (repeatPasswordValue.Password ?? "") ? Visibility.Collapsed : Visibility.Visible;
+			Action checkPasswords = () => passwordHint.Visibility = (passwordValue.Password ?? "") == (repeatPasswordValue.Password ?? "") ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 			passwordValue.PasswordChanged += (s, a) => checkPasswords();
 			repeatPasswordValue.PasswordChanged += (s, a) => checkPasswords();
 
