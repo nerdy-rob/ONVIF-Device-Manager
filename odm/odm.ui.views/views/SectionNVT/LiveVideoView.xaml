@@ -25,6 +25,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 
                 <!--<my:VideoPlayer x:Name="player" Margin="0"/>-->
@@ -66,6 +67,7 @@
 
 
                 <TextBox Grid.Row="1" Name="uriString"  Margin="2,4,2,0" HorizontalAlignment="Stretch" Background="White" Foreground="Black" IsReadOnly="True" Visibility="Collapsed"/>
+                <views:MetadataStatusView x:Name="metadataStatus" Grid.Row="2" Visibility="Collapsed"/>
                 <!--<CheckBox Command="{Binding RecordCommand}" ToolTip="Start record" Content="CheckBox" Height="22" HorizontalAlignment="Left" Margin="6" Name="checkBox1" VerticalAlignment="Top" Width="57" Style="{StaticResource RecordCheckBox}" />-->
 			</Grid> 
 		</DockPanel>

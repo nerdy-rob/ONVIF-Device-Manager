@@ -302,7 +302,15 @@
     </Compile>
     <Compile Include="views\Metadata\BaseNotificationMessageProcessor.cs" />
     <Compile Include="views\Metadata\AbandonedItemAlarmMetadataProcessor.cs" />
+    <Compile Include="views\Metadata\EventTopic.cs" />
+    <Compile Include="views\Metadata\MetadataCapture.cs" />
+    <Compile Include="views\Metadata\MetadataFeed.cs" />
+    <Compile Include="views\Metadata\MetadataMonitor.cs" />
     <Compile Include="views\Metadata\MetadataProcessor.cs" />
+    <Compile Include="views\Metadata\MetadataStatusView.xaml.cs">
+      <DependentUpon>MetadataStatusView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="views\Metadata\RuleAlarmMetadataProcessor.cs" />
     <Compile Include="views\Metadata\MotionAlarmMetadataProcessor.cs" />
     <Compile Include="views\Metadata\SceneMetadataProcessor.cs" />
     <Compile Include="views\Metadata\TamperingDeterctorAlarmMetadataProcessor.cs" />
@@ -647,6 +655,10 @@
     <Page Include="views\Resources.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="views\Metadata\MetadataStatusView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="views\Metadata\VAAlarmView.xaml">
       <Generator>MSBuild:Compile</Generator>

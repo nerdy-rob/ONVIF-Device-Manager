@@ -19,6 +19,9 @@ namespace odm.ui.views {
 		readonly SceneMetadataProcessor sceneMetadataProcessor;
 
 
+		/// <summary>Counts the documents that Process has received.</summary>
+		public readonly MetadataMonitor Monitor = new MetadataMonitor();
+
 		public MetadataProcessor(EventMetadataProcessor eventMetadataProcessor, SceneMetadataProcessor sceneMetadataProcessor) {
 			this.eventMetadataProcessor = eventMetadataProcessor;
 			this.sceneMetadataProcessor = sceneMetadataProcessor;
@@ -40,6 +43,7 @@ namespace odm.ui.views {
 		}
 
 		public void Process(Stream stream) {
+			Monitor.OnReceived();
 			using (Disposable.Create(() => stream.Dispose())) {
 				try {
 					/*using (var sr = new StreamReader(stream)) {
@@ -103,6 +107,7 @@ namespace odm.ui.views {
 					/*}
 			  }*/
 				} catch (Exception ex) {
+					Monitor.OnUnreadable();
 					Trace.WriteLine(ex.ToString());
 					dbg.Error(ex);
 				}

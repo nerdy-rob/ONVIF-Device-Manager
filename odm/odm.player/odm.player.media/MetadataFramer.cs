@@ -50,6 +50,11 @@ namespace odm.player {
 		}
 	}
 
+	public enum MetadataDropReason {
+		PacketLost,
+		TooLarge
+	}
+
 	/// <summary>
 	/// Joins the RTP packets of an ONVIF metadata stream into complete XML documents.
 	/// A document ends at the packet with the RTP marker bit. Documents with a lost packet, or longer
@@ -67,9 +72,15 @@ namespace odm.player {
 		byte[] frame = new byte[0];
 		int frameSize = 0;
 		ActionByRef<Stream> callback = null;
+		ActionByRef<MetadataDropReason> dropped = null;
 
-		public MetadataFramer(Action<Stream> callback) {
+		/// <param name="callback">receives each complete document</param>
+		/// <param name="dropped">optional, called for each document that is discarded</param>
+		public MetadataFramer(Action<Stream> callback, Action<MetadataDropReason> dropped = null) {
 			this.callback = new ActionByRef<Stream>(callback);
+			if (dropped != null) {
+				this.dropped = new ActionByRef<MetadataDropReason>(dropped);
+			}
 		}
 
 		public void ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum) {
@@ -80,8 +91,10 @@ namespace odm.player {
 
 			if (packetLost) {
 				log.WriteInfo("metadata frame discarded: RTP packet lost");
+				NotifyDropped(MetadataDropReason.PacketLost);
 			} else if (oversized) {
 				log.WriteInfo("metadata frame discarded: too large, or the camera doesn't set the RTP marker bit");
+				NotifyDropped(MetadataDropReason.TooLarge);
 			}
 			if (!synchronized || packetLost || oversized) {
 				//skip the rest of this frame, the next one starts after the marker bit
@@ -111,6 +124,18 @@ namespace odm.player {
 					//swallow error
 					log.WriteError(err);
 				}
+			}
+		}
+
+		void NotifyDropped(MetadataDropReason reason) {
+			if (dropped == null) {
+				return;
+			}
+			try {
+				dropped.Invoke(reason);
+			} catch (Exception err) {
+				//swallow error
+				log.WriteError(err);
 			}
 		}
 	}

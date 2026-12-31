@@ -46,15 +46,6 @@ namespace odm.ui {
 				return path;
 			}
 		}
-		static public FileInfo MetadataFileInfo {
-			get {
-				var fi = new FileInfo(Utils.MapPath("~/meta/metadata.txt"));
-				if (!fi.Directory.Exists) {
-					fi.Directory.Create();
-				}
-				return fi;
-			}
-		}
 		static public string ConfigFolderPath {
 			get {
 				string path = AppDataPath + @"config\";

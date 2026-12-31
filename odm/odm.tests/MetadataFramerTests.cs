@@ -242,6 +242,21 @@ namespace odm.tests
         }
 
         [TestMethod]
+        public void DiscardedFrames_AreReportedOnceWithTheReason()
+        {
+            var reasons = new List<MetadataDropReason>();
+            framer = new MetadataFramer(stream => { }, reasons.Add);
+            Synchronize(9);
+            Send(10, "<a>", false);
+            Send(12, "2", false);
+            Send(13, "</a>", true);
+            Send(14, new byte[MetadataFramer.MaxFrameSize], false);
+            Send(15, new byte[1], false);
+            Send(16, "end", true);
+            CollectionAssert.AreEqual(new[] { MetadataDropReason.PacketLost, MetadataDropReason.TooLarge }, reasons);
+        }
+
+        [TestMethod]
         public void ExceptionInTheCallback_DoesNotStopLaterFrames()
         {
             var calls = 0;

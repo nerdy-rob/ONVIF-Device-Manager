@@ -21,7 +21,8 @@ namespace odm.ui.views
         ImageTooBright,
         ImageTooBlurry,
         CameraRedirected,
-        CameraObstructed
+        CameraObstructed,
+        GlobalSceneChange
     }
 
     public class TamperingDetectorAlarmSnapshot : VAEntitySnapshot
@@ -77,59 +78,35 @@ namespace odm.ui.views
         readonly static Dictionary<string, TamperingDetectorAlarms> topics = new Dictionary<string, TamperingDetectorAlarms>();
         static TamperingDetectorAlarmMetadataProcessor()
         {
-            topics.Add("tns1:VideoSource/tnsx:SignalLoss", TamperingDetectorAlarms.SignalLoss);
-            topics.Add("tns1:VideoSource/tnsx:SignalTooNoisy", TamperingDetectorAlarms.ImageTooNoisy);
-            topics.Add("tns1:VideoSource/tnsx:ImageTooDark", TamperingDetectorAlarms.ImageTooDark);
-            topics.Add("tns1:VideoSource/tnsx:ImageTooBright", TamperingDetectorAlarms.ImageTooBright);
-            topics.Add("tns1:VideoSource/tnsx:ImageTooBlurry", TamperingDetectorAlarms.ImageTooBlurry);
-            topics.Add("tns1:VideoSource/tnsx:CameraRedirected", TamperingDetectorAlarms.CameraRedirected);
-            topics.Add("tns1:VideoSource/tnsx:CameraObstructed", TamperingDetectorAlarms.CameraObstructed);
+            topics.Add("VideoSource/SignalLoss", TamperingDetectorAlarms.SignalLoss);
+            topics.Add("VideoSource/SignalTooNoisy", TamperingDetectorAlarms.ImageTooNoisy);
+            topics.Add("VideoSource/ImageTooDark", TamperingDetectorAlarms.ImageTooDark);
+            topics.Add("VideoSource/ImageTooBright", TamperingDetectorAlarms.ImageTooBright);
+            topics.Add("VideoSource/ImageTooBlurry", TamperingDetectorAlarms.ImageTooBlurry);
+            topics.Add("VideoSource/CameraRedirected", TamperingDetectorAlarms.CameraRedirected);
+            topics.Add("VideoSource/CameraObstructed", TamperingDetectorAlarms.CameraObstructed);
+            //the standard names, which end with the service that raised the alarm
+            foreach (var service in new[] { "/ImagingService", "/AnalyticsService", "/RecordingService" })
+            {
+                topics.Add("VideoSource/ImageTooDark" + service, TamperingDetectorAlarms.ImageTooDark);
+                topics.Add("VideoSource/ImageTooBright" + service, TamperingDetectorAlarms.ImageTooBright);
+                topics.Add("VideoSource/ImageTooBlurry" + service, TamperingDetectorAlarms.ImageTooBlurry);
+                topics.Add("VideoSource/GlobalSceneChange" + service, TamperingDetectorAlarms.GlobalSceneChange);
+            }
         }
 
         protected override bool VerifyTopic(TopicExpressionType topic)
         {
-            if (@"http://docs.oasis-open.org/wsn/t-1/TopicExpression/Concrete".Equals(topic.Dialect))
-            {
-                var innerTopic = topic.Any;
-                //TODO : resolve namespace prefixes!
-                if (innerTopic != null && innerTopic.Length == 1)
-                {
-                    var topicText = innerTopic[0].InnerText;
-                    if (topics.Any( (p)=> p.Key == topicText))
-                        return true;
-                }
-            }
-            return false;
+            return topics.ContainsKey(EventTopic.Normalize(topic));
         }
 
         protected override TamperingDetectorAlarmSnapshot Parse(TopicExpressionType topic, Message message)
         {
-            if (message.source == null || message.source.simpleItem == null)
-                throw new InvalidOperationException();
-
-            string topicText = topic.Any[0].InnerText;
-            TamperingDetectorAlarms type = topics[topicText];
-
-            bool state = false;
-            
-            var data = message.data;
-            if (data.simpleItem != null)
-            {
-                foreach (var si in data.simpleItem)
+            return new TamperingDetectorAlarmSnapshot
                 {
-                    if (si.name == "State")
-                    {
-                        si.value.TryParseInvariant(out state);
-                    }
-                }
-            }
-            
-            var snapshot = new TamperingDetectorAlarmSnapshot
-                {
-                    Type = type,
-                    State = state
+                    Type = topics[EventTopic.Normalize(topic)],
+                    State = GetState(message) ?? false
                 };
-            return snapshot;
         }
     }
 }
