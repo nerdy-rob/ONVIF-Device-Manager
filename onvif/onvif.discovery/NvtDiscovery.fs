@@ -427,6 +427,28 @@
             Disposable.Create(fun () -> cancel.Cancel())
     end
 
+    /// IPv4 is used whenever a camera has it; IPv6 stays as the way in for cameras without it.
+    /// (discovered IPv6 addresses are often link-local, and not everything works over them)
+    type NvtAddresses() = class
+        static member IsIPv6(uri:Uri) = uri.IsAbsoluteUri && uri.HostNameType = UriHostNameType.IPv6
+
+        /// the IPv4 addresses and names first, otherwise in the order given
+        static member IPv4First(uris:Uri[]) : Uri[] =
+            uris |> Array.toList |> List.sortBy (fun uri -> if NvtAddresses.IsIPv6 uri then 1 else 0) |> List.toArray
+
+        /// the addresses to show: the IPv6 ones only if there are no others
+        static member ToShow(uris:Uri[]) : Uri[] =
+            match uris |> Array.filter (fun uri -> not (NvtAddresses.IsIPv6 uri)) with
+            | [||] -> uris
+            | others -> others
+
+        /// Whether a later answer of a known camera replaces its addresses. A camera can answer
+        /// once over each protocol: an answer with only IPv6 addresses doesn't replace IPv4 ones.
+        static member Replaces(known:Uri[], answer:Uri[]) =
+            let onlyIPv6 (uris:Uri[]) = uris |> Array.forall NvtAddresses.IsIPv6
+            not (known.SequenceEqual(answer)) && not (onlyIPv6 answer && not (onlyIPv6 known))
+    end
+
     type NvtManager() = class
         let m_subj = new Subject<INvtNode>()
         let tramp = new Trampoline()
@@ -443,7 +465,7 @@
 
         let process_online (ep_meta:EndpointDiscoveryMetadata, msgSeq:DiscoveryMessageSequence) = 
             let ep_ref = ep_meta.Address.Uri.OriginalString
-            let uris = ep_meta.ListenUris.ToArray()
+            let uris = NvtAddresses.IPv4First(ep_meta.ListenUris.ToArray())
             let scopes = ep_meta.Scopes.ToArray()
             let identity = new NvtIdentity(ep_ref, uris, scopes)
             let node  = new NvtOnlineDescriptor(identity, msgSeq)
@@ -463,7 +485,7 @@
                     notify_online node
                 else
                     let need_to_refresh =
-                        not(origin_node.identity.uris.SequenceEqual(uris))
+                        NvtAddresses.Replaces(origin_node.identity.uris, uris)
 
                     if need_to_refresh then
                         notify_offline origin_node
