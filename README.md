@@ -1,6 +1,8 @@
 [![ODM](https://github.com/Apra-Labs/ONVIF-Device-Manager/actions/workflows/odm.yml/badge.svg)](https://github.com/Apra-Labs/ONVIF-Device-Manager/actions/workflows/odm.yml)
 
-# ONVIF-Device-Manager
+# OnvifLens
+A modified version of ONVIF Device Manager (ODM), changed since December 2026: .NET Framework 4.8, a current live555, a login per device, metadata tools, and light and dark colours. The app and its installer are named OnvifLens; the source projects keep their `odm` names.
+
 mirror of http://sourceforge.net/projects/onvifdm/
 # License
 GNU General Public License version 2.0 (GPLv2)

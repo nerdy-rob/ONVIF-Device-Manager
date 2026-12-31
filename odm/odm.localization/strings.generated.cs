@@ -7783,7 +7783,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_applicationName = @"ONVIF Device Manager";
+		private const string s_applicationName = @"OnvifLens";
 		private string m_applicationName=null;
 		[XPath(@"/localized-strings/module[@name='CommonApplicationStrings' and @namespace='odm.ui.controls']/descendant::string[@name='applicationName']/@value")]
 		public string applicationName {
@@ -7803,7 +7803,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_aboutTitle = @"About ONVIF Device Manager";
+		private const string s_aboutTitle = @"About OnvifLens";
 		private string m_aboutTitle=null;
 		[XPath(@"/localized-strings/module[@name='CommonApplicationStrings' and @namespace='odm.ui.controls']/descendant::string[@name='aboutTitle']/@value")]
 		public string aboutTitle {
@@ -7823,7 +7823,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_aboutCommon = @"Copyright 2011 Synesis ©  ONVIF Device Manager is a free software distributed under the GNU General Public License.";
+		private const string s_aboutCommon = @"OnvifLens is a modified version of ONVIF Device Manager. Copyright 2011 Synesis ©  ONVIF Device Manager is a free software distributed under the GNU General Public License.";
 		private string m_aboutCommon=null;
 		[XPath(@"/localized-strings/module[@name='CommonApplicationStrings' and @namespace='odm.ui.controls']/descendant::string[@name='aboutCommon']/@value")]
 		public string aboutCommon {

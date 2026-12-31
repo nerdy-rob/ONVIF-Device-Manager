@@ -10,8 +10,8 @@ Each CI build produces two artifacts from the same `build/` staging area:
 
 | Artifact | Contents | PDB files |
 |---|---|---|
-| `odm-build-zip` (zip of `build/`) | `odm.exe`, all DLLs, FFmpeg DLLs, assets | Included (for debugging) |
-| `odm-installer` (`odm.setup.msi`) | Same binaries as zip | Stripped before MSI build |
+| `onviflens-build-zip` (zip of `build/`) | `OnvifLens.exe`, all DLLs, FFmpeg DLLs, assets | Included (for debugging) |
+| `onviflens-installer` (`OnvifLens.setup.msi`) | Same binaries as zip | Stripped before MSI build |
 
 ---
 
@@ -56,13 +56,13 @@ This single step replaced the previous pattern of committing version bumps to so
 ## `build/` Staging Area
 
 `package.bat` (run as the "Collect artifacts" CI step) copies all output from `odm/odm.ui.app/bin/x64/Release/` into `build/`. The `build/` directory serves as both:
-- The runtime directory for local test deploys (the `ODM-dev` scheduled task runs `build/odm.exe`)
+- The runtime directory for local test deploys (the `ODM-dev` scheduled task runs `build/OnvifLens.exe`)
 - The source for the zip artifact upload
 
 **Required artifacts verified by CI** (will fail the build if missing):
 
 ```
-build/odm.exe
+build/OnvifLens.exe
 build/odm.player.net.dll
 build/odm.player.host.exe
 build/odm.player.media.dll

@@ -336,7 +336,7 @@ public bool DeterminePassFail(AnalysisResult result)
 
 | Step | Action | Screenshot | Expected |
 |---|---|---|---|
-| 1 | Launch `build\odm.exe` | After main window appears | Window title contains expected version string |
+| 1 | Launch `build\OnvifLens.exe` | After main window appears | Window title contains expected version string |
 | 2 | Verify window renders | Full window capture | Main layout visible: toolbar, device list panel, main content area. No error dialogs. |
 
 ### Scenario 2: Authentication
@@ -511,7 +511,7 @@ The test suite PoC is "working" when all of the following are true:
 - **Network:** Test machine must be on the same subnet as cameras (for WS-Discovery multicast) and must reach Claude API (api.anthropic.com)
 - **Configuration:** `smoke-config.json` populated with camera profiles matching the test network's cameras
 - **Scheduled tasks:** `ODM-dev` and `ODM-kill` registered (per deploy.md one-time setup)
-- **ODM built and deployed:** `build\odm.exe` must be current before running the test suite
+- **ODM built and deployed:** `build\OnvifLens.exe` must be current before running the test suite
 - **.gitignore:** `smoke-config.json` should be gitignored since it contains credentials (provide a `smoke-config.example.json` template in the repo)
 
 ---

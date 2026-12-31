@@ -437,9 +437,9 @@
         <string name="analytics" value="Analítica" />
         <string name="startExpanded" value="Iniciar expandido" />
         <string name="details" value="Descripción detallada :" />
-        <string name="applicationName" value="Gestor de Dispositivos ONVIF" />
-        <string name="aboutTitle" value="Acerca del Gestor de Dispositivos ONVIF" />
-        <string name="aboutCommon" value="El Gestor de Dispositivos ONVIF es un software libre. Puedes redistribuir y/o modificarlo de acuerdo con los términos de la Licencia Pública General GNU." />
+        <string name="applicationName" value="OnvifLens" />
+        <string name="aboutTitle" value="Acerca de OnvifLens" />
+        <string name="aboutCommon" value="OnvifLens es una versión modificada del Gestor de Dispositivos ONVIF (ONVIF Device Manager). El Gestor de Dispositivos ONVIF es un software libre. Puedes redistribuir y/o modificarlo de acuerdo con los términos de la Licencia Pública General GNU." />
         <string name="aboutRus" value="ООО `Синезис`, РФ, 119019, г. Москва, Гоголевский бульвар, д. 2/18/1, стр. 1" />
         <string name="aboutBelarus" value="ООО `Синезис`, РБ, 220043 г. Минск, пр.-т Независимости, дом 95, пом. 12, офис 316" />
         <string name="aboutBelarusPhone" value="+375 (17) 281-77-85" />

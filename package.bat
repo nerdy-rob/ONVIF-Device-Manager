@@ -7,7 +7,7 @@ rem (live555, odm.player.lib, odm.player.net) and copies all project references
 rem into the odm.ui.app output directory via CopyToOutputDirectory.
 rem
 rem The build\ folder produced here is consumed by BOTH:
-rem   - the odm-build-zip CI artifact (portable run-from-folder)
+rem   - the onviflens-build-zip CI artifact (portable run-from-folder)
 rem   - the installer (odm.setup.vdproj references all DLLs from build\)
 
 if not exist build mkdir build

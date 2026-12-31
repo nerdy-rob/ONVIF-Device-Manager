@@ -433,7 +433,7 @@ namespace odm.ui.activities {
 			fullScreen = new Window {
 				Content = grid, Background = Brushes.Black,
 				WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
-				Owner = owner, Title = owner != null ? owner.Title : "ODM"
+				Owner = owner, Title = owner != null ? owner.Title : "OnvifLens"
 			};
 			if (owner != null) {
 				//(placed on ODM's screen first: maximizing then fills that screen)

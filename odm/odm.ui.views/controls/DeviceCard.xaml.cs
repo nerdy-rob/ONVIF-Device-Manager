@@ -30,7 +30,7 @@ namespace odm.ui.controls {
 		public void InitializeComponent() {
 			if (!m_contentLoaded) {
 				m_contentLoaded = true;
-				Uri resourceLocator = new Uri("/odm;component/controls/DeviceCard.xaml", UriKind.Relative);
+				Uri resourceLocator = new Uri("/OnvifLens;component/controls/DeviceCard.xaml", UriKind.Relative);
 				Application.LoadComponent(this, resourceLocator);
 			}
 		}

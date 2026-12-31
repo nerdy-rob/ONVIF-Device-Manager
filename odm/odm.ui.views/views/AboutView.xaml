@@ -63,7 +63,7 @@
 			<Image 
 				x:Name="image1"
 				Grid.Column="0"
-				Source="/odm;component/Resources/BigLogo.png"
+				Source="/OnvifLens;component/Resources/BigLogo.png"
 				Height="83" Width="134" Stretch="Uniform"
 				HorizontalAlignment="Left" VerticalAlignment="Top"/>
 			<StackPanel 

@@ -18,7 +18,7 @@ namespace odm.ui {
 		}
 		static protected string AppDataFolder {
 			get {
-				return "Onvif Device Manager";
+				return "OnvifLens";
 			}
 		}
 		static public string SystemFolderPath {
