@@ -22,11 +22,11 @@
 								<Path 
 									Data="M0,0 L8,8" 
 									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
+									Stroke="{DynamicResource Foreground}" StrokeThickness="2" VerticalAlignment="Center"/>
 								<Path 
 									Data="M0,8 L8,0" 
 									HorizontalAlignment="Center" SnapsToDevicePixels="True"
-									Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
+									Stroke="{DynamicResource Foreground}" StrokeThickness="2" VerticalAlignment="Center"/>
 							</Grid>
 						</Border>
 						<ControlTemplate.Triggers>
@@ -53,11 +53,11 @@
 										Width="10"
 										Height="10"
 										HorizontalAlignment="Center" SnapsToDevicePixels="True"
-										Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
+										Stroke="{DynamicResource Foreground}" StrokeThickness="2" VerticalAlignment="Center"/>
 									<Path 
 										Data="M0,5 L10,5" 
 										HorizontalAlignment="Center" SnapsToDevicePixels="True"
-										Stroke="{DynamicResource Foreground}" StrokeThickness="1" VerticalAlignment="Center"/>
+										Stroke="{DynamicResource Foreground}" StrokeThickness="2" VerticalAlignment="Center"/>
 									<Canvas.RenderTransform>
 										<RotateTransform Angle="-45" CenterX="5" CenterY="5"/>
 									</Canvas.RenderTransform>
@@ -93,21 +93,19 @@
 	            x:Name="addUpgradeBatchButton"
                 ToolTip="Batch upgrade"
 		        Command="l:BackgroundTasksView.AddUpgradeBatchCommand" 
-                Style="{DynamicResource ImageButton}"
-			    Margin="3,0,0,0" >
-                <Image Source="/odm.ui.views;component/images/system-installer-th.png"></Image>
-            </Button>
+                Style="{DynamicResource ActionIconButton}"
+			    Margin="3,0,0,0"
+                            Content="&#xE898;" AutomationProperties.Name="Batch upgrade"/>
             <Button 
                 Width="32"
                 Height="32"
                 Padding="0"
 	            x:Name="addRestoreBatchButton"
                 ToolTip="Batch restore"
-                Style="{DynamicResource ImageButton}"
+                Style="{DynamicResource ActionIconButton}"
 		        Command="l:BackgroundTasksView.AddRestoreBatchCommand" 
-			    Margin="3,0,0,0" >
-                <Image Source="/odm.ui.views;component/images/restore.png"></Image>
-            </Button>
+			    Margin="3,0,0,0"
+                            Content="&#xE777;" AutomationProperties.Name="Batch restore"/>
         </StackPanel>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MinHeight="100" MaxHeight="500">
             <ItemsControl x:Name="taskItems" ItemsSource="{x:Static Member=l:BackgroundTaskManager.tasks}">

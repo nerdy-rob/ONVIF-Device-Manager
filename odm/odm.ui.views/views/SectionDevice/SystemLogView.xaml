@@ -128,26 +128,24 @@
                             DockPanel.Dock="Right"
                             Width="32" 
                             Height="32"
-                            Padding="4"
+                            Padding="0"
                             Margin="1"
                             Name="btnSaveLog"
                             Command="{Binding OnSave}" 
                             Visibility="{Binding IsEnabled, ElementName=btnSaveLog, Converter={StaticResource boolToVisible}}"
-                            Style="{DynamicResource ImageButton}">
-                        <Image Source="/odm.ui.views;component/images/diskette_icon.png"/>
-                    </Button>
+                            Style="{DynamicResource ActionIconButton}"
+                            Content="&#xE74E;" AutomationProperties.Name="Save the log" ToolTip="Save the log"/>
                     <Button HorizontalAlignment="Right" 
                             DockPanel.Dock="Right"
                             Width="32" 
                             Height="32"
-                            Padding="4" 
+                            Padding="0" 
                             Margin="1"
                             Name="btnSaveAttach"
                             Command="{Binding OnAttach}"
                             Visibility="{Binding IsEnabled, ElementName=btnSaveAttach, Converter={StaticResource boolToVisible}}"
-                            Style="{DynamicResource ImageButton}">
-                        <Image Source="/odm.ui.views;component/images/PaperClip3_Black.png"/>
-                    </Button>
+                            Style="{DynamicResource ActionIconButton}"
+                            Content="&#xE723;" AutomationProperties.Name="Save the attachment" ToolTip="Save the attachment"/>
                 </DockPanel>
                 <TextBox IsReadOnly="True" Text="{Binding SystemLogString}" VerticalContentAlignment="Top" VerticalAlignment="Stretch" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
             </DockPanel>

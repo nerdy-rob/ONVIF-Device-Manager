@@ -43,7 +43,7 @@
 											<Viewbox Stretch="Uniform">
 												<Canvas Width="16" Height="16" IsHitTestVisible="True">
 													<Path 
-														Fill="{DynamicResource ForegroundMuted}" 
+														Fill="{DynamicResource Foreground}" 
 														Stretch="Fill" 
 														Stroke="{x:Null}" 
 														Data="M4,0 L8,0 8,4 12,4 12,8 8,8 8,12 4,12 4,8 0,8 0,4 4,4" 
