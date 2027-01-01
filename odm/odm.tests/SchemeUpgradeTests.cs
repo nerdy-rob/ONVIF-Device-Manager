@@ -108,10 +108,10 @@ namespace odm.tests
                     // Unwrap AggregateException if present, otherwise use the exception itself.
                     var inner = (ex as AggregateException)?.InnerException ?? ex;
                     var msg = inner.Message;
-                    // The error should mention HTTPS fallback, confirming SOAP probe failed
+                    // The error names every address tried, confirming SOAP probe failed
                     // on the HTTP endpoint and the code proceeded to try HTTPS variants
                     Assert.IsTrue(
-                        msg.Contains("HTTPS fallback"),
+                        msg.Contains(httpUri.Authority) && msg.Contains("https://127.0.0.1:"),
                         string.Format("Expected HTTPS fallback attempt, got: {0}", msg));
                 }
             }
