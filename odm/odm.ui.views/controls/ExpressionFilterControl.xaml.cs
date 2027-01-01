@@ -13,9 +13,9 @@ using System.Xml.Xsl;
 using System.Xml.Serialization;
 
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Prism.Events;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Prism.Events;
+using Unity;
 
 using odm.core;
 using odm.infra;

@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.infra;
 using odm.ui.controls;
 using onvif.services;

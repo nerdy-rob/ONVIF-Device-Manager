@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Windows;
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Unity;
 using odm.core;
 using odm.infra;
 using odm.ui.controls;

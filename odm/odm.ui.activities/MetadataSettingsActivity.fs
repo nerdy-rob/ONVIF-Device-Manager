@@ -13,9 +13,9 @@ namespace odm.ui.activities
     open System.Xml
     open System.Xml.Linq
 
-    open Microsoft.Practices.Unity
-    //open Microsoft.Practices.Prism.Commands
-    //open Microsoft.Practices.Prism.Events
+    open Unity
+    //open Prism.Commands
+    //open Prism.Events
 
     open onvif.services
     open onvif.utils

@@ -9,7 +9,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Microsoft.FSharp.Control;
 using Microsoft.FSharp.Core;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.infra;
 using odm.ui.activities;
 using onvif.services;

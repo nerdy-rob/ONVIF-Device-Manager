@@ -7,7 +7,7 @@ open System.Threading
 open System.Windows
 open System.Windows.Threading
 
-open Microsoft.Practices.Unity
+open Unity
 
 //open odm.models
 open odm.onvif

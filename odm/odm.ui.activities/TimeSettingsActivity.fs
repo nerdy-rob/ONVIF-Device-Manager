@@ -9,7 +9,7 @@
     open System.Windows
     open System.Windows.Threading
     
-    open Microsoft.Practices.Unity
+    open Unity
 
     open onvif.services
     open onvif.utils

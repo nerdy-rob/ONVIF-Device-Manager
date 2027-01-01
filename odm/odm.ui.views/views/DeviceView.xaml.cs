@@ -3,7 +3,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Windows.Controls;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.ui.viewModels;
 using utils;
 using odm.ui.activities;

@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.ComponentModel;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.ui.core;
 using utils;
 using System.Xml;

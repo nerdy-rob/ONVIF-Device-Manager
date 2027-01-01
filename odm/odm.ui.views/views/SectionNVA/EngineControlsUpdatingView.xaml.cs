@@ -17,10 +17,10 @@ using odm.ui.controls;
 using odm.ui.core;
 using onvif.services;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using System.Reactive.Disposables;
 using utils;
-using Microsoft.Practices.Prism.Commands;
+using Prism.Commands;
 
 namespace odm.ui.activities {
 	/// <summary>

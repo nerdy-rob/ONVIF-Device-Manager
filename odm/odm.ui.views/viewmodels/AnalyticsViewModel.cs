@@ -1,4 +1,4 @@
-﻿using Microsoft.Practices.Unity;
+﻿using Unity;
 using odm.ui.viewModels;
 
 namespace odm.ui.viewmodels {

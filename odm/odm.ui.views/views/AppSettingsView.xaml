@@ -6,7 +6,7 @@
 	xmlns:l="clr-namespace:odm.ui"
 	xmlns:sys="clr-namespace:System;assembly=mscorlib"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-    xmlns:wtk="clr-namespace:Microsoft.Windows.Controls;assembly=WPFToolkit.Extended"
+    xmlns:wtk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
 	mc:Ignorable="d">
 	<Grid
 		Margin="10,15,10,10"

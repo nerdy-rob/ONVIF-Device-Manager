@@ -8,7 +8,6 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
     xmlns:ctrl="clr-namespace:odm.ui.controls"
 	xmlns:link="clr-namespace:odm.ui.links"
-	xmlns:cmd="clr-namespace:Microsoft.Practices.Prism.Commands;assembly=Microsoft.Practices.Prism"
 	mc:Ignorable="d">
 
 	<StackPanel x:Name="content" Margin="0,0,0,8">

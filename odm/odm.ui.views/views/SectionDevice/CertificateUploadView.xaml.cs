@@ -2,9 +2,9 @@
 using System.Reactive.Disposables;
 using System.Windows.Controls;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.infra;
-using Microsoft.Practices.Prism.Commands;
+using Prism.Commands;
 using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using onvif.services;

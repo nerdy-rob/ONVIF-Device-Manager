@@ -13,7 +13,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using utils;
 using onvif.services;
-using Microsoft.Practices.Unity;
+using Unity;
 using System.ComponentModel;
 using System.Xml;
 using odm.ui.controls;

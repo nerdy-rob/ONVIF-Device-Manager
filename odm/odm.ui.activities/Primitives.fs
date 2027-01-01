@@ -10,7 +10,7 @@
     open System.Windows.Threading
 
     open Microsoft.Win32
-    open Microsoft.Practices.Unity
+    open Unity
 
     open odm.onvif
     open odm.core

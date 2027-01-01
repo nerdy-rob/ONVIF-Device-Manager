@@ -8,7 +8,7 @@
     open System.Windows.Threading
     //open System.Disposables
     
-    open Microsoft.Practices.Unity
+    open Unity
 
     //open odm.models
     open odm.onvif

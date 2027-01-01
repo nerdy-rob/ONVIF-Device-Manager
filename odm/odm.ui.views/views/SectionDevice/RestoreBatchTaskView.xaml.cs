@@ -11,7 +11,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Microsoft.FSharp.Control;
 using Microsoft.FSharp.Core;
-using Microsoft.Practices.Unity;
+using Unity;
 using Microsoft.Win32;
 using odm.core;
 using odm.infra;

@@ -1,8 +1,8 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Unity;
 using odm.core;
 using odm.infra;
 using odm.ui.controls;
@@ -12,7 +12,7 @@ using onvif.services;
 using Microsoft.Win32;
 using System.IO;
 using System;
-using Microsoft.Practices.Prism.Events;
+using Prism.Events;
 using odm.ui.views;
 
 namespace odm.ui.viewModels {

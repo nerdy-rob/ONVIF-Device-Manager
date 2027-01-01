@@ -1,7 +1,7 @@
 ﻿using System.Windows.Controls;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Unity;
 using odm.infra;
 using odm.ui.controls;
 using onvif.services;

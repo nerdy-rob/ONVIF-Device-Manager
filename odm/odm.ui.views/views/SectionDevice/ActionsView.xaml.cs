@@ -1,5 +1,5 @@
 ﻿using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.ui.activities;
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using utils;
 using odm.infra;
-using Microsoft.Practices.Prism.Commands;
+using Prism.Commands;
 
 namespace odm.ui.activities
 {
