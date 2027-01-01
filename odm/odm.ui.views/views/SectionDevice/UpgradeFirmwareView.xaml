@@ -12,11 +12,7 @@
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="1*" />
 			</Grid.ColumnDefinitions>
-			<Image 
-				Width="40"
-				Grid.Column="0" 
-				Source="/odm.ui.views;component/images/system-installer-th.png" 
-				Margin="0" VerticalAlignment="Top" Stretch="Uniform"/>
+			<TextBlock Grid.Column="0" Style="{DynamicResource Icon}" FontSize="32" Text="&#xE898;" Foreground="{DynamicResource Accent}" VerticalAlignment="Top"/>
 			<StackPanel 
 				Grid.Column="1" 
 				Margin="10,0,0,0" VerticalAlignment="Center" MinWidth="120">

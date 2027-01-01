@@ -74,6 +74,30 @@
 		<Setter Property="Height" Value="28"/>
 	</Style>
 
+	<!--A symbol that does something at once: white on blue, so it stands out in light and dark-->
+	<Style x:Key="ActionIconButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+		<Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+		<Setter Property="FontWeight" Value="Bold"/>
+		<Setter Property="FontSize" Value="16"/>
+		<Setter Property="Background" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+		<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundHighlight}"/>
+		<Setter Property="Width" Value="32"/>
+		<Setter Property="Height" Value="28"/>
+		<Setter Property="Padding" Value="0"/>
+		<Style.Triggers>
+			<Trigger Property="IsMouseOver" Value="True">
+				<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+			</Trigger>
+			<Trigger Property="IsPressed" Value="True">
+				<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+				<Setter Property="BorderBrush" Value="{DynamicResource Foreground}"/>
+				<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
 	<Style x:Key="ButtonLeft" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
 		<Setter Property="Margin" Value="0,0,6,0"/>
 	</Style>
