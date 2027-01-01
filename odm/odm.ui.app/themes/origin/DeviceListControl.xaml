@@ -17,6 +17,7 @@
 										<StackPanel>
 											<TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
 											<TextBlock Text="{Binding StatusText}"/>
+											<TextBlock Text="{Binding StatusDetail}" MaxWidth="360" TextWrapping="Wrap"/>
 											<TextBlock Text="{Binding Manufacturer}"/>
 											<TextBlock Text="{Binding DeviceModel}"/>
 											<TextBlock Text="{Binding Firmware, StringFormat='Firmware {0}'}"/>

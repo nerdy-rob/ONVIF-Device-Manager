@@ -214,9 +214,9 @@ namespace odm.ui.viewModels {
 		}
 
 		void TryManualSessionWithCredentials(DeviceDescriptionHolder devHolder,
-			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking) {
+			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking, Exception error = null) {
 			if (index >= creds.Count) {
-				devHolder.SetState(failure);
+				devHolder.SetState(failure, error);
 				return;
 			}
 			var factory = new NvtSessionFactory(creds[index]);
@@ -236,10 +236,10 @@ namespace odm.ui.viewModels {
 								devHolder.Init(mod);
 								devHolder.SetState(DeviceState.Online);
 							}, err => {
-								TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)));
+								TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)), err);
 							}));
 				}, err => {
-					TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable));
+					TryManualSessionWithCredentials(devHolder, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable), err);
 				}));
 		}
 		/// <summary>
@@ -477,9 +477,9 @@ namespace odm.ui.viewModels {
 		}
 
 		void TrySessionWithCredentials(DeviceDescriptionHolder devHolder, bool publishEvent,
-			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking) {
+			List<System.Net.NetworkCredential> creds, int index, DeviceState failure = DeviceState.Checking, Exception error = null) {
 			if (index >= creds.Count) {
-				devHolder.SetState(failure);
+				devHolder.SetState(failure, error);
 				return;
 			}
 			var factory = new NvtSessionFactory(creds[index]);
@@ -503,11 +503,11 @@ namespace odm.ui.viewModels {
 								}
 							}, err => {
 								// Auth failed — try next credential
-								TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)));
+								TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceStates.ForError(err)), err);
 							}));
 				}, err => {
 					// Connection failed — try next credential
-					TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable));
+					TrySessionWithCredentials(devHolder, publishEvent, creds, index + 1, DeviceStates.Combine(failure, DeviceState.Unreachable), err);
 				}));
 		}
 

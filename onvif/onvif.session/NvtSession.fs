@@ -528,6 +528,17 @@ namespace odm.core
             )
             |> Seq.distinct |> Seq.toArray
 
+        /// A camera can give its services under the 169.254.x.x address it gave itself, which a PC on
+        /// the normal network can't reach. Those are used through the address that did answer.
+        static member ReachableXAddr (device:Uri, xAddr:string) : string =
+            let isSelfAssigned (uri:Uri) = uri.HostNameType = UriHostNameType.IPv4 && uri.Host.StartsWith("169.254.")
+            match Uri.TryCreate(xAddr, UriKind.Absolute) with
+            | true, uri when isSelfAssigned uri && not (isSelfAssigned device) ->
+                let builder = new UriBuilder(uri)
+                builder.Host <- device.Host
+                builder.Uri.ToString()
+            | _ -> xAddr
+
         member this.CreateSession(uris:Uri[]) = async{
             /// SOAP-level probe: sends GetSystemDateAndTime (unauthenticated) to verify
             /// the endpoint actually responds to ONVIF requests. TCP connectivity alone
@@ -793,18 +804,19 @@ namespace odm.core
                             return if caps |> IsNull then None else Some caps
                         with _ -> return None
                     }
+                    let usable xAddr = NvtSessionFactory.ReachableXAddr(deviceUri, xAddr)
                     let findServiceXAddr ns =
                         servicesOpt |> Option.bind (fun svcs ->
                             svcs |> Seq.tryFind (fun (s:Service) -> s.Namespace = ns)
                             |> Option.bind (fun s ->
-                                if String.IsNullOrEmpty(s.XAddr) then None else Some s.XAddr
+                                if String.IsNullOrEmpty(s.XAddr) then None else Some (usable s.XAddr)
                             )
                         )
                     let getCapsXAddr (f: Capabilities -> string) =
                         capsOpt |> Option.bind (fun caps ->
                             try
                                 let xAddr = f caps
-                                if String.IsNullOrEmpty(xAddr) then None else Some xAddr
+                                if String.IsNullOrEmpty(xAddr) then None else Some (usable xAddr)
                             with _ -> None
                         )
                     let constructUrl path =

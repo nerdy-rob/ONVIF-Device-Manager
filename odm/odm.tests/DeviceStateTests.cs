@@ -49,5 +49,12 @@ namespace odm.tests
             Assert.AreEqual(DeviceState.LoginRefused, DeviceStates.Combine(DeviceState.Unreachable, DeviceState.LoginRefused));
             Assert.AreEqual(DeviceState.Unreachable, DeviceStates.Combine(DeviceState.Checking, DeviceState.Unreachable));
         }
+
+        [TestMethod]
+        public void DetailIsTheErrorsOwnWordsOnOneLine()
+        {
+            Assert.AreEqual("Unknown Error", DeviceStates.Detail(new AggregateException(Fault("Receiver", "Unknown\r\n  Error"))));
+            Assert.AreEqual(201, DeviceStates.Detail(new Exception(new string('x', 500))).Length);
+        }
     }
 }

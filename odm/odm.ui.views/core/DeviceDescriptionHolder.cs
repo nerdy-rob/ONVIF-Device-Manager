@@ -84,8 +84,9 @@ namespace odm.ui.core {
         public System.Net.NetworkCredential Account { get; set; }
 
         /// <summary>Whether the device answered at the last refresh, and to which login.</summary>
-        public void SetState(DeviceState state) {
+        public void SetState(DeviceState state, Exception error = null) {
             State = state;
+            StatusDetail = error == null ? null : DeviceStates.Detail(error);
             StatusText = DeviceStates.Describe(state, !DeviceLogins.Find(Uris).IsAnonymous, Account == null);
         }
         public DeviceState State {
@@ -100,6 +101,14 @@ namespace odm.ui.core {
         }
         public static readonly DependencyProperty StatusTextProperty =
             DependencyProperty.Register("StatusText", typeof(string), typeof(DeviceDescriptionHolder));
+
+        /// <summary>What went wrong, in the words of the device or of Windows. Null if nothing did.</summary>
+        public string StatusDetail {
+            get { return (string)GetValue(StatusDetailProperty); }
+            private set { SetValue(StatusDetailProperty, value); }
+        }
+        public static readonly DependencyProperty StatusDetailProperty =
+            DependencyProperty.Register("StatusDetail", typeof(string), typeof(DeviceDescriptionHolder));
 
         public Uri[] Uris { get; set; }
         public string Address {
