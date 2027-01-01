@@ -128,19 +128,19 @@ namespace odm.ui.views.SectionNVA {
 		}
 		void CreateEmergencyButtons(EngineViewArgs args) {
 			var curAccount = DeviceLogins.ForSession(args.nvtSession);
-			Buttons.Add(new NVAControlsButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, null, curAccount));//, dataProcInfo));
+			Buttons.Add(new NVAControlsButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, null, curAccount));//, dataProcInfo));
 		}
 		void LoadButtons(EngineViewArgs args) {
 			var curAccount = DeviceLogins.ForSession(args.nvtSession);
 
-			Buttons.Add(new NVALiveVideoButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));//, dataProcInfo));
+			Buttons.Add(new NVALiveVideoButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));//, dataProcInfo));
 
-			//Buttons.Add(new NVAControlsButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));//, dataProcInfo));
+			//Buttons.Add(new NVAControlsButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));//, dataProcInfo));
 
-			Buttons.Add(new NVAAnalyticsButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
-			//Buttons.Add(new NVAInputsButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
-			Buttons.Add(new NVAMetadataButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
-			Buttons.Add(new NVASettingsButton(container.Resolve<EventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
+			Buttons.Add(new NVAAnalyticsButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
+			//Buttons.Add(new NVAInputsButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
+			Buttons.Add(new NVAMetadataButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
+			Buttons.Add(new NVASettingsButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.engine, args.selectedEngineControl, curAccount));
 
 		}
 		public void Dispose() {

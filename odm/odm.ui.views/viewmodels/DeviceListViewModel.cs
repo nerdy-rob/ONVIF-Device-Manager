@@ -143,7 +143,7 @@ namespace odm.ui.viewModels {
 
 			this.container = container;
 			//this.deviceManager = container.Resolve<INvtManager>();
-			this.eventAggregator = container.Resolve<EventAggregator>();
+			this.eventAggregator = container.Resolve<IEventAggregator>();
 
 			RefreshSubscribtion = eventAggregator.GetEvent<Refresh>().Subscribe(Refresh, false);
             BatchUpgradeSubscribtion = eventAggregator.GetEvent<UpgradeButchClick>().Subscribe(PublishBatchUpgrade, false);
