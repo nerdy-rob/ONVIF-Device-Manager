@@ -540,6 +540,15 @@ namespace odm.core
             | _ -> xAddr
 
         member this.CreateSession(uris:Uri[]) = async{
+            // why each address failed, in the order tried
+            let failures = new List<string>()
+            let failed (uri:Uri) (err:exn) =
+                let rec root (e:exn) = if e.InnerException |> IsNull then e else root e.InnerException
+                let reason = (root err).Message
+                lock failures (fun () -> failures.Add(sprintf "%s: %s" (uri.GetLeftPart(UriPartial.Authority)) reason))
+
+            let describe () = lock failures (fun () -> "The device did not answer. " + String.Join("; ", failures |> Seq.distinct))
+
             /// SOAP-level probe: sends GetSystemDateAndTime (unauthenticated) to verify
             /// the endpoint actually responds to ONVIF requests. TCP connectivity alone
             /// is insufficient — some cameras bind port 80 but silently drop SOAP payloads.
@@ -554,7 +563,8 @@ namespace odm.core
                     let! _dateTime = dev.GetSystemDateAndTime()
                     try (proxy :?> ICommunicationObject).Abort() with _ -> ()
                     return true
-                with _ ->
+                with err ->
+                    failed uri err
                     return false
             }
 
@@ -565,6 +575,7 @@ namespace odm.core
                     return result
                 with
                 | :? TimeoutException ->
+                    failed uri (new TimeoutException(sprintf "no answer in %d seconds" (timeoutMs / 1000)))
                     return false
             }
 
@@ -608,14 +619,14 @@ namespace odm.core
                 // SOAP probe failed on all original URIs — try HTTPS variants
                 let httpsUris = NvtSessionFactory.GenerateHttpsVariants uris
                 if httpsUris.Length = 0 then
-                    return failwith("SOAP probe failed for all URIs")
+                    return failwith(describe())
                 log.WriteInfo(sprintf "HTTP SOAP probe failed for %d URIs, retrying with HTTPS variants" uris.Length)
                 let! httpsResult = raceEndpoints httpsUris
                 match httpsResult with
                 | Some uri ->
                     return this.CreateSession(uri)
                 | None ->
-                    return failwith("SOAP probe failed for all URIs (including HTTPS fallback)")
+                    return failwith(describe())
 
 //            let cts = new CancellationTokenSource()
 //            use! cancellation = Async.OnCancel(fun ()-> 
