@@ -127,7 +127,7 @@ namespace odm.ui.links {
 			{ "AnalyticsButton", "\uE9D9" },
 			{ "RulesButton", "\uE71C" },
 			{ "MetadataButton", "\uE943" },
-			{ "PTZButton", "\uE7C2" },
+			{ "PTZButton", "\uE81D" },
 			{ "ProfilesButton", "\uE8FD" },
 			{ "NVALiveVideoButton", "\uE714" },
 			{ "NVAControlsButton", "\uE9E9" },

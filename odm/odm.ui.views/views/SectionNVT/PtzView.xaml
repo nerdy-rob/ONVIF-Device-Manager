@@ -22,7 +22,7 @@
 				<Setter.Value>
 					<ControlTemplate TargetType="{x:Type HeaderedContentControl}">
 						<DockPanel Margin="0,0,0,6">
-							<TextBlock Width="84" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center"/>
+							<TextBlock Width="96" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center"/>
 							<TextBlock Width="44" Text="{Binding Content.Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0.##}}" VerticalAlignment="Center"/>
 							<ContentPresenter VerticalAlignment="Center"/>
 						</DockPanel>
@@ -76,6 +76,7 @@
 							<TextBlock DockPanel.Dock="Top" Text="Presets" Style="{DynamicResource SettingsSection}" Margin="0,0,0,4"/>
 							<DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
 								<Button Name="btnSetPreset" DockPanel.Dock="Right" Content="Save" Margin="6,0,0,0" ToolTip="Saves where the camera points now as a new preset"/>
+								<TextBlock DockPanel.Dock="Left" Text="New" Margin="0,0,8,0" VerticalAlignment="Center"/>
 								<TextBox Name="valuePresetName" VerticalContentAlignment="Center" AutomationProperties.Name="Name of the new preset" ToolTip="Name of the new preset"/>
 							</DockPanel>
 							<StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">

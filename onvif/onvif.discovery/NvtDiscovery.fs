@@ -432,6 +432,8 @@
     type NvtAddresses() = class
         static member IsIPv6(uri:Uri) = uri.IsAbsoluteUri && uri.HostNameType = UriHostNameType.IPv6
 
+        static member OnlyIPv6(uris:Uri[]) = uris |> Array.forall NvtAddresses.IsIPv6
+
         /// the IPv4 addresses and names first, otherwise in the order given
         static member IPv4First(uris:Uri[]) : Uri[] =
             uris |> Array.toList |> List.sortBy (fun uri -> if NvtAddresses.IsIPv6 uri then 1 else 0) |> List.toArray
@@ -445,8 +447,7 @@
         /// Whether a later answer of a known camera replaces its addresses. A camera can answer
         /// once over each protocol: an answer with only IPv6 addresses doesn't replace IPv4 ones.
         static member Replaces(known:Uri[], answer:Uri[]) =
-            let onlyIPv6 (uris:Uri[]) = uris |> Array.forall NvtAddresses.IsIPv6
-            not (known.SequenceEqual(answer)) && not (onlyIPv6 answer && not (onlyIPv6 known))
+            not (known.SequenceEqual(answer)) && not (NvtAddresses.OnlyIPv6 answer && not (NvtAddresses.OnlyIPv6 known))
     end
 
     type NvtManager() = class
@@ -463,7 +464,7 @@
             m_subj.OnNext(node :> INvtNode)
         )
 
-        let process_online (ep_meta:EndpointDiscoveryMetadata, msgSeq:DiscoveryMessageSequence) = 
+        let rec process_answer waited (ep_meta:EndpointDiscoveryMetadata, msgSeq:DiscoveryMessageSequence) = 
             let ep_ref = ep_meta.Address.Uri.OriginalString
             let uris = NvtAddresses.IPv4First(ep_meta.ListenUris.ToArray())
             let scopes = ep_meta.Scopes.ToArray()
@@ -471,7 +472,13 @@
             let node  = new NvtOnlineDescriptor(identity, msgSeq)
             tramp.Drop(fun ()->
                 let exist, origin_node = online_nodes.TryGetValue(ep_ref)
-                if not exist then
+                if not exist && not waited && NvtAddresses.OnlyIPv6 uris then
+                    //its answer over IPv4 may be just behind, and it is the one to use
+                    async {
+                        do! Async.Sleep 2000
+                        process_answer true (ep_meta, msgSeq)
+                    } |> Async.Start
+                elif not exist then
                     let conflicted_nodes = 
                         online_nodes |> Seq.filter (fun kv ->
                             kv.Value.identity.uris.Intersect(uris).Any()
@@ -492,6 +499,8 @@
                         online_nodes.[ep_ref] <- node
                         notify_online node
             )
+
+        let process_online = process_answer false
 
         let process_offline (ep_meta:EndpointDiscoveryMetadata, msgSeq:DiscoveryMessageSequence) = 
             tramp.Drop(fun ()->
