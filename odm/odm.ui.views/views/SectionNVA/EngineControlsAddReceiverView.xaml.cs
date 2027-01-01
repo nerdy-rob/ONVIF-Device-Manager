@@ -19,7 +19,7 @@ using odm.ui.core;
 using onvif.services;
 using utils;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 
 namespace odm.ui.activities {
 	/// <summary>

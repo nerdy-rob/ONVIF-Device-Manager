@@ -18,7 +18,7 @@ using odm.ui.core;
 using onvif.services;
 using utils;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using System.Reactive.Disposables;
 
 namespace odm.ui.activities {

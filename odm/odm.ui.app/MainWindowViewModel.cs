@@ -7,9 +7,9 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Prism.Events;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Prism.Events;
+using Unity;
 
 using odm.controllers;
 using odm.ui.viewModels;

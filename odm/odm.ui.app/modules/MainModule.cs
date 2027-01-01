@@ -1,6 +1,7 @@
-﻿using Microsoft.Practices.Prism.Modularity;
-using Microsoft.Practices.Prism.Regions;
-using Microsoft.Practices.Unity;
+﻿using Prism.Ioc;
+using Prism.Modularity;
+using Prism.Regions;
+using Unity;
 using odm.controllers;
 using odm.ui.activities;
 using odm.ui.controls;
@@ -22,10 +23,13 @@ namespace odm.ui {
 			container.RegisterInstance<MainModule>(this);
 		}
 
-		public void Initialize() {
-			container.RegisterInstance<MainModule>(new MainModule(container));
+		public void RegisterTypes(IContainerRegistry containerRegistry) {
+		}
 
+		public void OnInitialized(IContainerProvider containerProvider) {
 			contentController = container.Resolve<ContentController>();
+			//events only hold it weakly, so the container has to keep it alive
+			container.RegisterInstance<ContentController>(contentController);
 
 			//InitContainerFake();
 			InitContainer();

@@ -1,7 +1,7 @@
 ﻿using System.Windows.Controls;
 using odm.ui.viewModels;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.ui.activities;
 using Microsoft.FSharp.Core;
 using System.Reactive.Disposables;

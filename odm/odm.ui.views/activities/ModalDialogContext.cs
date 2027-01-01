@@ -4,13 +4,16 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Windows;
 using System.Windows.Threading;
-using Microsoft.Practices.Unity;
+using Unity;
+using Unity.Injection;
+using Unity.Lifetime;
+using Unity.Resolution;
 using utils;
 using System.Windows.Media;
 
 namespace odm.ui.activities {
 	public class ModalDialogContext:IUnityContainer, IDisposable {
-		UnityContainer container = new UnityContainer();
+		readonly IUnityContainer container = new UnityContainer();
 		//protected Dispatcher dispatcher;
 		//protected ModalDialogView dialog = new ModalDialogView();
 		protected CompositeDisposable disposables = new CompositeDisposable();
@@ -68,52 +71,40 @@ namespace odm.ui.activities {
 		}
 
 		#region IUnityContainer implementation
-		public IUnityContainer AddExtension(UnityContainerExtension extension) {
-			return container.AddExtension(extension);
+		public IUnityContainer Parent {
+			get { return container.Parent; }
 		}
 
-		public object BuildUp(Type t, object existing, string name, params ResolverOverride[] resolverOverrides) {
-			return container.BuildUp(t, existing, name, resolverOverrides);
-		}
-
-		public object Configure(Type configurationInterface) {
-			return container.Configure(configurationInterface);
+		public IEnumerable<IContainerRegistration> Registrations {
+			get { return container.Registrations; }
 		}
 
 		public IUnityContainer CreateChildContainer() {
 			return container.CreateChildContainer();
 		}
 
-		public IUnityContainer Parent {
-			get { return container.Parent; }
+		public IUnityContainer RegisterType(Type registeredType, Type mappedToType, string name, ITypeLifetimeManager lifetimeManager, params InjectionMember[] injectionMembers) {
+			return container.RegisterType(registeredType, mappedToType, name, lifetimeManager, injectionMembers);
 		}
 
-		public IUnityContainer RegisterInstance(Type t, string name, object instance, LifetimeManager lifetime) {
-			return container.RegisterInstance(t, name, instance, lifetime);
+		public IUnityContainer RegisterInstance(Type type, string name, object instance, IInstanceLifetimeManager lifetimeManager) {
+			return container.RegisterInstance(type, name, instance, lifetimeManager);
 		}
 
-		public IUnityContainer RegisterType(Type from, Type to, string name, LifetimeManager lifetimeManager, params InjectionMember[] injectionMembers) {
-			return container.RegisterType(from, to, name, lifetimeManager, injectionMembers);
+		public IUnityContainer RegisterFactory(Type type, string name, Func<IUnityContainer, Type, string, object> factory, IFactoryLifetimeManager lifetimeManager) {
+			return container.RegisterFactory(type, name, factory, lifetimeManager);
 		}
 
-		public IEnumerable<ContainerRegistration> Registrations {
-			get { return container.Registrations;}
+		public bool IsRegistered(Type type, string name) {
+			return container.IsRegistered(type, name);
 		}
 
-		public IUnityContainer RemoveAllExtensions() {
-			return container.RemoveAllExtensions();
+		public object Resolve(Type type, string name, params ResolverOverride[] overrides) {
+			return container.Resolve(type, name, overrides);
 		}
 
-		public object Resolve(Type t, string name, params ResolverOverride[] resolverOverrides) {
-			return container.Resolve(t, name, resolverOverrides);
-		}
-
-		public IEnumerable<object> ResolveAll(Type t, params ResolverOverride[] resolverOverrides) {
-			return container.ResolveAll(t, resolverOverrides);
-		}
-
-		public void Teardown(object o) {
-			container.Teardown(o);
+		public object BuildUp(Type type, object existing, string name, params ResolverOverride[] overrides) {
+			return container.BuildUp(type, existing, name, overrides);
 		}
 
 		#endregion

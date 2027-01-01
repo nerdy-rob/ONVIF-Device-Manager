@@ -2,8 +2,8 @@
 using System.Text;
 using System.Windows.Controls;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Prism.Commands;
-using Microsoft.Practices.Unity;
+using Prism.Commands;
+using Unity;
 using Microsoft.Win32;
 using odm.infra;
 using odm.ui.core;

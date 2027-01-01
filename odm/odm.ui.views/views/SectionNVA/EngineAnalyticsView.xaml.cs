@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Microsoft.Practices.Unity;
+using Unity;
 using odm.ui.controls;
 using System.Reactive.Disposables;
 using Microsoft.FSharp.Control;
@@ -19,7 +19,7 @@ using odm.infra;
 using odm.player;
 using odm.ui.core;
 using onvif.services;
-using Microsoft.Practices.Prism.Commands;
+using Prism.Commands;
 using utils;
 
 namespace odm.ui.activities {

@@ -10,7 +10,7 @@
     open System.Windows
     open System.Windows.Threading
     
-    open Microsoft.Practices.Unity
+    open Unity
 
     open utils
     open utils.fsharp

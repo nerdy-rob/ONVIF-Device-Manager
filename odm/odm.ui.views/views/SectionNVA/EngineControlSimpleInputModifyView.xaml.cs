@@ -18,11 +18,11 @@ using odm.ui.core;
 using odm.player;
 using onvif.services;
 using Microsoft.FSharp.Control;
-using Microsoft.Practices.Unity;
+using Unity;
 using System.Reactive.Disposables;
 using utils;
-using Microsoft.Windows.Controls;
-using Microsoft.Practices.Prism.Commands;
+using Xceed.Wpf.Toolkit;
+using Prism.Commands;
 using System.Windows.Controls.Primitives;
 
 

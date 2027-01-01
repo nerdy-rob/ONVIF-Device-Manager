@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:l="clr-namespace:odm.ui.controls"
              xmlns:g="clr-namespace:odm.ui.controls.GraphEditor"
-             xmlns:wtk="http://schemas.microsoft.com/winfx/2006/xaml/presentation/toolkit/extended" 
+             xmlns:wtk="http://schemas.xceed.com/wpf/xaml/toolkit" 
              mc:Ignorable="d"
              x:Name="ctrl"
              d:DesignHeight="300" d:DesignWidth="300">

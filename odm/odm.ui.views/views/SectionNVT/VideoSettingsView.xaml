@@ -3,14 +3,13 @@
 	xmlns:l="clr-namespace:odm.ui.controls"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:wtk="clr-namespace:Microsoft.Windows.Controls;assembly=WPFToolkit.Extended"
-	xmlns:cmd="clr-namespace:Microsoft.Practices.Prism.Commands;assembly=Microsoft.Practices.Prism"
+	xmlns:wtk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
 	x:Name="ctrl">
 	<DockPanel>
 		<Border Style="{DynamicResource SettingsFooter}">
 			<WrapPanel>
-				<Button Style="{DynamicResource PrimaryButton}" cmd:Click.Command="{Binding ApplyCommand, ElementName=ctrl}" IsEnabled="{Binding IsModified}" Content="{Binding ButtonsStrings.save, ElementName=ctrl}"/>
-				<Button cmd:Click.Command="{Binding RevertCommand, ElementName=ctrl}" IsEnabled="{Binding IsModified}" Content="{Binding ButtonsStrings.cancel, ElementName=ctrl}"/>
+				<Button Style="{DynamicResource PrimaryButton}" Command="{Binding ApplyCommand, ElementName=ctrl}" IsEnabled="{Binding IsModified}" Content="{Binding ButtonsStrings.save, ElementName=ctrl}"/>
+				<Button Command="{Binding RevertCommand, ElementName=ctrl}" IsEnabled="{Binding IsModified}" Content="{Binding ButtonsStrings.cancel, ElementName=ctrl}"/>
 			</WrapPanel>
 		</Border>
 		<ScrollViewer DockPanel.Dock="Bottom" MaxHeight="260" Style="{DynamicResource SettingsScroll}">

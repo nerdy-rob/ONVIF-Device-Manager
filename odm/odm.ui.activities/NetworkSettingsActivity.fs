@@ -10,9 +10,9 @@
     open System.Windows
     open System.Windows.Threading
     
-    open Microsoft.Practices.Unity
-    //open Microsoft.Practices.Prism.Commands
-    //open Microsoft.Practices.Prism.Events
+    open Unity
+    //open Prism.Commands
+    //open Prism.Events
 
     open onvif.services
     open onvif.utils

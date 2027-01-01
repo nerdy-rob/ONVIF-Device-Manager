@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Microsoft.Practices.Prism.Events;
+using Prism.Events;
 using odm.ui.controls;
 using odm.ui.core;
 using utils;
