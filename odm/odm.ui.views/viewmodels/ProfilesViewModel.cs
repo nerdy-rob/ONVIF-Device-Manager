@@ -14,7 +14,7 @@ namespace odm.ui.viewModels {
     public class ProfilesViewModel:DependencyObject, IDisposable {
 		public ProfilesViewModel(IUnityContainer container, string systemProfile, String chanToken) {
             Profiles = new ObservableCollection<Profile>();
-            this.eventAggregator = container.Resolve<EventAggregator>();
+            this.eventAggregator = container.Resolve<IEventAggregator>();
             CurrentSession = container.Resolve<INvtSession>();
             //ChannelToken = container.Resolve <VideoSourceToken>();
             SystemProfile = systemProfile;
@@ -28,7 +28,7 @@ namespace odm.ui.viewModels {
 		public ObservableCollection<Profile> Profiles { get; set; }
         List<Profile> OriginProfilesList = new List<Profile>();
         public string SystemProfile { get; set; }
-        EventAggregator eventAggregator;
+        IEventAggregator eventAggregator;
         INvtSession CurrentSession;
 
         //void SelectProfile() {

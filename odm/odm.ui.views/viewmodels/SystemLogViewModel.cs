@@ -22,7 +22,7 @@ namespace odm.ui.viewModels {
             SysTypes.Add(DefaultSysLogType);
             SysTypes.Add(new SysLogType(SystemLogType.access));
 
-			eventAggregator = container.Resolve<EventAggregator>();
+			eventAggregator = container.Resolve<IEventAggregator>();
         }
 		public LocalSystemLog Strings { get { return LocalSystemLog.instance; } }
 		public LocalDevice AppStrings { get { return LocalDevice.instance; } }
@@ -30,7 +30,7 @@ namespace odm.ui.viewModels {
 
         public ObservableCollection<SysLogType> SysTypes { get; set; }
         public static readonly SysLogType DefaultSysLogType = new SysLogType(SystemLogType.system);
-		EventAggregator eventAggregator;
+		IEventAggregator eventAggregator;
 		SysLogDescriptor logDescr;
 
 		public void Init(INvtSession session, Account account, SysLogDescriptor slogdescr) {

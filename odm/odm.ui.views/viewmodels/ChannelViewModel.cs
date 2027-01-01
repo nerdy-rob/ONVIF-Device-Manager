@@ -268,31 +268,31 @@ namespace odm.ui.viewModels {
 			//Snapshot = doGetImageSourceFromResource("odm-ui-views", "images/snapshot.png");
 			Snapshot = Resources.snapshot.ToBitmapSource();
 			snapshotToolTip = "No image available";
-			Buttons.Add(new ProfilesButton(container.Resolve<EventAggregator>(), session, videoSource.token, null, curAccount, dataProcInfo));
+			Buttons.Add(new ProfilesButton(container.Resolve<IEventAggregator>(), session, videoSource.token, null, curAccount, dataProcInfo));
 		}
 		void CreateButtons(Profile profile) {
 			var curAccount = DeviceLogins.ForSession(session);
 
 			if (profile.videoEncoderConfiguration != null) {
-				Buttons.Add(new LiveVideoButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
-				Buttons.Add(new VideoStreamingButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+				Buttons.Add(new LiveVideoButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+				Buttons.Add(new VideoStreamingButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 			}
 			if (devcap.imaging != null && devcap.imaging.xAddr != null && devcap.imaging.xAddr != string.Empty)
-				Buttons.Add(new ImagingButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+				Buttons.Add(new ImagingButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 
 			if (profile.videoEncoderConfiguration != null) {
 				if (profile.videoAnalyticsConfiguration != null && devcap.analytics != null && devcap.analytics.analyticsModuleSupport)
-					Buttons.Add(new AnalyticsButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+					Buttons.Add(new AnalyticsButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 				if (profile.videoAnalyticsConfiguration != null && devcap.analytics != null && devcap.analytics.ruleSupport)
-					Buttons.Add(new RulesButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+					Buttons.Add(new RulesButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 				if (profile.metadataConfiguration != null)
-					Buttons.Add(new MetadataButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+					Buttons.Add(new MetadataButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 				if (profile.ptzConfiguration != null)
-					Buttons.Add(new PTZButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+					Buttons.Add(new PTZButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 			}
-			Buttons.Add(new ProfilesButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+			Buttons.Add(new ProfilesButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 
-			//Buttons.Add(new UITestButton(container.Resolve<EventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
+			//Buttons.Add(new UITestButton(container.Resolve<IEventAggregator>(), session, videoSource.token, profile, curAccount, dataProcInfo));
 		}
 
 		#region Commands

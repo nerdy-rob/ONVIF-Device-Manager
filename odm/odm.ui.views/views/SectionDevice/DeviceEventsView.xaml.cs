@@ -76,7 +76,7 @@ namespace odm.ui.controls {
 		}
 
 		void Subscribe() {
-			container.Resolve<EventAggregator>().GetEvent<AddEventsFilterClick>().Publish(evarg);
+			container.Resolve<IEventAggregator>().GetEvent<AddEventsFilterClick>().Publish(evarg);
 		}
 
 		void ExploreNamespaces(IEnumerable<XmlElement> elements) {

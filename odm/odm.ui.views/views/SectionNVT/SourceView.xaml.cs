@@ -163,36 +163,36 @@ namespace odm.ui.views.SectionNVT {
 			////Snapshot = doGetImageSourceFromResource("odm-ui-views", "images/snapshot.png");
 			//Snapshot = Resources.snapshot.ToBitmapSource();
 			//snapshotToolTip = "No image available";
-			Buttons.Add(new ProfilesButton(container.Resolve<EventAggregator>(), args.nvtSession, args.channelDescr.videoSource.token, null, curAccount, dataProcInfo));
+			Buttons.Add(new ProfilesButton(container.Resolve<IEventAggregator>(), args.nvtSession, args.channelDescr.videoSource.token, null, curAccount, dataProcInfo));
 		}
 		void LoadButtons(SourceViewArgs args) {
 			var curAccount = DeviceLogins.ForSession(args.nvtSession);
 			var vsToken = args.channelDescr.videoSource.token;
 
 			if (args.selectedProfile.videoEncoderConfiguration != null) {
-				Buttons.Add(new LiveVideoButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
-				Buttons.Add(new VideoStreamingButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new LiveVideoButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new VideoStreamingButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 			}
 
 			var imgCaps = args.capabilities.imaging;
 			if (imgCaps != null && !String.IsNullOrEmpty(imgCaps.xAddr)) {
-				Buttons.Add(new ImagingButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new ImagingButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 			}
 
 			if (args.selectedProfile.videoAnalyticsConfiguration != null && args.capabilities.analytics != null && args.capabilities.analytics.analyticsModuleSupport)
-				Buttons.Add(new AnalyticsButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new AnalyticsButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 			if (args.selectedProfile.videoAnalyticsConfiguration != null && args.capabilities.analytics != null && args.capabilities.analytics.ruleSupport)
-				Buttons.Add(new RulesButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new RulesButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 			if (args.selectedProfile.metadataConfiguration != null)
-				Buttons.Add(new MetadataButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+				Buttons.Add(new MetadataButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 
 			if (args.selectedProfile.videoEncoderConfiguration != null) {
 				if (args.selectedProfile.ptzConfiguration != null)
-					Buttons.Add(new PTZButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+					Buttons.Add(new PTZButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 			}
-			Buttons.Add(new ProfilesButton(container.Resolve<EventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
+			Buttons.Add(new ProfilesButton(container.Resolve<IEventAggregator>(), args.nvtSession, vsToken, args.selectedProfile, curAccount, dataProcInfo));
 
-			//Buttons.Add(new UITestButton(container.Resolve<EventAggregator>(), args.nvtSession, videoSource.token, profile, curAccount, dataProcInfo));
+			//Buttons.Add(new UITestButton(container.Resolve<IEventAggregator>(), args.nvtSession, videoSource.token, profile, curAccount, dataProcInfo));
 		}
 
 		public void Dispose() {
