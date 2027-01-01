@@ -52,23 +52,23 @@
 		</Style.Triggers>
 	</Style>
 
-	<!--Symbols come from the icon font that ships with Windows 10 and 11-->
+	<!--Symbols come from the icon font that ships with Windows 10 and 11. Its lines are thin, so they are drawn bold-->
 	<FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
 	<Style x:Key="Icon" TargetType="{x:Type TextBlock}">
 		<Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
-		<Setter Property="FontWeight" Value="Normal"/>
-		<Setter Property="FontSize" Value="14"/>
+		<Setter Property="FontWeight" Value="Bold"/>
+		<Setter Property="FontSize" Value="16"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 		<Setter Property="HorizontalAlignment" Value="Center"/>
 	</Style>
 	<!--A symbol without a frame. Give it a ToolTip and an AutomationProperties.Name-->
 	<Style x:Key="IconButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
 		<Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
-		<Setter Property="FontWeight" Value="Normal"/>
-		<Setter Property="FontSize" Value="14"/>
+		<Setter Property="FontWeight" Value="Bold"/>
+		<Setter Property="FontSize" Value="16"/>
 		<Setter Property="Background" Value="Transparent"/>
 		<Setter Property="BorderBrush" Value="Transparent"/>
-		<Setter Property="Foreground" Value="{DynamicResource ForegroundMuted}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Foreground}"/>
 		<Setter Property="Padding" Value="0"/>
 		<Setter Property="Width" Value="28"/>
 		<Setter Property="Height" Value="28"/>

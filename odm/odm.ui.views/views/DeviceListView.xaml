@@ -27,7 +27,7 @@
 									<ColumnDefinition Width="Auto"/>
 									<ColumnDefinition/>
 								</Grid.ColumnDefinitions>
-								<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE721;" Margin="0,0,6,0" Foreground="{DynamicResource ForegroundMuted}"/>
+								<TextBlock Style="{DynamicResource Icon}" FontSize="14" Text="&#xE721;" Margin="0,0,6,0" Foreground="{DynamicResource Foreground}"/>
 								<TextBlock x:Name="hint" Grid.Column="1" Margin="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"
 									Text="Name, location or address" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundMuted}"/>
 								<ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center"/>
@@ -55,7 +55,7 @@
 				x:Name="hideButton"
 				Command="l:DeviceListView.HideCommand"
 				ToolTip="Collapse" AutomationProperties.Name="Collapse"
-				Content="&#xE76B;" FontSize="12" Style="{DynamicResource IconButton}"
+				Content="&#xE76B;" FontSize="14" Style="{DynamicResource IconButton}"
 				Margin="0,0,6,0" VerticalAlignment="Center"/>
 		</l:ContentColumn.Header>
 
@@ -65,7 +65,7 @@
 					HorizontalAlignment="Right" AutomationProperties.Name="{Binding Strings.refresh}"
 					Command="{Binding onRefresh}">
 					<StackPanel Orientation="Horizontal">
-						<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE72C;" Margin="0,0,6,0"/>
+						<TextBlock Style="{DynamicResource Icon}" FontSize="14" Text="&#xE72C;" Margin="0,0,6,0"/>
 						<TextBlock Text="{Binding Strings.refresh}"/>
 					</StackPanel>
 				</Button>
@@ -74,7 +74,7 @@
 					HorizontalAlignment="Left" AutomationProperties.Name="{Binding Strings.manualadd}"
 					ToolTip="Manually add">
 					<StackPanel Orientation="Horizontal">
-						<TextBlock Style="{DynamicResource Icon}" FontSize="12" Text="&#xE710;" Margin="0,0,6,0"/>
+						<TextBlock Style="{DynamicResource Icon}" FontSize="14" Text="&#xE710;" Margin="0,0,6,0"/>
 						<TextBlock Text="{Binding Strings.manualadd}"/>
 					</StackPanel>
 				</Button>
@@ -86,7 +86,7 @@
 					AutomationProperties.Name="Name, location or address"
 					Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SearchTextBox}"/>
 				<Button Name="btnresetFilter" HorizontalAlignment="Right" Margin="0,0,2,0"
-					Content="&#xE711;" Width="26" Height="26" FontSize="10"
+					Content="&#xE711;" Width="26" Height="26" FontSize="12"
 					ToolTip="Clear" AutomationProperties.Name="Clear">
 					<Button.Style>
 						<Style TargetType="{x:Type Button}" BasedOn="{StaticResource IconButton}">

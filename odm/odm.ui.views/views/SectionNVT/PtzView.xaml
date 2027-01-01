@@ -7,11 +7,26 @@
 	<UserControl.Resources>
 		<Style x:Key="PadButton" TargetType="{x:Type l:HoldButton}" BasedOn="{StaticResource {x:Type Button}}">
 			<Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
-			<Setter Property="FontSize" Value="14"/>
+			<Setter Property="FontSize" Value="18"/>
+			<Setter Property="FontWeight" Value="Bold"/>
+			<Setter Property="Background" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource ButtonBackgroundHighlight}"/>
+			<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundHighlight}"/>
 			<Setter Property="Width" Value="40"/>
 			<Setter Property="Height" Value="36"/>
 			<Setter Property="Padding" Value="0"/>
 			<Setter Property="Margin" Value="2"/>
+			<Style.Triggers>
+				<Trigger Property="IsMouseOver" Value="True">
+					<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+					<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+				</Trigger>
+				<Trigger Property="IsPressed" Value="True">
+					<Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}"/>
+					<Setter Property="BorderBrush" Value="{DynamicResource Foreground}"/>
+					<Setter Property="Foreground" Value="{DynamicResource ButtonForegroundPressed}"/>
+				</Trigger>
+			</Style.Triggers>
 		</Style>
 
 		<!--A name, its value and the slider that sets it. It is hidden together with its slider-->

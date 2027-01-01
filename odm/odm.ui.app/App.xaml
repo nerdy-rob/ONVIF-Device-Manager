@@ -91,7 +91,7 @@
                     <Setter.Value>
                         <DataTemplate>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Icon}" Width="16" Margin="0,0,10,0" Text="{Binding Icon}"/>
+                                <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Icon}" Width="18" Margin="0,0,10,0" Text="{Binding Icon}"/>
                                 <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsChBoxChecked}" Visibility="{Binding IsCheckBox}"/>
                                 <TextBlock Text="{Binding LinkName}" IsEnabled="{Binding IsChBoxEnabled}" TextTrimming="CharacterEllipsis"/>
                             </DockPanel>

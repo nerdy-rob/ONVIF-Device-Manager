@@ -22,15 +22,15 @@
 			<Button
 				ToolTip="{Binding Titles.backgroundTasks, ElementName=ctrl}" AutomationProperties.Name="{Binding Titles.backgroundTasks, ElementName=ctrl}"
 				Command="l:ToolBarView.BackgroundTasksCommand" Style="{DynamicResource IconButton}"
-				Content="&#xE9D5;" FontSize="16" Width="34" Height="32" Margin="2,0,0,0"/>
+				Content="&#xE9D5;" FontSize="18" Width="34" Height="32" Margin="2,0,0,0"/>
 			<Button
 				ToolTip="{Binding Titles.appsettings, ElementName=ctrl}" AutomationProperties.Name="{Binding Titles.appsettings, ElementName=ctrl}"
 				Command="l:ToolBarView.AppSettingsCommand" Style="{DynamicResource IconButton}"
-				Content="&#xE713;" FontSize="16" Width="34" Height="32" Margin="2,0,0,0"/>
+				Content="&#xE713;" FontSize="18" Width="34" Height="32" Margin="2,0,0,0"/>
 			<Button
 				ToolTip="{Binding Titles.about, ElementName=ctrl}" AutomationProperties.Name="{Binding Titles.about, ElementName=ctrl}"
 				Command="l:ToolBarView.AboutCommand" Style="{DynamicResource IconButton}"
-				Content="&#xE897;" FontSize="16" Width="34" Height="32" Margin="2,0,0,0"/>
+				Content="&#xE897;" FontSize="18" Width="34" Height="32" Margin="2,0,0,0"/>
 		</StackPanel>
 	</Grid>
             <!--<ComboBox x:Name="themeSelector" SelectedValue="{Binding CurrentTheme}" >
