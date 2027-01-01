@@ -217,7 +217,7 @@
     <Compile Include="controls\DeviceChannelControl.cs" />
     <Compile Include="controls\DirectionRoseControl.cs" />
     <Compile Include="controls\ControlNumericTextBox.cs" />
-    <Compile Include="controls\ControlVbDirection.cs" />
+    <Compile Include="controls\HoldButton.cs" />
     <Compile Include="controls\ControlXMLView.cs" />
     <Compile Include="controls\CustomWindow.cs" />
     <Compile Include="controls\DeviceListControl.cs" />
@@ -262,6 +262,7 @@
     <Compile Include="core\CredentialStore.cs" />
     <Compile Include="core\DeviceLogins.cs" />
     <Compile Include="core\Confirm.cs" />
+    <Compile Include="core\LatestOnly.cs" />
     <Compile Include="core\DeviceState.cs" />
     <Compile Include="core\LoginActionHelper.cs" />
     <Compile Include="core\CustomCommands.cs" />

@@ -69,7 +69,7 @@
     <string name="analogueOutput" value="類比輸出" />
     <string name="profileEditor" value="Profiles" />
     <string name="modules" value="Analytics modules management" />
-    <string name="ptz" value="PTZ сontrol" />
+    <string name="ptz" value="PTZ control" />
     <string name="analytics" value="Analytics" />
     <string name="confAnalyticsModules" value="Configure Analytics Modules" />
     <string name="analyticsModuleCofig" value="Analytics module config" />

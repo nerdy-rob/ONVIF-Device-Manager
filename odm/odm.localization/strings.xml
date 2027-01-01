@@ -225,7 +225,7 @@
         <string name="analogueOutput" value="Analogue output" />
         <string name="profileEditor" value="Profiles" />
         <string name="modules" value="Analytics modules management" />
-        <string name="ptz" value="PTZ сontrol" />
+        <string name="ptz" value="PTZ control" />
         <string name="analytics" value="Analytics" />
         <string name="confAnalyticsModules" value="Configure analytics modules" />
         <string name="analyticsModuleCofig" value="Analytics module configuration" />
@@ -498,7 +498,7 @@
         <string name="analogueOutput" value="Analogue output" />
         <string name="profileEditor" value="Profiles" />
         <string name="modules" value="Analytics modules management" />
-        <string name="ptz" value="PTZ сontrol" />
+        <string name="ptz" value="PTZ control" />
         <string name="analytics" value="Analytics" />
         <string name="confAnalyticsModules" value="Configure analytics modules" />
         <string name="analyticsModuleCofig" value="Analytics module config" />
