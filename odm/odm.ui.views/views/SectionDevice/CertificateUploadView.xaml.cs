@@ -6,7 +6,7 @@ using Microsoft.Practices.Unity;
 using odm.infra;
 using Microsoft.Practices.Prism.Commands;
 using System.Collections.Generic;
-using Org.BouncyCastle.X509;
+using System.Security.Cryptography.X509Certificates;
 using onvif.services;
 using utils;
 
@@ -59,14 +59,10 @@ namespace odm.ui.activities {
 			captionDetails.CreateBinding(TextBlock.TextProperty, Strings, s => s.details);
 		}
 		public string CertificateNum(Certificate cert) {
-			var certParser = new X509CertificateParser();
-			var x509 = certParser.ReadCertificate(cert.certificate.data);
-			return x509.SerialNumber.ToString();
+			return new X509Certificate2(cert.certificate.data).SerialNumber;
 		}
 		public string CertificateToString(Certificate cert) {
-			var certParser = new X509CertificateParser();
-			var x509 = certParser.ReadCertificate(cert.certificate.data);
-			return x509.ToString();
+			return new X509Certificate2(cert.certificate.data).ToString();
 		}
 		public void Dispose() {
 			Cancel();

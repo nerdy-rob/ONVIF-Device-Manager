@@ -34,12 +34,6 @@
         "Entry"
         {
         "MsmKey" = "8:_1954FC54F1E015A912CDE6484AF98762"
-        "OwnerKey" = "8:_8EC31F58F2AFD694299AD5F34CED8810"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_1954FC54F1E015A912CDE6484AF98762"
         "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -159,18 +153,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_351902B231FE19C9FE7D8A5F3ED00521"
-        "OwnerKey" = "8:_A4CCB8CB8A76A9958C9CDE5EEA351A55"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_351902B231FE19C9FE7D8A5F3ED00521"
-        "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_3630EA6713D2418BAB2E378EEC8540C5"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -238,12 +220,6 @@
         "Entry"
         {
         "MsmKey" = "8:_43849F7B67915A84D21E34F27998A1BE"
-        "OwnerKey" = "8:_8EC31F58F2AFD694299AD5F34CED8810"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_43849F7B67915A84D21E34F27998A1BE"
         "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -251,12 +227,6 @@
         {
         "MsmKey" = "8:_43849F7B67915A84D21E34F27998A1BE"
         "OwnerKey" = "8:_7E9ED84E0C9E9D49CABA656E513B2551"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_43849F7B67915A84D21E34F27998A1BE"
-        "OwnerKey" = "8:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -359,18 +329,6 @@
         {
         "MsmKey" = "8:_4A85F0726F26483C24439CC14D160ED2"
         "OwnerKey" = "8:_20B9693FA95C64D43B8688D5AE9D5F26"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
-        "OwnerKey" = "8:_A4CCB8CB8A76A9958C9CDE5EEA351A55"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
-        "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -545,12 +503,6 @@
         {
         "MsmKey" = "8:_885784959FE8F536499D21F9DFF553FA"
         "OwnerKey" = "8:_E6B5B409107B65DFE1E171C6F5B979D9"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_8EC31F58F2AFD694299AD5F34CED8810"
-        "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -802,12 +754,6 @@
         "Entry"
         {
         "MsmKey" = "8:_C26096CBEDFC5E4FB32E54EBABA088C9"
-        "OwnerKey" = "8:_8EC31F58F2AFD694299AD5F34CED8810"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_C26096CBEDFC5E4FB32E54EBABA088C9"
         "OwnerKey" = "8:_F43541B8EA0B44038EA7DF3030CE87DA"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -815,12 +761,6 @@
         {
         "MsmKey" = "8:_C26096CBEDFC5E4FB32E54EBABA088C9"
         "OwnerKey" = "8:_7E9ED84E0C9E9D49CABA656E513B2551"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_C26096CBEDFC5E4FB32E54EBABA088C9"
-        "OwnerKey" = "8:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -1210,12 +1150,6 @@
         "Entry"
         {
         "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_8EC31F58F2AFD694299AD5F34CED8810"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_A6E92ED48C03A64438BA48CF25B825A5"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -1253,12 +1187,6 @@
         {
         "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_7E9ED84E0C9E9D49CABA656E513B2551"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -1307,12 +1235,6 @@
         {
         "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_77811A02E498A01E6011221A3FFFBB4E"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
-        "MsmKey" = "8:_UNDEFINED"
-        "OwnerKey" = "8:_351902B231FE19C9FE7D8A5F3ED00521"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -1580,16 +1502,16 @@
             {
             "AssemblyRegister" = "3:1"
             "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:System.Reactive.Linq, Version=2.0.20823.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL"
+            "AssemblyAsmDisplayName" = "8:System.Reactive, Version=6.0.0.0, Culture=neutral, PublicKeyToken=94bc3704cddfc263, processorArchitecture=MSIL"
                 "ScatterAssemblies"
                 {
                     "_1954FC54F1E015A912CDE6484AF98762"
                     {
-                    "Name" = "8:System.Reactive.Linq.dll"
+                    "Name" = "8:System.Reactive.dll"
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:System.Reactive.Linq.dll"
+            "SourcePath" = "8:System.Reactive.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
@@ -1802,37 +1724,6 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{9F6F8455-1EF1-4B85-886A-4223BCC8E7F7}:_351902B231FE19C9FE7D8A5F3ED00521"
-            {
-            "AssemblyRegister" = "3:1"
-            "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:crypto, Version=1.7.9025.40580, Culture=neutral, processorArchitecture=MSIL"
-                "ScatterAssemblies"
-                {
-                    "_351902B231FE19C9FE7D8A5F3ED00521"
-                    {
-                    "Name" = "8:crypto.dll"
-                    "Attributes" = "3:512"
-                    }
-                }
-            "SourcePath" = "8:crypto.dll"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:TRUE"
-            "IsolateTo" = "8:"
-            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_3630EA6713D2418BAB2E378EEC8540C5"
             {
             "SourcePath" = "8:..\\odm\\odm.localization\\locales\\eng.xml"
@@ -1979,16 +1870,16 @@
             {
             "AssemblyRegister" = "3:1"
             "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:System.Reactive.Core, Version=2.0.20823.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL"
+            "AssemblyAsmDisplayName" = "8:System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL"
                 "ScatterAssemblies"
                 {
                     "_43849F7B67915A84D21E34F27998A1BE"
                     {
-                    "Name" = "8:System.Reactive.Core.dll"
+                    "Name" = "8:System.Threading.Tasks.Extensions.dll"
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:System.Reactive.Core.dll"
+            "SourcePath" = "8:System.Threading.Tasks.Extensions.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
@@ -2082,37 +1973,6 @@
                     }
                 }
             "SourcePath" = "8:Microsoft.Practices.ServiceLocation.dll"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:TRUE"
-            "IsolateTo" = "8:"
-            }
-            "{9F6F8455-1EF1-4B85-886A-4223BCC8E7F7}:_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
-            {
-            "AssemblyRegister" = "3:1"
-            "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:System.Reactive.Windows.Threading, Version=2.0.20823.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL"
-                "ScatterAssemblies"
-                {
-                    "_6C7DEB2D5C4E53DB9B02B8CF98EB8CE8"
-                    {
-                    "Name" = "8:System.Reactive.Windows.Threading.dll"
-                    "Attributes" = "3:512"
-                    }
-                }
-            "SourcePath" = "8:System.Reactive.Windows.Threading.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
@@ -2350,37 +2210,6 @@
                     }
                 }
             "SourcePath" = "8:utils.linq.dll"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:TRUE"
-            "IsolateTo" = "8:"
-            }
-            "{9F6F8455-1EF1-4B85-886A-4223BCC8E7F7}:_8EC31F58F2AFD694299AD5F34CED8810"
-            {
-            "AssemblyRegister" = "3:1"
-            "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:System.Reactive.PlatformServices, Version=2.0.20823.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL"
-                "ScatterAssemblies"
-                {
-                    "_8EC31F58F2AFD694299AD5F34CED8810"
-                    {
-                    "Name" = "8:System.Reactive.PlatformServices.dll"
-                    "Attributes" = "3:512"
-                    }
-                }
-            "SourcePath" = "8:System.Reactive.PlatformServices.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"
@@ -2719,7 +2548,7 @@
             {
             "AssemblyRegister" = "3:1"
             "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:FSharp.Core, Version=4.3.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL"
+            "AssemblyAsmDisplayName" = "8:FSharp.Core, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL"
                 "ScatterAssemblies"
                 {
                     "_AFFC27F347E6F69FD34854EA0D5CF6F0"
@@ -2821,16 +2650,16 @@
             {
             "AssemblyRegister" = "3:1"
             "AssemblyIsInGAC" = "11:FALSE"
-            "AssemblyAsmDisplayName" = "8:System.Reactive.Interfaces, Version=2.0.20823.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL"
+            "AssemblyAsmDisplayName" = "8:System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL"
                 "ScatterAssemblies"
                 {
                     "_C26096CBEDFC5E4FB32E54EBABA088C9"
                     {
-                    "Name" = "8:System.Reactive.Interfaces.dll"
+                    "Name" = "8:System.Runtime.CompilerServices.Unsafe.dll"
                     "Attributes" = "3:512"
                     }
                 }
-            "SourcePath" = "8:System.Reactive.Interfaces.dll"
+            "SourcePath" = "8:System.Runtime.CompilerServices.Unsafe.dll"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_7F9B86A2F7E94DD1837F017D96CF3DB2"

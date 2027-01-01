@@ -3,7 +3,6 @@ using System.Reactive.Disposables;
 using System.Windows;
 using utils;
 using System.Reactive.Concurrency;
-using System.Reactive.Threading;
 
 namespace odm.ui.activities {
 	public interface IViewPresenter {
