@@ -432,22 +432,33 @@
     type NvtAddresses() = class
         static member IsIPv6(uri:Uri) = uri.IsAbsoluteUri && uri.HostNameType = UriHostNameType.IPv6
 
-        static member OnlyIPv6(uris:Uri[]) = uris |> Array.forall NvtAddresses.IsIPv6
+        /// 169.254.x.x: an address a camera gives itself, which a PC on the normal network can't reach
+        static member IsSelfAssigned(uri:Uri) =
+            uri.IsAbsoluteUri && uri.HostNameType = UriHostNameType.IPv4 && uri.Host.StartsWith("169.254.")
+
+        /// 0 for the IPv4 addresses and names, 1 for self-assigned IPv4, 2 for IPv6
+        static member private Rank(uri:Uri) =
+            if NvtAddresses.IsIPv6 uri then 2 elif NvtAddresses.IsSelfAssigned uri then 1 else 0
+
+        static member private BestRank(uris:Uri[]) =
+            if Array.isEmpty uris then 3 else uris |> Array.map NvtAddresses.Rank |> Array.min
+
+        /// whether a better address may still follow in another answer
+        static member OnlySecondChoice(uris:Uri[]) = NvtAddresses.BestRank uris > 0
 
         /// the IPv4 addresses and names first, otherwise in the order given
         static member IPv4First(uris:Uri[]) : Uri[] =
-            uris |> Array.toList |> List.sortBy (fun uri -> if NvtAddresses.IsIPv6 uri then 1 else 0) |> List.toArray
+            uris |> Array.toList |> List.sortBy NvtAddresses.Rank |> List.toArray
 
-        /// the addresses to show: the IPv6 ones only if there are no others
+        /// the addresses to show: self-assigned and IPv6 ones only if there are no others
         static member ToShow(uris:Uri[]) : Uri[] =
-            match uris |> Array.filter (fun uri -> not (NvtAddresses.IsIPv6 uri)) with
-            | [||] -> uris
-            | others -> others
+            let best = NvtAddresses.BestRank uris
+            uris |> Array.filter (fun uri -> NvtAddresses.Rank uri = best)
 
         /// Whether a later answer of a known camera replaces its addresses. A camera can answer
-        /// once over each protocol: an answer with only IPv6 addresses doesn't replace IPv4 ones.
+        /// once over each address: an answer with only IPv6 addresses doesn't replace IPv4 ones.
         static member Replaces(known:Uri[], answer:Uri[]) =
-            not (known.SequenceEqual(answer)) && not (NvtAddresses.OnlyIPv6 answer && not (NvtAddresses.OnlyIPv6 known))
+            not (known.SequenceEqual(answer)) && NvtAddresses.BestRank answer <= NvtAddresses.BestRank known
     end
 
     type NvtManager() = class
@@ -472,8 +483,8 @@
             let node  = new NvtOnlineDescriptor(identity, msgSeq)
             tramp.Drop(fun ()->
                 let exist, origin_node = online_nodes.TryGetValue(ep_ref)
-                if not exist && not waited && NvtAddresses.OnlyIPv6 uris then
-                    //its answer over IPv4 may be just behind, and it is the one to use
+                if not exist && not waited && NvtAddresses.OnlySecondChoice uris then
+                    //its answer over the normal IPv4 address may be just behind, and it is the one to use
                     async {
                         do! Async.Sleep 2000
                         process_answer true (ep_meta, msgSeq)

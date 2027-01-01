@@ -174,34 +174,42 @@
                 session.GetDNS()
             )
             
+            //some cameras leave fields out: then there is no address to show, but it's no reason to fail
+            let parse (text:string) =
+                match System.Net.IPAddress.TryParse(text) with
+                | true, ip -> ip
+                | _ -> new System.Net.IPAddress(0L)
+
             let dns = 
                 if dnsInfo |> NotNull then
                     if dnsInfo.fromDHCP && dnsInfo.dnsFromDHCP |> NotNull && dnsInfo.dnsFromDHCP.Count() > 0 then
-                        System.Net.IPAddress.Parse(dnsInfo.dnsFromDHCP.[0].iPv4Address)
-                    elif not dnsInfo.fromDHCP && dnsInfo.dnsManual |> NotNull && dnsInfo.dnsManual.Count() > 0 &&  not (String.IsNullOrWhiteSpace(dnsInfo.dnsManual.[0].iPv4Address)) then 
-                        System.Net.IPAddress.Parse(dnsInfo.dnsManual.[0].iPv4Address)
+                        parse dnsInfo.dnsFromDHCP.[0].iPv4Address
+                    elif not dnsInfo.fromDHCP && dnsInfo.dnsManual |> NotNull && dnsInfo.dnsManual.Count() > 0 then 
+                        parse dnsInfo.dnsManual.[0].iPv4Address
                     else
                         new System.Net.IPAddress(0L)
                 else
                     new System.Net.IPAddress(0L)
             
             let nicInfs = 
-                nics |> Seq.filter (fun x -> x.enabled) |> Seq.map (fun nic->
-                    let nic_cfg = nic.iPv4.config
+                (if nics |> IsNull then Seq.empty else nics |> Seq.filter (fun x -> x.enabled)) |> Seq.map (fun nic->
+                    let nic_cfg = if nic.iPv4 |> IsNull then null else nic.iPv4.config
                     let mac = 
-                        if nic.info |> NotNull then
+                        if nic.info |> NotNull && nic.info.hwAddress |> NotNull then
                             nic.info.hwAddress.Replace(':', '-').ToUpper()
                         else
                             null
                     let ip = System.Net.IPAddress(0L)
                     let subnet = 0
                     //let dhcp = nic.IPv4.Config.DHCP
-                    if nic_cfg.dhcp && nic_cfg.fromDHCP |> NotNull then
-                        let ip = System.Net.IPAddress.Parse(nic_cfg.fromDHCP.address)
+                    if nic_cfg |> IsNull then
+                        NicInfo(mac, ip, subnet)
+                    elif nic_cfg.dhcp && nic_cfg.fromDHCP |> NotNull then
+                        let ip = parse nic_cfg.fromDHCP.address
                         let subnet = nic_cfg.fromDHCP.prefixLength
                         NicInfo(mac, ip, subnet)
                     elif not nic_cfg.dhcp && NotNull(nic_cfg.manual) && nic_cfg.manual.Count()>0 then
-                        let ip = System.Net.IPAddress.Parse(nic_cfg.manual.[0].address)
+                        let ip = parse nic_cfg.manual.[0].address
                         let subnet = nic_cfg.manual.[0].prefixLength
                         NicInfo(mac, ip, subnet)
                     else

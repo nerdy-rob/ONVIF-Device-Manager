@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.ServiceModel.Security;
@@ -41,6 +42,12 @@ namespace odm.ui.core
         /// ProtocolException. This returns the fault that the device sent.
         /// </summary>
         public static Exception CorrectError(Exception error) {
+            //the response can be read only once
+            return error == null ? null : corrected.GetValue(error, ReadFault);
+        }
+        static readonly ConditionalWeakTable<Exception, Exception> corrected = new ConditionalWeakTable<Exception, Exception>();
+
+        static Exception ReadFault(Exception error) {
             var protoException = error as ProtocolException;
             if (protoException == null) {
                 return error;
@@ -68,6 +75,15 @@ namespace odm.ui.core
             }
 
             return error;
+        }
+
+        /// <summary>The error's own words, on one line and not too long.</summary>
+        public static string Detail(Exception error)
+        {
+            while (error is AggregateException && error.InnerException != null)
+                error = error.InnerException;
+            var text = string.Join(" ", (CorrectError(error).Message ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            return text.Length > 200 ? text.Substring(0, 200) + "\u2026" : text;
         }
 
         static bool IsLoginRefusal(Exception err)
