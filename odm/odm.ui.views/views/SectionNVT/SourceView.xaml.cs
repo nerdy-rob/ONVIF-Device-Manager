@@ -46,38 +46,25 @@ namespace odm.ui.views.SectionNVT {
 			return Apm.Iterate(LoadImpl(args)).Select(f => { return args; });
 		}
 		static IEnumerable<FSharpAsync<Unit>> LoadImpl(SourceViewArgs args) {
-			Profile[] profiles;
 			yield return args.nvtSession.GetProfiles().Select(pr => {
-				profiles = pr;
-				if (args.selectedProfileToken == null) {
-					//load default (first in list)
-					var prof = pr.FirstOrDefault(f => {
-						if (f.videoSourceConfiguration == null)
-							return false;//to show profile even if it corrupted
-						return f.videoSourceConfiguration.sourceToken == args.channelDescr.videoSource.token;
-					});
-					if (prof == null) {
-						args.selectedProfile = null;
-						args.selectedProfileToken = null;
-						return (Unit)null;
-					}
-					args.selectedProfile = prof;
-					args.selectedProfileToken = args.selectedProfile.token;
-				} else {
-					var prof = pr.FirstOrDefault(f => {
-						if (f.videoSourceConfiguration == null)
-							return false;
-						return f.videoSourceConfiguration.sourceToken == args.channelDescr.videoSource.token && f.token == args.selectedProfileToken;
-					});
-					if (prof == null) {
-						args.selectedProfile = null;
-						args.selectedProfileToken = null;
-						return (Unit)null;
-					}
-					args.selectedProfile = prof;
-				}
+				args.selectedProfile = ChooseProfile(pr, args.channelDescr.videoSource.token, args.selectedProfileToken);
+				args.selectedProfileToken = args.selectedProfile == null ? null : args.selectedProfile.token;
 				return (Unit)null;
 			});
+		}
+
+		/// <summary>
+		/// The profile to open a video source with: the one asked for, or else the first with a video
+		/// stream. Some cameras list a profile without one first, which leaves no live video to open.
+		/// </summary>
+		public static Profile ChooseProfile(IEnumerable<Profile> profiles, string videoSource, string wanted) {
+			var ofSource = (profiles ?? Enumerable.Empty<Profile>())
+				.Where(p => p != null && p.videoSourceConfiguration != null && p.videoSourceConfiguration.sourceToken == videoSource)
+				.ToList();
+			if (wanted != null) {
+				return ofSource.FirstOrDefault(p => p.token == wanted);
+			}
+			return ofSource.FirstOrDefault(p => p.videoEncoderConfiguration != null) ?? ofSource.FirstOrDefault();
 		}
 		#endregion Loader
 		public SourceView(IUnityContainer container) {
