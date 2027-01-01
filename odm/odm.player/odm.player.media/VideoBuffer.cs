@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Runtime.Serialization;
 using System.IO.MemoryMappedFiles;
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
@@ -34,8 +33,7 @@ namespace odm.player {
 			}
 		}
 	}
-	[Serializable]
-	public class VideoBuffer : IDisposable, IDeserializationCallback {
+	public class VideoBuffer : IDisposable {
 		public const int BUFFER_PADDING_SIZE = 16;
 		//the shared memory starts with this header: byte 0 the new-frame signal,
 		//from INFO_OFFSET the player's stream description (ASCII, ends with 0)
@@ -63,12 +61,15 @@ namespace odm.player {
 			this.pixelFormat = pixFrmt;
 			this.stride = stride;
 		}
+		/// <summary>opens the buffer of another process</summary>
+		public VideoBuffer(string name, int width, int height, PixFrmt pixFrmt, int stride)
+			: this(width, height, pixFrmt, stride) {
+			this.memoryMappedFileName = name;
+		}
 		private string memoryMappedFileName;
-		[NonSerialized]
+		public string name { get { return memoryMappedFileName; } }
 		private object sync = new object();
-		[NonSerialized]
 		private IDisposable<MappedData> mappedData = null;
-		[NonSerialized]
 		private int refCnt = 0;
 
 		public readonly int height;
@@ -155,11 +156,6 @@ namespace odm.player {
 		}
 
 		public void Dispose() {
-		}
-		void IDeserializationCallback.OnDeserialization(object sender) {
-			sync = new object();
-			refCnt = 0;
-			mappedData = null;
 		}
 	}
 }

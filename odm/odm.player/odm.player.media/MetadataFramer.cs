@@ -14,42 +14,6 @@ namespace odm.player {
 		void ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum);
 	}
 
-	public class ActionByRef<TArg> : MarshalByRefObject {
-		Action<TArg> action;
-		public ActionByRef(Action<TArg> action) {
-			this.action = action;
-		}
-		public void Invoke(TArg arg) {
-			action(arg);
-		}
-		public override object InitializeLifetimeService() {
-			//
-			// Returning null designates an infinite non-expiring lease.
-			// We must ensure that RemotingServices.Disconnect() is called 
-			// when it's no longer needed otherwise there will be a memory leak.
-			//
-			return null;
-		}
-	}
-
-	public class ActionByRef<TArg1, TArg2> : MarshalByRefObject {
-		Action<TArg1, TArg2> action;
-		public ActionByRef(Action<TArg1, TArg2> action) {
-			this.action = action;
-		}
-		public void Invoke(TArg1 arg1, TArg2 arg2) {
-			action(arg1, arg2);
-		}
-		public override object InitializeLifetimeService() {
-			//
-			// Returning null designates an infinite non-expiring lease.
-			// We must ensure that RemotingServices.Disconnect() is called 
-			// when it's no longer needed otherwise there will be a memory leak.
-			//
-			return null;
-		}
-	}
-
 	public enum MetadataDropReason {
 		PacketLost,
 		TooLarge
@@ -62,7 +26,6 @@ namespace odm.player {
 	/// because the player may have joined the stream in the middle of a document.
 	/// ProcessMetadata must be called once per RTP packet (see VND.ONVIF.METADATA in live555's MediaSession.cpp).
 	/// </summary>
-	[Serializable]
 	public class MetadataFramer : IMetadataReceiver {
 		public const int MaxFrameSize = 4 * 1024 * 1024;
 
@@ -71,16 +34,14 @@ namespace odm.player {
 		int expectedSeqNum = 0;
 		byte[] frame = new byte[0];
 		int frameSize = 0;
-		ActionByRef<Stream> callback = null;
-		ActionByRef<MetadataDropReason> dropped = null;
+		readonly Action<Stream> callback;
+		readonly Action<MetadataDropReason> dropped;
 
 		/// <param name="callback">receives each complete document</param>
 		/// <param name="dropped">optional, called for each document that is discarded</param>
 		public MetadataFramer(Action<Stream> callback, Action<MetadataDropReason> dropped = null) {
-			this.callback = new ActionByRef<Stream>(callback);
-			if (dropped != null) {
-				this.dropped = new ActionByRef<MetadataDropReason>(dropped);
-			}
+			this.callback = callback;
+			this.dropped = dropped;
 		}
 
 		public void ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum) {
@@ -119,7 +80,7 @@ namespace odm.player {
 			}
 			using (var stream = new MemoryStream(frame, 0, completeSize, false)) {
 				try {
-					callback.Invoke(stream);
+					callback(stream);
 				} catch (Exception err) {
 					//swallow error
 					log.WriteError(err);
@@ -132,7 +93,7 @@ namespace odm.player {
 				return;
 			}
 			try {
-				dropped.Invoke(reason);
+				dropped(reason);
 			} catch (Exception err) {
 				//swallow error
 				log.WriteError(err);

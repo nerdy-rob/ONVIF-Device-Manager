@@ -1,91 +1,99 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Drawing;
-using System.IO;
-using System.IO.MemoryMappedFiles;
-using System.Runtime.InteropServices;
 using System.Diagnostics;
-using System.Text.RegularExpressions;
-using System.ServiceModel;
-using System.ServiceModel.Description;
-using System.ServiceModel.Channels;
-using System.Runtime.Remoting.Messaging;
-
-using System.Reactive.Concurrency;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
-
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using System.Threading;
+using odm.player;
 using utils;
-using System.Runtime.Remoting;
 
 namespace odm.hosting {
-	
+
+	/// <summary>The player process: plays what it is told over the pipe that the app gives it (see HostedPlayer).</summary>
 	static class Program {
-		static string controllerUrl;
 
-		delegate uint UnhandledExceptionHandler(IntPtr ExceptionPointers);
-		[DllImport("kernel32.dll")]
-		static extern UnhandledExceptionHandler SetUnhandledExceptionFilter(UnhandledExceptionHandler lpTopLevelExceptionFilter);
-
-		//static UnhandledExceptionHandler handler = null;
-		/// <summary>
-		/// The main entry point for the application.
-		/// </summary>
 		[STAThread]
 		static void Main(string[] args) {
-			//log.WriteInfo(String.Format("arguments: {0}",String.Join(" ", args)));
-			//Trace.Listeners.Add(new ConsoleTraceListener());
-			//Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-			AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
-			//handler = ExceptionPointers => {
-			//    Process.GetCurrentProcess().Kill();
-			//    return 1;
-			//};
-			//SetUnhandledExceptionFilter(handler);
-			
-			CommandLineArgs commandLineArgs = null;
+			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 			try {
-				commandLineArgs = CommandLineArgs.Parse(args);
-				controllerUrl = commandLineArgs.GetParamAsString("controller-url");
-			} catch (Exception err) {
-				dbg.Break();
-				log.WriteError(err);
-				//log.WriteError("incorrect command line syntax, should be in format: odm-player-host.exe /server-pipe:<pipe-uri> /parent-pid:<parent process id>");
-				return;
-			}
-
-			try {
-				//RemotingServices.
-				log.WriteInfo("connecting to controller...");
-				var controller = RemotingServices.Connect(typeof(IHostController), controllerUrl) as IHostController;
-				if (controller != null) {
-					log.WriteInfo("sending hello to controller...");
-					var act = controller.Hello();
-					log.WriteInfo("executing action returned by controller...");
-					act(controller);
-					log.WriteInfo("sending bye to controller...");
-					controller.Bye();
-				} else {
-					dbg.Break(); log.WriteError("failed to connect to controller...");
+				var name = CommandLineArgs.Parse(args).GetParamAsString("pipe");
+				using (var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous)) {
+					pipe.Connect(10000);
+					var link = new PlayerLink(pipe);
+					var first = link.Read();
+					if (first != null && first.kind == PlayerMessageKind.Play) {
+						new Playback(link).Run(first.task);
+					}
 				}
 			} catch (Exception err) {
-				dbg.Break(); log.WriteError(err);
-				//log.WriteInfo(err.Message);
+				log.WriteError(err);
 			}
 			log.WriteInfo("host process terminated....");
 		}
-		static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e){
-			dbg.Break(); log.WriteError("Unhandled exception was caught: " + e.ExceptionObject);
+
+		static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e) {
+			log.WriteError("Unhandled exception was caught: " + e.ExceptionObject);
 			Process.GetCurrentProcess().Kill();
-			//Exception exp = e.ExceptionObject as Exception;
-			//if (exp == null) return;
-			//new ThreadExceptionDialog(exp).ShowDialog();
-			//Environment.Exit(exp.GetHashCode());
+		}
+
+		class Playback : IPlaybackController, IMetadataReceiver {
+			readonly PlayerLink link;
+			readonly ManualResetEvent answered = new ManualResetEvent(false);
+			volatile bool accepted;
+			volatile IPlaybackSession session;
+
+			public Playback(PlayerLink link) {
+				this.link = link;
+			}
+
+			public void Run(PlayerTask task) {
+				new Thread(Listen) { IsBackground = true, Name = "app link" }.Start();
+				var live555 = new Live555(task.videoBuffer, task.wantsMetadata ? this : null);
+				live555.Play(task.mediaStreamInfo, this);
+			}
+
+			void Listen() {
+				for (; ; ) {
+					var m = link.Read();
+					if (m == null) {
+						//the app is gone
+						Process.GetCurrentProcess().Kill();
+						return;
+					}
+					switch (m.kind) {
+						case PlayerMessageKind.Accept:
+							accepted = m.flag;
+							answered.Set();
+							break;
+						case PlayerMessageKind.Close:
+							var opened = session;
+							if (opened == null) {
+								Process.GetCurrentProcess().Kill();
+								return;
+							}
+							//also if the app hasn't answered yet
+							answered.Set();
+							opened.Close();
+							break;
+					}
+				}
+			}
+
+			bool IPlaybackController.Initialized(IPlaybackSession playbackSession) {
+				session = playbackSession;
+				link.Send(PlayerMessageKind.Opened);
+				answered.WaitOne();
+				return accepted;
+			}
+
+			void IPlaybackController.Shutdown() {
+				link.Send(PlayerMessageKind.Ended);
+			}
+
+			void IMetadataReceiver.ProcessMetadata(IntPtr buffer, int size, bool markerBit, int seqNum) {
+				var packet = new byte[size];
+				Marshal.Copy(buffer, packet, 0, size);
+				link.Send(new PlayerMessage { kind = PlayerMessageKind.Metadata, flag = markerBit, number = seqNum, data = packet });
+			}
 		}
 	}
 }
-
-

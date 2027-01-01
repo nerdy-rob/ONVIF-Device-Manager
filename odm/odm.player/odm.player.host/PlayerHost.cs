@@ -1,149 +1,58 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
 using System.Linq;
 using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using System.Reflection;
-using System.Runtime.Remoting;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
-using odm.hosting;
 using utils;
 
 namespace odm.player {
 
+	/// <summary>
+	/// Plays a stream in a process of its own, so that a fault in a decoder doesn't take the app down. The
+	/// process is started again if it ends unexpectedly. It ends by itself when the app is gone.
+	/// </summary>
 	public class HostedPlayer : IPlayer {
-		PlayerTask playerTask = new PlayerTask();
-		PlayerHost playerHost = null;
+		readonly object syn = new object();
+		readonly PlayerTask task = new PlayerTask();
+		IMetadataReceiver metadataReceiver;
+		IPlaybackController playbackController;
+		PlayerLink link;
+		Process process;
+		Timer timer;
+		volatile bool closed, shutdown;
 
-		public HostedPlayer() {
+		class Session : IPlaybackSession {
+			readonly PlayerLink link;
+			public Session(PlayerLink link) {
+				this.link = link;
+			}
+			public void Close() {
+				SendClose(link);
+			}
 		}
 
-		private class PlayerHost : MarshalByRefObject, IHostController, IPlaybackController, IDisposable {
-			private object syn = new object();
-			private IPlaybackController playbackController = null;
-			private IPlaybackSession playbackSession;
-			public PlayerTask playerTask = null;
-			public PlayerHost(PlayerTask playerTask) {
-				playbackController = playerTask.playbackController;
-				playerTask.playbackController = this;
-				this.playerTask = playerTask;
+		static void SendClose(PlayerLink link) {
+			try {
+				link.Send(PlayerMessageKind.Close);
+			} catch (Exception) {
+				//it is gone already
 			}
-			public override Object InitializeLifetimeService() {
-				//
-				// Returning null designates an infinite non-expiring lease.
-				// We must ensure that RemotingServices.Disconnect() is called 
-				// when it's no longer needed otherwise there will be a memory leak.
-				//
-				return null;
-			}
-
-			bool IPlaybackController.Initialized(IPlaybackSession playbackSession) {
-				IPlaybackController playbackController = null;
-				lock (syn) {
-					if (this.playbackController == null) {
-						return false;
-					}
-					playbackController = this.playbackController;
-
-					dbg.Assert(this.playbackSession == null);
-				}
-				var result = playbackController.Initialized(playbackSession);
-				lock (syn) {
-					if (this.playbackController == null) {
-						return false;
-					}
-					dbg.Assert(this.playbackSession == null);
-					if (result) {
-						this.playbackSession = playbackSession;
-					}
-					return result;
-				}
-			}
-
-			void IPlaybackController.Shutdown() {
-				Dispose();
-			}
-
-			Action<IHostController> IHostController.Hello() {
-				if (playbackController != null) {
-					return playerTask.Start;
-				} else {
-					return (hostController) => { };
-				}
-			}
-
-			void IHostController.Bye() {
-				//Dispose();
-			}
-
-			bool IHostController.isAlive() {
-				return playbackController != null;
-			}
-
-			protected virtual void Dispose(bool disposing) {
-				if (disposing) {
-					IPlaybackController playbackController = null;
-					IPlaybackSession playbackSession = null;
-					lock (syn) {
-						playbackSession = this.playbackSession;
-						playbackController = this.playbackController;
-						this.playbackController = null;
-						this.playbackSession = null;
-					}
-					if (playbackController != null) {
-						playbackController.Shutdown();
-					}
-					if (playbackSession != null) {
-						try {
-							playbackSession.Close();
-						} catch (Exception err) {
-							dbg.Error(err);
-						}
-					}
-				}
-
-			}
-			public void Dispose() {
-				Dispose(true);
-				GC.SuppressFinalize(this);
-			}
-			~PlayerHost() {
-				Dispose(false);
-			}
-
 		}
 
-		[Serializable]
-		public class PlayerTask {
-			public VideoBuffer videoBuffer;
-			public IMetadataReceiver metadataReceiver;
-			public MediaStreamInfo mediaStreamInfo;
-			public IPlaybackController playbackController;
-			public bool keepAlive = true;
+		public void SetVideoBuffer(VideoBuffer videoBuffer) {
+			task.videoBuffer = videoBuffer;
+		}
 
-			public void Start(IHostController hostController) {
-				AppHosting.SetupChannel();
-				var d = new SingleAssignmentDisposable();
-				if (keepAlive) {
-					d.Disposable = Observable.Interval(TimeSpan.FromMilliseconds(500))
-						.Subscribe(i => {
-							try {
-								if (!hostController.isAlive()) {
-									d.Dispose();
-									Process.GetCurrentProcess().Kill();
-								}
-							} catch (Exception err) {
-								dbg.Error(err);
-								Process.GetCurrentProcess().Kill();
-							}
-						});
-				}
-
-				var live555 = new Live555(videoBuffer, metadataReceiver);
-				live555.Play(mediaStreamInfo, playbackController);
-				d.Dispose();
-			}
+		public void SetMetadataReciever(IMetadataReceiver metadataReceiver) {
+			this.metadataReceiver = metadataReceiver;
+			task.wantsMetadata = metadataReceiver != null;
 		}
 
 		public IDisposable Play(MediaStreamInfo mediaStreamInfo, IPlaybackController playbackController) {
@@ -174,94 +83,172 @@ namespace odm.player {
 				mediaStreamInfo = new MediaStreamInfo(url.ToString(), mediaStreamInfo.transport, mediaStreamInfo.userNameToken);
 			}
 
-			var disposable = new SingleAssignmentDisposable();
-			playerTask.mediaStreamInfo = mediaStreamInfo;
-			playerTask.playbackController = playbackController;
-			if (playerHost != null) {
-				playerHost.Dispose();
-				RemotingServices.Disconnect(playerHost);
-				playerHost = null;
-			}
-
-			playerHost = new PlayerHost(playerTask);
-			RemotingServices.Marshal(playerHost);
-			var ipcChannel = AppHosting.SetupChannel();
-			var hostControllerUri = RemotingServices.GetObjectUri(playerHost);
-			var hostControllerUrl = ipcChannel.GetUrlsForUri(hostControllerUri).First();
-
-			//start player host process
-			var hostProcessArgs = new CommandLineArgs();
-			var t = Uri.EscapeDataString(hostControllerUrl);
-			hostProcessArgs.Add("controller-url", new List<string> { hostControllerUrl });
-
-			var pi = new ProcessStartInfo() {
-				FileName = Assembly.GetExecutingAssembly().Location,
-				UseShellExecute = false,
-				Arguments = String.Join(" ", hostProcessArgs.Format()),
-			};
-			pi.EnvironmentVariables["PATH"] = String.Join("; ", Bootstrapper.specialFolders.dlls.Select(sfd => sfd.directory.FullName).AppendItem(pi.EnvironmentVariables["PATH"]));
-
-			StartHostProcess(pi);
-			return Disposable.Create(() => {
-				Dispose();
-			});
+			task.mediaStreamInfo = mediaStreamInfo;
+			this.playbackController = playbackController;
+			Start();
+			return Disposable.Create(Dispose);
 		}
 
-		Process hostProcess;
-		Timer startHostProcessTimer;
-		volatile bool unexpectedTermination = true;
-		private void StartHostProcess(ProcessStartInfo pi) {
-			if (hostProcess != null)
-				hostProcess.Dispose();
-			hostProcess = Process.Start(pi);
-
-			hostProcess.Exited += (s, o) => {
-				if (unexpectedTermination) {
-					if (startHostProcessTimer != null)
-						startHostProcessTimer.Dispose();
-					startHostProcessTimer = new Timer((state) => StartHostProcess(pi), null, TimeSpan.FromSeconds(1.5), TimeSpan.FromMilliseconds(-1));
+		void Start() {
+			lock (syn) {
+				if (closed) {
+					return;
 				}
-			};
-			hostProcess.EnableRaisingEvents = true;
+				var name = "OnvifLens-player-" + Guid.NewGuid();
+				//the login goes through this pipe, so only for the same user
+				var security = new PipeSecurity();
+				security.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User, PipeAccessRights.FullControl, AccessControlType.Allow));
+				var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0x10000, 0x10000, security);
+				try {
+					var args = new CommandLineArgs();
+					args.Add("pipe", new List<string> { name });
+					var pi = new ProcessStartInfo() {
+						FileName = Assembly.GetExecutingAssembly().Location,
+						UseShellExecute = false,
+						Arguments = String.Join(" ", args.Format()),
+					};
+					pi.EnvironmentVariables["PATH"] = String.Join("; ", Bootstrapper.specialFolders.dlls.Select(sfd => sfd.directory.FullName).AppendItem(pi.EnvironmentVariables["PATH"]));
+					process = Process.Start(pi);
+				} catch (Exception) {
+					pipe.Dispose();
+					throw;
+				}
+				var started = process;
+				new Thread(() => Serve(pipe, started)) { IsBackground = true, Name = "player link" }.Start();
+			}
 		}
 
-		public void SetVideoBuffer(VideoBuffer videoBuffer) {
-			playerTask.videoBuffer = videoBuffer;
+		//runs until the player process is gone
+		void Serve(NamedPipeServerStream pipe, Process process) {
+			var ended = false;
+			using (pipe) {
+				try {
+					var link = Connect(pipe, process);
+					if (link != null) {
+						ended = Listen(link);
+					}
+				} catch (Exception err) {
+					dbg.Error(err);
+				}
+			}
+			lock (syn) {
+				link = null;
+				if (this.process == process) {
+					this.process = null;
+				}
+				if (!closed && !ended) {
+					timer = new Timer(state => Restart(), null, 1500, Timeout.Infinite);
+				}
+			}
+			process.Dispose();
 		}
 
-		//public void SetUserNamePassword(string userName, string password){
-		//    playerTask.userNameToken = new UserNameToken(userName, password);
-		//}
+		void Restart() {
+			lock (syn) {
+				if (timer != null) {
+					timer.Dispose();
+					timer = null;
+				}
+			}
+			try {
+				Start();
+			} catch (Exception err) {
+				dbg.Error(err);
+			}
+		}
 
-		public void SetMetadataReciever(IMetadataReceiver metadataReceiver) {
-			playerTask.metadataReceiver = metadataReceiver;
+		PlayerLink Connect(NamedPipeServerStream pipe, Process process) {
+			var connecting = pipe.BeginWaitForConnection(null, null);
+			while (!connecting.AsyncWaitHandle.WaitOne(250)) {
+				if (process.HasExited) {
+					return null;
+				}
+			}
+			pipe.EndWaitForConnection(connecting);
+			var connected = new PlayerLink(pipe);
+			lock (syn) {
+				if (closed) {
+					//not told what to play, it ends
+					return null;
+				}
+				connected.Send(new PlayerMessage { kind = PlayerMessageKind.Play, task = task });
+				link = connected;
+			}
+			return connected;
+		}
+
+		/// <summary>Returns whether the playback ended in good order.</summary>
+		bool Listen(PlayerLink link) {
+			for (var ended = false; ; ) {
+				var m = link.Read();
+				if (m == null) {
+					return ended;
+				}
+				if (closed) {
+					continue;
+				}
+				switch (m.kind) {
+					case PlayerMessageKind.Opened:
+						link.Send(PlayerMessageKind.Accept, playbackController.Initialized(new Session(link)));
+						break;
+					case PlayerMessageKind.Metadata:
+						ProcessMetadata(m);
+						break;
+					case PlayerMessageKind.Ended:
+						ended = shutdown = true;
+						playbackController.Shutdown();
+						break;
+				}
+			}
+		}
+
+		void ProcessMetadata(PlayerMessage m) {
+			var handle = GCHandle.Alloc(m.data, GCHandleType.Pinned);
+			try {
+				metadataReceiver.ProcessMetadata(handle.AddrOfPinnedObject(), m.data.Length, m.flag, m.number);
+			} catch (Exception err) {
+				log.WriteError(err);
+			} finally {
+				handle.Free();
+			}
 		}
 
 		public void Dispose() {
-			Dispose(true);
-			GC.SuppressFinalize(this);
-		}
-		protected virtual void Dispose(bool disposing) {
-			unexpectedTermination = false;
-
-			if (playerHost != null) {
-				RemotingServices.Disconnect(playerHost);
-				playerHost.Dispose();
-				playerHost = null;
+			PlayerLink link;
+			int id;
+			lock (syn) {
+				if (closed) {
+					return;
+				}
+				closed = true;
+				link = this.link;
+				id = process != null ? process.Id : 0;
+				if (timer != null) {
+					timer.Dispose();
+					timer = null;
+				}
 			}
-			if (disposing) {
-				playerTask = null;
+			if (playbackController != null && !shutdown) {
+				playbackController.Shutdown();
 			}
-			if (startHostProcessTimer != null)
-				startHostProcessTimer.Dispose();
-			if (hostProcess != null)
-				hostProcess.Dispose();
-		}
-		~HostedPlayer() {
-			Dispose(false);
+			if (id == 0) {
+				return;
+			}
+			ThreadPool.QueueUserWorkItem(state => {
+				//the player says goodbye to the camera and ends; if it can't, it is ended
+				if (link != null) {
+					SendClose(link);
+				}
+				try {
+					using (var p = Process.GetProcessById(id)) {
+						if (!p.WaitForExit(3000)) {
+							p.Kill();
+						}
+					}
+				} catch (Exception) {
+					//it is gone already
+				}
+			});
 		}
 	}
-
 }
-
-

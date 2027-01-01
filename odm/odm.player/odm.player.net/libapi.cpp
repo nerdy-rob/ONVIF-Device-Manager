@@ -34,7 +34,7 @@ namespace odm{
 			void Shutdown();
 		};
 
-		public ref class ProxyPlaybackSession: public MarshalByRefObject, public IPlaybackSession{
+		public ref class ProxyPlaybackSession: public IPlaybackSession{
 		public:
 			onvifmp::IPlaybackSession* real;
 			ProxyPlaybackSession(onvifmp::IPlaybackSession* real){
@@ -43,14 +43,6 @@ namespace odm{
 			
 			virtual void Close(){
 				real->Dispose();
-			}
-			virtual Object^ InitializeLifetimeService() override{
-				//
-				// Returning null designates an infinite non-expiring lease.
-				// We must ensure that RemotingServices.Disconnect() is called 
-				// when it's no longer needed otherwise there will be a memory leak.
-				//
-				return nullptr;
 			}
 		};
 
