@@ -3,6 +3,7 @@ using System.Reactive.Disposables;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.FSharp.Control;
+using Microsoft.FSharp.Core;
 using Microsoft.Practices.Unity;
 using odm.ui.viewModels;
 using odm.ui.core;
@@ -17,11 +18,8 @@ using System.Collections.ObjectModel;
 using odm.core;
 using odm.infra;
 using System.Windows.Controls.Primitives;
-using System.Timers;
 using System.Linq;
 using odm.onvif;
-using System.Globalization;
-using System.Diagnostics;
 
 namespace odm.ui.activities {
 	/// <summary>
@@ -62,37 +60,46 @@ namespace odm.ui.activities {
 		PtzVec<ContMov> contMov;
 		PtzVec<AbsMov> absMov;
 
-		void SetMoveMode(PTZMoveModes mode, bool set = true) {
-			if ((this.moveMode != mode) ^ set) {
-				return;
-			}
+		void SetMoveMode(PTZMoveModes mode) {
+			moveMode = mode;
+			tglbtnContinuousMove.IsChecked = mode == PTZMoveModes.Continuous;
+			tglbtnRelativeMove.IsChecked = mode == PTZMoveModes.Relative;
+			tglbtnAbsoluteMove.IsChecked = mode == PTZMoveModes.Absolute;
+			continuousMovePanel.Visibility = Show(mode == PTZMoveModes.Continuous);
+			relativeMovePanel.Visibility = Show(mode == PTZMoveModes.Relative);
+			absoluteMovePanel.Visibility = Show(mode == PTZMoveModes.Absolute);
 
-			bool absOn = (mode == PTZMoveModes.Absolute) && set;
-			absPanTiltControls.Visibility =
-				absZoomControls.Visibility =
-					absoluteMovePanel.Visibility = absOn ? Visibility.Visible : Visibility.Collapsed;
-			tglbtnAbsoluteMove.IsChecked = absOn;
+			Func<PtzAxis, bool> can = ax =>
+				mode == PTZMoveModes.Continuous ? contMov[ax] != null :
+				mode == PTZMoveModes.Relative ? relMov[ax] != null : false;
+			btnLeft.IsEnabled = btnRight.IsEnabled = can(PtzAxis.pan);
+			btnUp.IsEnabled = btnDown.IsEnabled = can(PtzAxis.tilt);
+			btnZoomIn.IsEnabled = btnZoomOut.IsEnabled = can(PtzAxis.zoom);
+		}
 
-			bool relOn = (mode == PTZMoveModes.Relative) && set;
-			relPanTiltControls.Visibility =
-				relZoomControls.Visibility =
-					relativeMovePanel.Visibility = relOn ? Visibility.Visible : Visibility.Collapsed;
-			tglbtnRelativeMove.IsChecked = relOn;
+		static Visibility Show(bool visible) {
+			return visible ? Visibility.Visible : Visibility.Collapsed;
+		}
 
-			bool contOn = (mode == PTZMoveModes.Continuous) && set;
-			contPanTiltControls.Visibility =
-				contZoomControls.Visibility =
-					continuousMovePanel.Visibility = contOn ? Visibility.Visible : Visibility.Collapsed;
-			tglbtnContinuousMove.IsChecked = contOn;
-
-			this.moveMode = set ? mode : (PTZMoveModes)(-1);
+		void PlaceControls() {
+			bool wide = ActualWidth >= 640;
+			DockPanel.SetDock(controls, wide ? Dock.Right : Dock.Bottom);
+			controls.Width = wide ? 380 : double.NaN;
+			controls.MaxHeight = wide ? double.PositiveInfinity : Math.Max(160, ActualHeight * 0.6);
+			controls.BorderThickness = wide ? new Thickness(1, 0, 0, 0) : new Thickness(0, 1, 0, 0);
 		}
 
 		private void Init(Model model) {
 			this.model = model;
 
 			OnCompleted += () => {
-				//TODO: release player host
+				//don't leave the camera moving
+				if (panTiltMoving) {
+					HoldPanTilt(null);
+				}
+				if (zoomMoving) {
+					HoldZoom(null);
+				}
 				disposables.Dispose();
 				subscription.Dispose();
 			};
@@ -109,13 +116,8 @@ namespace odm.ui.activities {
 
 			InitData();
 			BindData();
-			Localize();
+			SizeChanged += (s, e) => PlaceControls();
 
-		}
-
-		public LocalPTZ Strings { get { return LocalPTZ.instance; } }
-		void Localize() {
-			//TODO localize!!!
 		}
 
 		#region Spaces
@@ -130,8 +132,12 @@ namespace odm.ui.activities {
 			public Space1DDescription absRelPanTiltSpeed;
 			public Space1DDescription absRelZoomSpeed;
 			public static T GetDefaultSpace<T>(T[] supported, Func<T, string> getUri, string def) where T : class {
-				if (supported == null || supported.Length == 0 || String.IsNullOrEmpty(def)) {
+				if (supported == null || supported.Length == 0) {
 					return null;
+				}
+				if (String.IsNullOrEmpty(def)) {
+					//no default given: moves are sent without a space, so the camera's first one is the best guess
+					return supported[0];
 				}
 				return supported.FirstOrDefault(s => getUri(s) == def);
 			}
@@ -187,9 +193,7 @@ namespace odm.ui.activities {
 			//Nodes.Clear();
 			Presets.Clear();
 			model.presets.ForEach(x => { Presets.Add(x); });
-			valuePresetName.CreateBinding(TextBox.TextProperty, this, x => x.PresetName, (m, v) => { m.PresetName = v; });
 			valuePresetsList.ItemsSource = Presets;
-			valuePresetsList.CreateBinding(ListBox.SelectedItemProperty, this, x => x.SelectedPreset, (m, v) => m.SelectedPreset = v);
 
 			var node = model.node;
 			if (node == null) {
@@ -207,668 +211,264 @@ namespace odm.ui.activities {
 		}
 		
 		void BindData() {
-			//CommonData
-			//valuePresetName.CreateBinding(TextBox.TextProperty, this, x => x.PresetName, (m, v) => { m.PresetName = v; });
-			//valuePresetsList.ItemsSource = Presets;
-			//valuePresetsList.CreateBinding(ListBox.SelectedItemProperty, this, x => x.SelectedPreset, (m, v) => m.SelectedPreset = v);
-			//ReloadPresets();
-
-			captionErrorMessage.CreateBinding(TextBox.TextProperty, this, x => x.ErrorMessage);
-
-			// setup controls for absolute movements
-
-			//var absPanTiltPositon = model.status.IfNotNull(s => s.position.IfNotNull(p => p.panTilt));
-			//var absZoomPositon = model.status.IfNotNull(s => s.position.IfNotNull(p => p.zoom));
-			
 			relMov = Ptz.Vec(ax => RelMov.Setup(ax, this));
 			contMov = Ptz.Vec(ax => ContMov.Setup(ax, this));
 			absMov = Ptz.Vec(ax => AbsMov.Setup(ax, this));
+			ShowPosition(model.status);
 			var hasRelativeMovements = relMov.ToSeq().Any(x => x.value != null);
 			var hasContinuousMovements = contMov.ToSeq().Any(x => x.value != null);
 			var hasAbsoluteMovements = absMov.ToSeq().Any(x => x.value != null);
-			
-			tglbtnAbsoluteMove.Visibility = hasAbsoluteMovements ? Visibility.Visible : Visibility.Collapsed;
-			tglbtnRelativeMove.Visibility = hasRelativeMovements ? Visibility.Visible : Visibility.Collapsed;
-			tglbtnContinuousMove.Visibility = hasContinuousMovements ? Visibility.Visible : Visibility.Collapsed;
 
-			if (hasContinuousMovements) {
-				SetMoveMode(PTZMoveModes.Continuous);
-			} else if (hasRelativeMovements) {
-				SetMoveMode(PTZMoveModes.Relative);
-			} else if (hasAbsoluteMovements) {
+			tglbtnAbsoluteMove.Visibility = Show(hasAbsoluteMovements);
+			tglbtnRelativeMove.Visibility = Show(hasRelativeMovements);
+			tglbtnContinuousMove.Visibility = Show(hasContinuousMovements);
+			captionNoMoves.Visibility = Show(!hasContinuousMovements && !hasRelativeMovements && !hasAbsoluteMovements);
+
+			SetMoveMode(
+				hasContinuousMovements ? PTZMoveModes.Continuous :
+				hasRelativeMovements ? PTZMoveModes.Relative :
+				hasAbsoluteMovements ? PTZMoveModes.Absolute : (PTZMoveModes)(-1)
+			);
+
+			tglbtnContinuousMove.Click += (s, e) => SetMoveMode(PTZMoveModes.Continuous);
+			tglbtnRelativeMove.Click += (s, e) => SetMoveMode(PTZMoveModes.Relative);
+			tglbtnAbsoluteMove.Click += (s, e) => {
 				SetMoveMode(PTZMoveModes.Absolute);
-			}
+				//the sliders start from where the camera is now
+				Run(((IPtzAsync)CurrentSession).GetStatus(profileToken), ShowPosition);
+			};
 
+			panTiltCommands = new LatestOnly<Vector2D>((velocity, ended) => Send(velocity != null
+				? CurrentSession.ContinuousMove(profileToken, new PTZSpeed() { panTilt = velocity }, null)
+				: CurrentSession.Stop(profileToken, true, false), velocity == null, ended));
+			zoomCommands = new LatestOnly<Vector1D>((velocity, ended) => Send(velocity != null
+				? CurrentSession.ContinuousMove(profileToken, new PTZSpeed() { zoom = velocity }, null)
+				: CurrentSession.Stop(profileToken, false, true), velocity == null, ended));
 
-			//Buttons
-			tglbtnAbsoluteMove.Checked += (s, e) => this.SetMoveMode(PTZMoveModes.Absolute, tglbtnAbsoluteMove.IsChecked == true);
-			tglbtnRelativeMove.Checked += (s, e) => this.SetMoveMode(PTZMoveModes.Relative, tglbtnRelativeMove.IsChecked == true);
-			tglbtnContinuousMove.Checked += (s, e) => this.SetMoveMode(PTZMoveModes.Continuous, tglbtnContinuousMove.IsChecked == true);
+			BindPanTilt(btnUp, 0, 1);
+			BindPanTilt(btnDown, 0, -1);
+			BindPanTilt(btnLeft, -1, 0);
+			BindPanTilt(btnRight, 1, 0);
+			BindZoom(btnZoomIn, 1);
+			BindZoom(btnZoomOut, -1);
 
-
-			btnContUp.PreviewMouseDown += ContinuousUp_MouseDown;
-			btnContUp.PreviewMouseUp += ContinuousUp_MouseUp;
-			btnContDown.PreviewMouseDown += ContinuousDown_MouseDown;
-			btnContDown.PreviewMouseUp += ContinuousDown_MouseUp;
-			btnContLeft.PreviewMouseDown += ContinuousLeft_MouseDown;
-			btnContLeft.PreviewMouseUp += ContinuousLeft_MouseUp;
-			btnContRight.PreviewMouseDown += ContinuousRight_MouseDown;
-			btnContRight.PreviewMouseUp += ContinuousRight_MouseUp;
-			btnContZoomMinus.PreviewMouseDown += ContinuousZoomMinus_MouseDown;
-			btnContZoomMinus.PreviewMouseUp += ContinuousZoomMinus_MouseUp;
-			btnContZoomPlus.PreviewMouseDown += ContinuousZoomPlus_MouseDown;
-			btnContZoomPlus.PreviewMouseUp += ContinuousZoomPlus_MouseUp;
-
-
-			btnRelUp.Click += RelUp_Click;
-			btnRelRight.Click += RelRight_Click;
-			btnRelDown.Click += RelDown_Click;
-			btnRelLeft.Click += RelLeft_Click;
-			btnRelZoomMinus.Click += RelZoomMinus_Click;
-			btnRelZoomPlus.Click += RelZoomPlus_Click;
-
-			btnAbsMove.Click += AbsoluteMove_Click;
-
-			btnApplySettings.Click += new RoutedEventHandler(ApplySettings);
-			btnDelete.Click += new RoutedEventHandler(Delete);
-			btnGoHome.Click += new RoutedEventHandler(GoHome);
-			btnGoTo.Click += new RoutedEventHandler(GoTo);
-			btnSetHome.Click += new RoutedEventHandler(SetHome);
-			btnSetPreset.Click += new RoutedEventHandler(SetPreset);
+			btnAbsMove.Click += AbsoluteMove;
+			btnGoHome.Click += (s, e) => Run(CurrentSession.GotoHomePosition(profileToken, null));
+			btnSetHome.Click += SetHome;
+			btnGoTo.Click += GoTo;
+			btnDelete.Click += Delete;
+			btnSetPreset.Click += SetPreset;
+			valuePresetsList.SelectionChanged += (s, e) => btnGoTo.IsEnabled = btnDelete.IsEnabled = SelectedPreset != null;
 		}
 
-		#region ShowError
-
-		Timer errorTmr = new Timer(5000);
-		void errorTmr_Elapsed(object sender, ElapsedEventArgs e) {
-			dispatch.BeginInvoke(() => {
-				ErrorMessage = "";
-			});
-		}
-		void SetErrorMessage(string text) {
-			if (ErrorMessage == "") {
-				ErrorMessage = text;
-			} else {
-				ErrorMessage = ErrorMessage + System.Environment.NewLine + text;
-			}
-
-			errorTmr.Interval = 5000;
-
-			errorTmr.AutoReset = false;
-			errorTmr.Enabled = true;
-
-			errorTmr.Elapsed -= errorTmr_Elapsed;
-			errorTmr.Elapsed += new ElapsedEventHandler(errorTmr_Elapsed);
+		/// <summary>Sends a command; an error stays in view until the next command.</summary>
+		void Run<T>(FSharpAsync<T> command, Action<T> done = null) {
+			ShowError(null);
+			subscription.Add(command
+				.ObserveOnCurrentDispatcher()
+				.Subscribe(res => {
+					if (done != null) {
+						done(res);
+					}
+				}, err => {
+					dbg.Error(err);
+					ShowError(err.Message);
+				}));
 		}
 
-		string errorMessage = "";
-		public string ErrorMessage {
-			get { return errorMessage; }
-			set {
-				errorMessage = value;
-				NotifyPropertyChanged("ErrorMessage");
-			}
+		void ShowError(string text) {
+			captionErrorMessage.Text = text ?? "";
+			captionErrorMessage.Visibility = Show(!String.IsNullOrEmpty(text));
 		}
-
-		#endregion ShowError
-
 
 		#region Presets
 
-		string presetName = "";
-		public string PresetName {
-			get {
-				return presetName;
-			}
-			set {
-				presetName = value;
-				NotifyPropertyChanged("PresetName");
-			}
-		}
-		PTZPreset selectedPreset = null;
-		public PTZPreset SelectedPreset {
-			get {
-				return selectedPreset;
-			}
-			set {
-				selectedPreset = value;
-				NotifyPropertyChanged("SelectedPreset");
-			}
+		PTZPreset SelectedPreset {
+			get { return valuePresetsList.SelectedItem as PTZPreset; }
 		}
 
-		private void ApplySettings(object sender, RoutedEventArgs e) {
-			throw new NotImplementedException();
-		}
-
-		void Delete(object sender, RoutedEventArgs e) {
-			if (SelectedPreset == null)
-				return;
-			try {
-				subscription.Add(CurrentSession.RemovePreset(profileToken, SelectedPreset.token)
-					 .ObserveOnCurrentDispatcher()
-					 .Subscribe(presetTok => {
-						 ReloadPresets();
-					 }, err => {
-						 SetErrorMessage(err.Message);
-						 dbg.Error(err);
-					 }));
-			} catch (Exception err) {
-				dbg.Error(err);
-				//SetErrorMessage(err.Message);
-			}
-		}
-		void GoHome(object sender, RoutedEventArgs e) {
-			// This operation moves the PTZ unit to its home position. 
-			// If the speed parameter is omitted, the default speed of the corresponding PTZ configuration shall be used. 
-			// The speed parameter can only be specified when speed spaces are available for the PTZ node.
-			// The command is non-blocking and can be interrupted by other move commands.
-
-			//PTZSpeed speed = new PTZSpeed() {
-			//	panTilt = new Vector2D() {
-			//		x = defPanTiltSpeedSpace == null ? 0 : defPanTiltSpeedSpace.xRange.max,
-			//		y = defPanTiltSpeedSpace == null ? 0 : defPanTiltSpeedSpace.xRange.max
-			//	},
-			//	zoom = new Vector1D() {
-			//		x = defZoomSpeedSpace == null ? 0 : defZoomSpeedSpace.xRange.max
-			//	}
-			//};
-			try {
-				// TODO: get rid of memory leak
-				subscription.Add(CurrentSession.GotoHomePosition(profileToken, null).ObserveOnCurrentDispatcher().Subscribe(unit => { }, err => { dbg.Error(err); }));
-			} catch (Exception err) {
-				dbg.Error(err);
-				SetErrorMessage(err.Message);
-			}
+		static string NameOf(PTZPreset preset) {
+			return String.IsNullOrEmpty(preset.name) ? preset.token : preset.name;
 		}
 
 		void GoTo(object sender, RoutedEventArgs e) {
-			if (SelectedPreset == null) {
-				return;
+			if (SelectedPreset != null) {
+				Run(CurrentSession.GotoPreset(profileToken, SelectedPreset.token, null));
 			}
-			// The GotoPreset operation recalls a previously set preset. 
-			// If the speed parameter is omitted, the default speed of the corresponding PTZ configuration shall be used. 
-			// The speed parameter can only be specified when speed spaces are available for the PTZ node. 
-			// The GotoPreset command is a non-blocking operation and can be interrupted by other move commands.
+		}
 
-			//PTZSpeed speed = new PTZSpeed() {
-			//	panTilt = new Vector2D() {
-			//		x = defPanTiltSpeedSpace == null ? 0 : defPanTiltSpeedSpace.xRange.max,
-			//		y = defPanTiltSpeedSpace == null ? 0 : defPanTiltSpeedSpace.xRange.max
-			//	},
-			//	zoom = new Vector1D() {
-			//		x = defZoomSpeedSpace == null ? 0 : defZoomSpeedSpace.xRange.max
-			//	}
-			//};
-
-			try {
-				// TODO: get rid of memory leak
-				subscription.Add(CurrentSession.GotoPreset(profileToken, SelectedPreset.token, null)
-					 .ObserveOnCurrentDispatcher()
-					 .Subscribe(unit => {
-					 }, err => {
-						 SetErrorMessage(err.Message);
-					 }));
-			} catch (Exception err) {
-				SetErrorMessage(err.Message);
-				dbg.Error(err);
+		void Delete(object sender, RoutedEventArgs e) {
+			var preset = SelectedPreset;
+			if (preset != null && Confirm.Ask("Delete the preset \"" + NameOf(preset) + "\" from the camera? Tours and rules that use it may stop working.")) {
+				Run(CurrentSession.RemovePreset(profileToken, preset.token), x => ReloadPresets());
 			}
 		}
 
 		void SetHome(object sender, RoutedEventArgs e) {
-			subscription.Add(CurrentSession.SetHomePosition(profileToken)
-				 .ObserveOnCurrentDispatcher()
-				 .Subscribe(
-				 unit => { },
-				 err => {
-					 SetErrorMessage(err.Message);
-					 dbg.Error(err);
-				 }));
-		}
-		void ReloadPresets() {
-			Presets.Clear();
-			subscription.Add(CurrentSession.GetPresets(profileToken)
-				 .ObserveOnCurrentDispatcher()
-				 .Subscribe(presets => {
-					 presets.ForEach(pres => {
-						 Presets.Add(pres);
-					 });
-				 }, err => {
-					 dbg.Error(err);
-					 SetErrorMessage(err.Message);
-				 }));
-		}
-		void SetPreset(object sender, RoutedEventArgs e) {
-			string defName = "Preset" + System.DateTime.Now.Ticks.ToString();
-			if (PresetName != "") {
-				defName = PresetName;
+			if (Confirm.Ask("Make where the camera points now its home position? This replaces the home position stored in the camera.")) {
+				Run(CurrentSession.SetHomePosition(profileToken));
 			}
-			subscription.Add(CurrentSession.SetPreset(profileToken, defName, null)
-				 .ObserveOnCurrentDispatcher()
-				 .Subscribe(presetTok => {
-					 //model.presets.Append(new PTZPreset() { token = presetTok });
-					 ReloadPresets();
-				 }, err => {
-					 dbg.Error(err);
-					 SetErrorMessage(err.Message);
-				 }));
+		}
+
+		void SetPreset(object sender, RoutedEventArgs e) {
+			var name = valuePresetName.Text.Trim();
+			if (name == "") {
+				//the first number that is not taken
+				name = Enumerable.Range(1, Presets.Count + 1).Select(i => "Preset " + i).First(n => Presets.All(p => p.name != n));
+			} else if (Presets.Any(p => p.name == name)) {
+				ShowError("There is already a preset with this name.");
+				return;
+			}
+			Run(CurrentSession.SetPreset(profileToken, name, null), x => {
+				valuePresetName.Text = "";
+				ReloadPresets();
+			});
+		}
+
+		void ReloadPresets() {
+			Run(CurrentSession.GetPresets(profileToken), presets => {
+				Presets.Clear();
+				presets.ForEach(x => Presets.Add(x));
+			});
 		}
 
 		#endregion Presets
 
-		
-
 		#region Absolute Move
 
-		public void MoveAbsolute(PTZVector position, PTZSpeed speed) {
-			CurrentSession
-				.AbsoluteMove(profileToken, position, speed)
-				.ObserveOnCurrentDispatcher()
-				.Subscribe(unit => {}, err => SetErrorMessage(err.Message));
-		}
-		public void MoveAbsolute(Vector2D panTilt, Vector2D speed) {
-			MoveAbsolute(
-				new PTZVector() { panTilt = panTilt, zoom=null},
-				speed != null ? new PTZSpeed(){panTilt = speed} : null
-			);
-		}
-		public void MoveAbsolute(Vector1D zoom, Vector1D speed) {
-			MoveAbsolute(
-				new PTZVector() { panTilt = null, zoom = zoom },
-				speed != null ? new PTZSpeed(){zoom = speed } : null
-			);
-		}
-
-		Vector2D GetAbsPanTiltSpeed() {
-			var pan = absMov.pan.IfNotNull(p=>p.speed);
-			var tilt = absMov.tilt.IfNotNull(p => p.speed);
-			switch ((pan != null ? 2 : 0) | (tilt != null ? 1 : 0)) {
-				case 0: // both not supported 
-					return null;
-				case 1: // only pan not supported
-					if (tilt.val == tilt.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = float.NaN, y = tilt.val };
-					}
-				case 2: // only tilt not supported
-					if (pan.val == pan.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = pan.val, y = float.NaN };
-					}
-				case 3: // both supported
-					if (pan.val == pan.def && tilt.val == tilt.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = pan.val, y = tilt.val };
-					}
-				default: // impossible
-					return null;
+		void ShowPosition(PTZStatus status) {
+			var position = status.IfNotNull(s => s.position);
+			if (position == null) {
+				return;
 			}
-		}
-
-		Vector1D GetAbsZoomSpeed() {
-			var zoom = absMov.zoom.IfNotNull(p => p.speed);
-			if (zoom == null || zoom.val == zoom.def) {
-				// zoom not supported or defaults
-				return null;
-			}
-			return new Vector1D() {
-				x = zoom.val,
-				space = null
+			Action<Slider, AbsMov, float> show = (slider, mov, pos) => {
+				if (mov != null && !float.IsNaN(pos)) {
+					slider.Value = mov.rng.Coerce(pos);
+				}
 			};
-		}
-
-		PTZSpeed GetAbsPtzSpeed() {
-			var panTiltSpeed = GetAbsPanTiltSpeed();
-			var zoomSpeed = GetAbsZoomSpeed();
-			if (panTiltSpeed == null && zoomSpeed == null) {
-				return null;
+			if (position.panTilt != null) {
+				show(sliderAbsPanValue, absMov.pan, position.panTilt.x);
+				show(sliderAbsTiltValue, absMov.tilt, position.panTilt.y);
 			}
-			return new PTZSpeed() {
-				panTilt = panTiltSpeed,
-				zoom = zoomSpeed
-			};
+			if (position.zoom != null) {
+				show(sliderAbsZoomValue, absMov.zoom, position.zoom.x);
+			}
 		}
 
-		Vector2D GetAbsPanTiltPosition() {
+		void AbsoluteMove(object sender, RoutedEventArgs e) {
 			var pan = absMov.pan;
 			var tilt = absMov.tilt;
-			if (pan == null && tilt == null) {
-				// both pan & tilt positions are not supported 
-				return null;
-			}
-			// if one of pan or tilt isn't supported we will issue NAN as it value
-			return new Vector2D() {
-				x = pan != null ? pan.pos : float.NaN,
-				y = tilt != null ? tilt.pos : float.NaN,
-				space = null
-			};
-		}
-
-		Vector1D GetAbsZoomPosition() {
 			var zoom = absMov.zoom;
-			if (zoom == null) {
-				// zoom position is not supported 
-				return null;
-			}
-			return new Vector1D() {
-				x = zoom.pos,
-				space = null
+			var position = new PTZVector() {
+				// if one of pan or tilt isn't supported we will issue NAN as its value
+				panTilt = pan == null && tilt == null ? null : new Vector2D() {
+					x = pan != null ? pan.pos : float.NaN,
+					y = tilt != null ? tilt.pos : float.NaN
+				},
+				zoom = zoom == null ? null : new Vector1D() { x = zoom.pos }
 			};
-		}
-
-		PTZVector GetAbsPtzPosition() {
-			var panTilt = GetAbsPanTiltPosition();
-			var zoom = GetAbsZoomPosition();
-			if (panTilt == null && zoom == null) {
-				return null;
-			}
-			return new PTZVector() {
-				panTilt = panTilt,
-				zoom = zoom
-			};
-		}
-
-		void AbsoluteMove_Click(object sender, RoutedEventArgs e) {
-			var speed = GetAbsPtzSpeed();
-			var position = GetAbsPtzPosition();
-			MoveAbsolute(position, speed);
+			Run(CurrentSession.AbsoluteMove(profileToken, position, Speed(
+				PanTiltSpeed(pan.IfNotNull(x => x.speed), tilt.IfNotNull(x => x.speed)),
+				ZoomSpeed(zoom.IfNotNull(x => x.speed))
+			)));
 		}
 
 		#endregion Absolute Move
 
-		#region Relative Move
+		#region Speeds of absolute and relative moves: null means the camera's default
 
-		public void MoveRelative(PTZVector translation, PTZSpeed speed) {
-			CurrentSession
-				.RelativeMove(profileToken, translation, speed)
+		static Vector2D PanTiltSpeed(AbsRelSpeed pan, AbsRelSpeed tilt) {
+			if ((pan == null || pan.val == pan.def) && (tilt == null || tilt.val == tilt.def)) {
+				return null;
+			}
+			return new Vector2D() { x = pan != null ? pan.val : float.NaN, y = tilt != null ? tilt.val : float.NaN };
+		}
+
+		static Vector1D ZoomSpeed(AbsRelSpeed zoom) {
+			return zoom == null || zoom.val == zoom.def ? null : new Vector1D() { x = zoom.val };
+		}
+
+		static PTZSpeed Speed(Vector2D panTilt, Vector1D zoom) {
+			return panTilt == null && zoom == null ? null : new PTZSpeed() { panTilt = panTilt, zoom = zoom };
+		}
+
+		#endregion
+
+		#region Moves with the buttons
+
+		//a null velocity is a stop
+		LatestOnly<Vector2D> panTiltCommands;
+		LatestOnly<Vector1D> zoomCommands;
+		bool panTiltMoving, zoomMoving;
+
+		//not in "subscription": a stop has to go out also after the page is closed
+		void Send(FSharpAsync<Unit> command, bool isStop, Action ended) {
+			command
 				.ObserveOnCurrentDispatcher()
-				.Subscribe(
-					unit => {}, 
-					err => {
-						//dbg.Error(err);
-						SetErrorMessage(err.Message);
-					}
-				);
+				.Subscribe(unit => ended(), err => {
+					dbg.Error(err);
+					ShowError(isStop ? "The camera didn't confirm that it stopped: " + err.Message : err.Message);
+					ended();
+				});
 		}
-		
-		Vector2D GetRelPanTiltTranslation(int panDir, int tiltDir) {
-			var pan = relMov.pan;
-			var tilt = relMov.tilt;
-			if (pan == null && tilt == null) {
-				return null;
-			}
-			return new Vector2D() {
-				x = pan != null ? (panDir == 0 ? pan.origin : pan.GetVal(panDir<0)) : float.NaN,
-				y = tilt != null ? (tiltDir == 0 ? tilt.origin : tilt.GetVal(tiltDir<0)) : float.NaN,
-				space = null
+
+		void HoldPanTilt(Vector2D velocity) {
+			panTiltMoving = velocity != null;
+			panTiltCommands.Set(velocity);
+		}
+
+		void HoldZoom(Vector1D velocity) {
+			zoomMoving = velocity != null;
+			zoomCommands.Set(velocity);
+		}
+
+		void BindPanTilt(HoldButton button, int panDir, int tiltDir) {
+			button.Held += held => {
+				if (held && moveMode == PTZMoveModes.Continuous) {
+					ShowError(null);
+					var pan = contMov.pan;
+					var tilt = contMov.tilt;
+					HoldPanTilt(new Vector2D() {
+						x = pan != null ? (panDir == 0 ? pan.origin : pan.GetVal(panDir < 0)) : float.NaN,
+						y = tilt != null ? (tiltDir == 0 ? tilt.origin : tilt.GetVal(tiltDir < 0)) : float.NaN
+					});
+				} else if (!held && panTiltMoving) {
+					HoldPanTilt(null);
+				}
+			};
+			button.Click += (s, e) => {
+				if (moveMode == PTZMoveModes.Relative) {
+					var pan = relMov.pan;
+					var tilt = relMov.tilt;
+					Run(CurrentSession.RelativeMove(profileToken, new PTZVector() {
+						panTilt = new Vector2D() {
+							x = pan != null ? (panDir == 0 ? pan.origin : pan.GetVal(panDir < 0)) : float.NaN,
+							y = tilt != null ? (tiltDir == 0 ? tilt.origin : tilt.GetVal(tiltDir < 0)) : float.NaN
+						}
+					}, Speed(PanTiltSpeed(pan.IfNotNull(x => x.speed), tilt.IfNotNull(x => x.speed)), null)));
+				}
 			};
 		}
 
-		Vector1D GetRelZoomTranslation(int zoomDir) {
-			var zoom = relMov.zoom;
-			if (zoom == null) {
-				return null;
-			}
-			return new Vector1D() {
-				x = (zoomDir == 0 ? zoom.origin : zoom.GetVal(zoomDir < 0)),
-				space = null
+		void BindZoom(HoldButton button, int dir) {
+			button.Held += held => {
+				if (held && moveMode == PTZMoveModes.Continuous) {
+					ShowError(null);
+					HoldZoom(new Vector1D() { x = contMov.zoom.GetVal(dir < 0) });
+				} else if (!held && zoomMoving) {
+					HoldZoom(null);
+				}
+			};
+			button.Click += (s, e) => {
+				if (moveMode == PTZMoveModes.Relative) {
+					Run(CurrentSession.RelativeMove(profileToken, new PTZVector() {
+						zoom = new Vector1D() { x = relMov.zoom.GetVal(dir < 0) }
+					}, Speed(null, ZoomSpeed(relMov.zoom.speed))));
+				}
 			};
 		}
 
-		PTZVector GetRelPtzTranslation(int panDir, int tiltDir, int zoomDir) {
-			var panTilt = GetRelPanTiltTranslation(panDir, tiltDir);
-			var zoom = GetRelZoomTranslation(zoomDir);
-			if (panTilt == null && zoom == null) {
-				return null;
-			}
-			return new PTZVector() {
-				panTilt = panTilt,
-				zoom = zoom
-			};
-		}
-
-
-		Vector2D GetRelPanTiltSpeed() {
-			var pan = relMov.pan.IfNotNull(p => p.speed);
-			var tilt = relMov.tilt.IfNotNull(p => p.speed);
-			switch ((pan != null ? 2 : 0) | (tilt != null ? 1 : 0)) {
-				case 0: // both not supported 
-					return null;
-				case 1: // only pan not supported
-					if (tilt.val == tilt.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = float.NaN, y = tilt.val };
-					}
-				case 2: // only tilt not supported
-					if (pan.val == pan.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = pan.val, y = float.NaN };
-					}
-				case 3: // both supported
-					if (pan.val == pan.def && tilt.val == tilt.def) {
-						return null;
-					} else {
-						return new Vector2D() { x = pan.val, y = tilt.val };
-					}
-				default: // impossible
-					return null;
-			}
-		}
-
-		Vector1D GetRelZoomSpeed() {
-			var zoom = relMov.zoom.IfNotNull(p => p.speed);
-			if (zoom == null || zoom.val == zoom.def) {
-				// zoom not supported or defaults
-				return null;
-			}
-			return new Vector1D() {
-				x = zoom.val,
-				space = null
-			};
-		}
-
-		void RelUp_Click(object sender, RoutedEventArgs e) {
-			var panTilt = GetRelPanTiltTranslation(0, 1);
-			if (panTilt != null) {
-				var speed = GetRelPanTiltSpeed();
-				MoveRelative(
-					new PTZVector() { panTilt = panTilt}, 
-					speed != null ? new PTZSpeed() { panTilt = speed } : null
-				);
-			}
-		}
-
-		void RelDown_Click(object sender, RoutedEventArgs e) {
-			var panTilt = GetRelPanTiltTranslation(0, -1);
-			if (panTilt != null) {
-				var speed = GetRelPanTiltSpeed();
-				MoveRelative(
-					new PTZVector() { panTilt = panTilt },
-					speed != null ? new PTZSpeed() { panTilt = speed } : null
-				);
-			}
-		}
-
-		void RelRight_Click(object sender, RoutedEventArgs e) {
-			var panTilt = GetRelPanTiltTranslation(1, 0);
-			if (panTilt != null) {
-				var speed = GetRelPanTiltSpeed();
-				MoveRelative(
-					new PTZVector() { panTilt = panTilt },
-					speed != null ? new PTZSpeed() { panTilt = speed } : null
-				);
-			}
-		}
-
-		void RelLeft_Click(object sender, RoutedEventArgs e) {
-			var panTilt = GetRelPanTiltTranslation(-1, 0);
-			if (panTilt != null) {
-				var speed = GetRelPanTiltSpeed();
-				MoveRelative(
-					new PTZVector() { panTilt = panTilt },
-					speed != null ? new PTZSpeed() { panTilt = speed } : null
-				);
-			}
-		}
-
-		void RelZoomPlus_Click(object sender, RoutedEventArgs e) {
-			var zoom = GetRelZoomTranslation(1);
-			if (zoom != null) {
-				var speed = GetRelZoomSpeed();
-				MoveRelative(
-					new PTZVector() { zoom = zoom },
-					speed != null ? new PTZSpeed() { zoom = speed } : null
-				);
-			}
-		}
-
-
-		void RelZoomMinus_Click(object sender, RoutedEventArgs e) {
-			var zoom = GetRelZoomTranslation(-1);
-			if (zoom != null) {
-				var speed = GetRelZoomSpeed();
-				MoveRelative(
-					new PTZVector() { zoom = zoom },
-					speed != null ? new PTZSpeed() { zoom = speed } : null
-				);
-			}
-		}
-
-
-		#endregion Relative Move
-
-
-		#region Continuous Move
-
-		public void MoveContinuous(Vector2D panTilt, Vector1D zoom) {
-			CurrentSession
-				.ContinuousMove(
-					profileToken, 
-					new PTZSpeed() { panTilt = panTilt, zoom = zoom }, 
-					null
-				)
-				.ObserveOnCurrentDispatcher()
-				.Subscribe(
-					unit => { },
-					err => {
-						//dbg.Error(err);
-						SetErrorMessage(err.Message);
-					}
-				);
-		}
-
-		public void StopZoom() {
-			subscription.Add(
-				CurrentSession.Stop(profileToken, false, true)
-			.ObserveOnCurrentDispatcher()
-			.Subscribe(unit => {
-			}, err => {
-				dbg.Error(err);
-				SetErrorMessage(err.Message);
-			}));
-		}
-
-		public void StopPanTilt() {
-			subscription.Add(
-				CurrentSession.Stop(profileToken, true, false)
-				 .ObserveOnCurrentDispatcher()
-				 .Subscribe(unit => {
-				 }, err => {
-					 //dbg.Error(err);
-					 SetErrorMessage(err.Message);
-				 }));
-		}
-
-		Vector2D GetContPanTiltVelocity(int panDir, int tiltDir) {
-			var pan = contMov.pan;
-			var tilt = contMov.tilt;
-			if (pan == null && tilt == null) {
-				return null;
-			}
-			return new Vector2D() {
-				x = pan != null ? (panDir == 0 ? pan.origin : pan.GetVal(panDir < 0)) : float.NaN,
-				y = tilt != null ? (tiltDir == 0 ? tilt.origin : tilt.GetVal(tiltDir < 0)) : float.NaN,
-				space = null
-			};
-		}
-
-		Vector1D GetContZoomVelocity(int zoomDir) {
-			var zoom = contMov.zoom;
-			if (zoom == null) {
-				return null;
-			}
-			return new Vector1D() {
-				x = (zoomDir == 0 ? zoom.origin : zoom.GetVal(zoomDir < 0)),
-				space = null
-			};
-		}
-
-		void ContinuousUp_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopPanTilt();
-		}
-		void ContinuousUp_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var panTilt = GetContPanTiltVelocity(0, 1);
-			if (panTilt != null) {
-				MoveContinuous(panTilt, null);
-			}
-		}
-
-		void ContinuousDown_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopPanTilt();
-		}
-		void ContinuousDown_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var panTilt = GetContPanTiltVelocity(0, -1);
-			if (panTilt != null) {
-				MoveContinuous(panTilt, null);
-			}
-		}
-
-		void ContinuousRight_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopPanTilt();
-		}
-		void ContinuousRight_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var panTilt = GetContPanTiltVelocity(1, 0);
-			if (panTilt != null) {
-				MoveContinuous(panTilt, null);
-			}
-		}
-
-		void ContinuousLeft_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopPanTilt();
-		}
-		void ContinuousLeft_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var panTilt = GetContPanTiltVelocity(-1, 0);
-			if (panTilt != null) {
-				MoveContinuous(panTilt, null);
-			}
-		}
-
-		void ContinuousZoomPlus_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopZoom();
-		}
-		void ContinuousZoomPlus_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var zoom = GetContZoomVelocity(1);
-			if (zoom != null) {
-				MoveContinuous(null, zoom);
-			}
-		}
-
-		void ContinuousZoomMinus_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			StopZoom();
-		}
-		void ContinuousZoomMinus_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) {
-			var zoom = GetContZoomVelocity(-1);
-			if (zoom != null) {
-				MoveContinuous(null, zoom);
-			}
-		}
-
-		#endregion Continuous Move
-
+		#endregion
 
 		#region VideoPlayback
 

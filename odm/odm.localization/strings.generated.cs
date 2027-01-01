@@ -3999,7 +3999,7 @@ namespace odm.ui {
 	
 
 
-		private const string s_ptz = @"PTZ сontrol";
+		private const string s_ptz = @"PTZ control";
 		private string m_ptz=null;
 		[XPath(@"/localized-strings/module[@name='LocalTitles' and @namespace='odm.ui']/descendant::string[@name='ptz']/@value")]
 		public string ptz {
@@ -8907,7 +8907,7 @@ namespace odm.ui.controls {
 	
 
 
-		private const string s_ptz = @"PTZ сontrol";
+		private const string s_ptz = @"PTZ control";
 		private string m_ptz=null;
 		[XPath(@"/localized-strings/module[@name='LinkButtonsStrings' and @namespace='odm.ui.controls']/descendant::string[@name='ptz']/@value")]
 		public string ptz {
