@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables;
+using System.Security.Cryptography.X509Certificates;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -13,9 +14,7 @@ using Microsoft.Practices.Unity;
 using Microsoft.Win32;
 using odm.infra;
 using onvif.services;
-using Org.BouncyCastle.X509;
 using utils;
-using Org.BouncyCastle.Asn1.X509;
 
 namespace odm.ui.activities {
 	/// <summary>
@@ -111,48 +110,12 @@ namespace odm.ui.activities {
 			//        return cert.contentType;
 			//    }
 			//}
-			X509Certificate x509;
-			string GetSubscriber() {
-				string ret = "";
-				if(x509.IssuerDN == null){
-					ret = "Self signed";
-				}else{
-					var subscr = x509.IssuerDN.GetValues(X509Name.CN);
-					ret = "CN: ";
-					subscr.ForEach(val => {
-						ret += val.ToString() + " ";
-					});
-					var subscrCa = x509.IssuerDN.GetValues(X509Name.Name);
-					if (subscrCa.Count != 0) {
-						ret = ret + " Name: ";
-						subscr.ForEach(val => {
-							ret += val.ToString() + " ";
-						});
-					}
-				}
-				return ret;
-			}
-			string GetCertificateName() {
-				//x509.SubjectDN.
-				if (x509.SerialNumber == null)
-					return "<None>";
-				return x509.SerialNumber.ToString();
-			}
-			string GetValidity() {
-				if (x509.NotBefore == null && x509.NotAfter == null) {
-					return "forever";
-				}
-				string notBefore = x509.NotBefore == null ? ".." : x509.NotBefore.ToShortDateString();
-				string notAfter = x509.NotAfter == null ? ".." : x509.NotAfter.ToShortDateString();
-				return "" + notBefore + " - " + notAfter;
-			}
+			X509Certificate2 x509;
 			void Parse(Certificate cert) {
-				var certParser = new X509CertificateParser();
-				x509 = certParser.ReadCertificate(cert.data);
+				//binary or PEM
+				x509 = new X509Certificate2(cert.data);
 			}
 			public override string ToString() {
-				var certParser = new X509CertificateParser();
-				var x509 = certParser.ReadCertificate(cert.data);
 				return x509.ToString();
 			}
 			public bool isEnabled {
@@ -164,9 +127,9 @@ namespace odm.ui.activities {
 				}
 			}
 			public string CertificateId { get { return cert.cid; } }
-			public string FromTo { get { return GetValidity(); } }
-			public string CommonName { get { return GetCertificateName(); } }
-			public string Subscriber { get { return GetSubscriber(); } }
+			public string FromTo { get { return x509.NotBefore.ToShortDateString() + " - " + x509.NotAfter.ToShortDateString(); } }
+			public string CommonName { get { return x509.SerialNumber; } }
+			public string Subscriber { get { return "CN: " + x509.GetNameInfo(X509NameType.SimpleName, true); } }
 		}
 		void Localization() {
 			uploadCaption.CreateBinding(TextBlock.TextProperty, Strings, s => s.uploadCertificate);
