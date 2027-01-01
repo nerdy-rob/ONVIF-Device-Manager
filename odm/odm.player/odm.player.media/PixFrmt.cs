@@ -2,16 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Runtime.Serialization;
 using utils;
 
 namespace odm.player {
 	
 
-	[Serializable]
 	public class MediaStreamInfo {
 		
-		[Serializable]
 		public enum Transport{
 			Udp,
 			Tcp,
@@ -30,7 +27,6 @@ namespace odm.player {
 	}
 
 
-	[Serializable]
 	public class UserNameToken {
 		
 		public readonly string userName;
@@ -42,8 +38,7 @@ namespace odm.player {
 		}
 	}
 
-	[Serializable]
-	public class PixFrmt : ISerializable {
+	public class PixFrmt {
 		private class PixFrmtImpl {
 			private static List<PixFrmtImpl> impls = new List<PixFrmtImpl>(16);
 			private string formatStr;
@@ -111,22 +106,12 @@ namespace odm.player {
 			return m_pixFmtImpl.id;
 		}
 
-		private static string impl_key { get { return "id"; } }
-		//deserialization constructor
-		private PixFrmt(SerializationInfo info, StreamingContext context) {
-			log.WriteInfo("PixFrmt::PixFrmt(SerializationInfo info, StreamingContext context)");
-			if (info == null) {
-				log.WriteInfo("info is null");
-				throw new System.ArgumentNullException("info");
-			}
-			var id = info.GetInt32(impl_key);
-			this.m_pixFmtImpl = PixFrmtImpl.GetById(id);
-			log.WriteInfo("-------------------------------------------");
+		/// <summary>the number that stands for the format in the other process</summary>
+		public int id {
+			get { return m_pixFmtImpl.id; }
 		}
-
-		//ISerializable implementation
-		public void GetObjectData(SerializationInfo info, StreamingContext context) {
-			info.AddValue(impl_key, m_pixFmtImpl.id);
+		public static PixFrmt GetById(int id) {
+			return new PixFrmt(PixFrmtImpl.GetById(id));
 		}
 	}
 }

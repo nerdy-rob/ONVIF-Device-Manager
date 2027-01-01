@@ -50,6 +50,7 @@
       <Link>Properties\AssemblyInfo.global.cs</Link>
     </Compile>
     <Compile Include="MetadataFramer.cs" />
+    <Compile Include="PlayerLink.cs" />
     <Compile Include="VideoBuffer.cs" />
     <Compile Include="PixFrmt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
