@@ -11,7 +11,7 @@ This fork has been built using Visual Studio Community 2019. Following changes h
 1. in VS installer select following individual components:
    - F# desktop language support
    - >NET Framework 2.5 development tools
-2. Uses FSharp.Core 8.0, System.Reactive 6, Prism 8.1, Unity 5.11 and Extended WPF Toolkit 3.8 from NuGet. The copies in `packages` are part of the repository, so nothing has to be restored.
+2. Uses FSharp.Core 8.0, System.Reactive 6, Prism 8.1, Unity 5.11, Extended WPF Toolkit 3.8 and WebView2 from NuGet. The copies in `packages` are part of the repository, so nothing has to be restored.
 3. Various other project settings have been fixed to make sure both x64/release and x64/Debug verisons work out of box and have been tested on Windows 11.
 4. Added support for TLS1.2 by moving the exe to dotNet4.5, tested with secure camera
 

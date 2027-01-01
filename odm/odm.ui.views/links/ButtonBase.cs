@@ -493,12 +493,7 @@ namespace odm.ui.links {
 		public override void ButtonClick() {
 			var vs = AppDefaults.visualSettings;
 			if (vs.OpenInExternalWebBrowser) {
-				try {
-					var evarg = GetEventArg();
-					Process.Start("IExplore.exe", evarg.session.deviceUri.GetLeftPart(UriPartial.Authority));
-				} catch (Exception err) {
-					dbg.Error(err);
-				}
+				odm.ui.views.WebPageView.OpenInBrowser(new Uri(GetEventArg().session.deviceUri.GetLeftPart(UriPartial.Authority)));
 			} else {
 				eventAggregator.GetEvent<WebPageClick>().Publish(GetEventArg());
 			}
