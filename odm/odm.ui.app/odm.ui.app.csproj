@@ -276,9 +276,8 @@
     <Resource Include="Images\onvif-slogan.png" />
     <Resource Include="Resources\onvif-slogan.png" />
     <Resource Include="Resources\axis_p_3301.png" />
-    <Resource Include="Resources\BigLogo.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    <Resource Include="Resources\AppIcon.png" />
+    <Resource Include="Resources\odm.ico" />
     <Resource Include="Resources\other.png" />
     <Resource Include="Resources\mc.png" />
     <Resource Include="Resources\mb.png" />
