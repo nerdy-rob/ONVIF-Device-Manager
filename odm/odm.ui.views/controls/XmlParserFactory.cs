@@ -303,12 +303,17 @@ namespace odm.ui.controls {
 			FrameworkElement felem = null;
 
 			if (!element.HasText) {
-				//such as the points of a line: there is no value to edit, so only show what is there
-				return new TextBlock {
-					Margin = new Thickness(3),
-					VerticalAlignment = VerticalAlignment.Center,
-					Text = string.Join("   ", element.XmlElement.Attributes.OfType<XmlAttribute>().Where(a => a.Prefix != "xmlns" && a.Name != "xmlns").Select(a => a.LocalName + " = " + a.Value))
-				};
+				//such as the points of a line
+				var attributes = new StackPanel { Orientation = Orientation.Horizontal };
+				element.XmlElement.Attributes.OfType<XmlAttribute>().Where(a => a.Prefix != "xmlns" && a.Name != "xmlns").ForEach(attribute => {
+					attributes.Children.Add(new TextBlock { Text = attribute.LocalName, Margin = new Thickness(3), VerticalAlignment = VerticalAlignment.Center });
+					var box = new TextBox { Text = attribute.Value, MinWidth = 50, Margin = new Thickness(3), VerticalAlignment = VerticalAlignment.Center };
+					box.SetUpdateTrigger(TextBox.TextProperty, (string v) => {
+						attribute.Value = v;
+					});
+					attributes.Children.Add(box);
+				});
+				return attributes;
 			}
 			//without a description from the device the type is not known: edit it as text
 			switch (element.QName == null ? "" : element.QName.Name) {
