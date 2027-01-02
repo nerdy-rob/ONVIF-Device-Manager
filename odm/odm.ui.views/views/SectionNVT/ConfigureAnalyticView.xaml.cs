@@ -173,12 +173,18 @@ namespace odm.ui.activities {
 				disposables.Add(getsreamInfo.GetFunction()()
 					.ObserveOnCurrentDispatcher()
 					.Subscribe(unit => {
-						var infoArgs = getsreamInfo.GetInfoArgs();
+						try {
+							var infoArgs = getsreamInfo.GetInfoArgs();
 
-						if (AnalyticsFactory.ContainsKey(model.configDescription.name)) {
-							AnalyticsFactory[model.configDescription.name](infoArgs, model);
-						} else {
-							RunCommonAnalytics(model);
+							if (AnalyticsFactory.ContainsKey(model.configDescription.name)) {
+								AnalyticsFactory[model.configDescription.name](infoArgs, model);
+							} else {
+								RunCommonAnalytics(model);
+							}
+						} catch (Exception err) {
+							//back to the list, with the reason
+							dbg.Error(err);
+							Error(err);
 						}
 					}, err => {
 						Error(err);
