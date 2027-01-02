@@ -1,0 +1,42 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode: the same as in the earlier installers -->
+  <Package Name="OnvifLens" Manufacturer="OnvifLens" Version="$(ProductVersion)" Scope="perMachine"
+           UpgradeCode="69D08BA4-CEBD-4A91-871B-26EB047E21DE">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of OnvifLens is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="app.ico" SourceFile="..\odm\odm.ui.app\odm.ico" />
+    <Property Id="ARPPRODUCTICON" Value="app.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- The installers up to 3.0.60 could install for one user only. Windows doesn't replace those by itself,
+         and removing one later would take files of this version with it. -->
+    <Property Id="EARLIERFILE">
+      <DirectorySearch Id="EarlierFolder" Path="[ProgramFiles64Folder]OnvifLens" Depth="0">
+        <FileSearch Id="EarlierFile" Name="odm.player.net.dll" />
+      </DirectorySearch>
+    </Property>
+    <Launch Condition="Installed OR WIX_UPGRADE_DETECTED OR NOT EARLIERFILE"
+            Message="Please uninstall the earlier OnvifLens first (Settings, Apps, Installed apps), then run this again. Your logins and settings are kept." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OnvifLens" />
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <Files Directory="INSTALLFOLDER" Include="$(BuildDir)\**">
+        <Exclude Files="$(BuildDir)\**\*.pdb" />
+        <Exclude Files="$(BuildDir)\config\**" />
+      </Files>
+      <Component Id="Shortcuts" Directory="INSTALLFOLDER" Guid="5C0B5C0E-5B0F-4B52-9E0B-6B7C0B1B7C55">
+        <Shortcut Id="Desktop" Directory="DesktopFolder" Name="OnvifLens" Target="[INSTALLFOLDER]OnvifLens.exe" WorkingDirectory="INSTALLFOLDER" Icon="app.ico" />
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="OnvifLens" Target="[INSTALLFOLDER]OnvifLens.exe" WorkingDirectory="INSTALLFOLDER" Icon="app.ico" />
+        <RegistryValue Root="HKLM" Key="Software\OnvifLens" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder" />
+  </Package>
+</Wix>

@@ -76,43 +76,34 @@ jobs:
           }
         }
 
-        $vdproj  = "odm.setup\odm.setup.vdproj"
-        $newGuid = [guid]::NewGuid().ToString().ToUpper()
-        $c = Get-Content $vdproj -Raw
-        $c = $c -replace '"ProductCode" = "8:\{[0-9A-Fa-f-]+\}"', ('"ProductCode" = "8:{' + $newGuid + '}"')
-        $c = $c -replace '"ProductVersion" = "8:[0-9.]+"',         ('"ProductVersion" = "8:' + $verMsi + '"')
-        Set-Content $vdproj $c -NoNewline
+        "MSI_VERSION=$verMsi" | Out-File $env:GITHUB_ENV -Append
 
-        Write-Host "Version: $verInfo   MSI: $verMsi   ProductCode: {$newGuid}"
+        Write-Host "Version: $verInfo   MSI: $verMsi"
 
-    - name: Build application
-      run: msbuild ${{ env.Solution_Name }} /p:Configuration=Release /p:Platform=x64 /p:DeployExtension=false /m /nologo /v:minimal
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
 
-    - name: Run player tests
-      run: odm\odm.player\odm.player.tests\bin\x64\Release\odm.player.tests.exe
-
-    - name: Restore tests
-      run: dotnet restore odm\odm.tests\odm.tests.csproj
-
-    - name: Build tests
-      run: msbuild odm\odm.tests\odm.tests.csproj /p:Configuration=Debug /p:Platform="Any CPU" /v:minimal
-
-    - name: Run tests
-      run: |
-        $vstest = "${{ env.DevEnvDir }}CommonExtensions\Microsoft\TestWindow\vstest.console.exe"
-        & $vstest "odm\odm.tests\bin\Any CPU\Debug\net48\odm.tests.dll" /logger:trx
-      shell: pwsh
-
-    - name: Collect artifacts
+    - name: Build and package
       run: .\package.bat
       shell: cmd
+
+    - name: Run player tests
+      shell: cmd
+      run: |
+        msbuild odm\odm.player\odm.player.tests\odm.player.tests.vcxproj /p:Configuration=Release /p:Platform=x64 "/p:SolutionDir=%CD%\\" /m /nologo /v:minimal || exit /b 1
+        odm\odm.player\odm.player.tests\bin\x64\Release\odm.player.tests.exe
+
+    - name: Run tests
+      run: dotnet test odm\odm.tests\odm.tests.csproj -c Release --logger trx
 
     - name: Verify required DLLs present
       shell: pwsh
       run: |
         $required = @(
           "build\OnvifLens.exe",
-          "build\odm.player.net.dll",
+          "build\odm.player.native.dll",
           "build\odm.player.host.exe",
           "build\odm.player.media.dll",
           "build\avcodec-61.dll",
@@ -128,24 +119,9 @@ jobs:
         }
         Write-Host "All required DLLs present."
 
-    - name: Strip PDB files from installer inputs
-      shell: pwsh
-      run: |
-        $removed = 0
-        Get-ChildItem -Recurse -Filter "*.pdb" "odm\odm.ui.app\bin\x64\Release" -ErrorAction SilentlyContinue |
-          ForEach-Object { Remove-Item $_.FullName -Force; $removed++ }
-        Get-ChildItem -Recurse -Filter "*.pdb" "build" -ErrorAction SilentlyContinue |
-          ForEach-Object { Remove-Item $_.FullName -Force; $removed++ }
-        Write-Host "Removed $removed PDB file(s) from installer inputs."
-
-    - name: DisableOutOfProcBuild
-      working-directory: ${{env.DevEnvDir}}\CommonExtensions\Microsoft\VSI\DisableOutOfProcBuild
-      run: .\DisableOutOfProcBuild.exe
-      continue-on-error: true
-
     - name: Build installer
-      run: devenv ${{ env.Solution_Name }} /Build "Release|x64" /Project odm.setup
       shell: cmd
+      run: dotnet build odm.setup\odm.setup.wixproj -c Release -p:ProductVersion=%MSI_VERSION%
 
     - name: Azure Login (OIDC)
       if: startsWith(github.ref, 'refs/tags/v')
