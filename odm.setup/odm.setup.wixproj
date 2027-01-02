@@ -1,0 +1,15 @@
+<!-- The installer. It takes everything that package.bat has put into build\.
+       dotnet build odm.setup\odm.setup.wixproj -c Release -p:ProductVersion=3.0.61 -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>OnvifLens.setup</OutputName>
+    <OutputPath>$(MSBuildThisFileDirectory)$(Configuration)\</OutputPath>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">3.0.0</ProductVersion>
+    <BuildDir>$(MSBuildThisFileDirectory)..\build</BuildDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);BuildDir=$(BuildDir)</DefineConstants>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- the installed shortcut and files are for everyone, so these checks don't apply -->
+    <SuppressIces>ICE61</SuppressIces>
+  </PropertyGroup>
+</Project>
