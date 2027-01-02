@@ -75,7 +75,7 @@ $pages = 'Events', 'Metadata', 'Identification', 'Time settings', 'Maintenance',
 function Live($cam, $shot) {
   Click (Text $cam); Start-Sleep 3; Shot "$shot-camera"; CopyAddresses $shot
   Click (Find 'Live video' { param($c) $c.Name -eq 'Live video' -and $c.ControlType -eq $CT::Text } 20 $true); Start-Sleep 9; Shot "$shot-live"
-  foreach ($page in $pages) { Click (Find $page { param($c) $c.Name -eq $page -and $c.ControlType -eq $CT::Text } 20 $true); Start-Sleep $(if ($page -in 'Video streaming', 'Imaging settings', 'Metadata') { 5 } else { 2 }); Shot "$shot-$($page -replace " ", "-")"; if ($page -eq 'PTZ control') { PtzPage $shot }; if ($page -eq 'Events') { EventsPage $shot }; if ($page -eq 'Metadata') { MetadataPage $shot }; if ($page -eq 'Maintenance') { Refuse 'Reboot' "$shot-confirm"; RefuseFile 'restoreBtn' 'zip' "$shot-confirm-restore"; RefuseFile 'upgradeBtn' 'bin' "$shot-confirm-upgrade" }; if ($page -eq 'Time settings') { ClockPage $shot }; if ($page -eq 'Rules') { RulesPage $shot }; if ($page -eq 'User management') { UserPages $shot } }
+  foreach ($page in $pages) { Click (Find $page { param($c) $c.Name -eq $page -and $c.ControlType -eq $CT::Text } 20 $true); Start-Sleep $(if ($page -in 'Video streaming', 'Imaging settings', 'Metadata') { 5 } else { 2 }); Shot "$shot-$($page -replace " ", "-")"; if ($page -eq 'PTZ control') { PtzPage $shot }; if ($page -eq 'Events') { EventsPage $shot }; if ($page -eq 'Metadata') { MetadataPage $shot }; if ($page -eq 'Maintenance') { Refuse 'Reboot' "$shot-confirm"; Try1 'restore' { RefuseFile 'restoreBtn' 'zip' "$shot-confirm-restore" }; Try1 'upgrade' { RefuseFile 'upgradeBtn' 'bin' "$shot-confirm-upgrade" } }; if ($page -eq 'Time settings') { Try1 'ClockPage' { ClockPage $shot } }; if ($page -eq 'Rules') { Try1 'RulesPage' { RulesPage $shot } }; if ($page -eq 'User management') { UserPages $shot } }
 }
 function Top($name) { (Text $name).Current.BoundingRectangle.Y }
 function PinCamShared {
@@ -131,6 +131,7 @@ function PtzPage($shot) {
   if ($shot -like '9*') { Click (Button 'Collapse'); Start-Sleep 2; Shot "$shot-Ptz-wide" }
   $b = Find 'Move' { param($c) $c.AutomationId -eq 'btnAbsMove' } 5 $true; $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 1
 }
+function Try1($what, $do) { try { & $do } catch { Write-Host "FAILED ${what}: $_"; $script:missing += "$what failed"; Shot "failed-$($what -replace ' ', '-')" } }
 function HasText($what, $like, $wait = 5) { try { Find $what { param($c) $c.Name -like $like -and $c.ControlType -eq $CT::Text } $wait | Out-Null; "SEEN $what" } catch { $script:missing += "not shown: $what" } }
 function RefuseFile($id, $ext, $shot) {
   'x' | Set-Content "$out\fake.$ext"
@@ -166,8 +167,9 @@ function EmptyPort {
   Click (Find 'settings button' { param($c) $c.Name -eq 'Application settings' -and $c.ControlType -eq $CT::Button })
   $c = Find 'saving events' { param($c) $c.AutomationId -eq 'collectEventsValue' } 20 $true
   $c.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-  $port = Find 'port' { param($c) $c.AutomationId -eq 'basePortValue' } 20 $true
-  $box = if ($port.Current.ControlType -eq $CT::Edit) { $port } else { @(All $port $CT::Edit)[0] }
+  $port = $null; foreach ($w in Windows) { foreach ($e in (All $w $CT::Edit)) { $v = $null; if ($e.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$v)) { "EDIT $($e.Current.AutomationId) $($v.Current.Value)"; if ($v.Current.Value -eq '8085') { $port = $e } } } }
+  if (-not $port) { throw 'no port box' }
+  $box = $port
   $box.SetFocus(); [Windows.Forms.SendKeys]::SendWait('^a{DEL}{TAB}'); Start-Sleep 1; Shot '62-empty-port'
   $b = Find 'settings Apply' { param($c) $c.AutomationId -eq 'applyButton' } 20 $true; $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 2; Shot '63-unexpected-error'
   HasText 'unexpected error' 'Something went wrong*Keep OnvifLens open*'
@@ -185,7 +187,7 @@ function EventsPage($shot) {
   Text 'Receiving events' | Out-Null; Start-Sleep 7
   Shot "$shot-Events-list"; Click (Button 'Pause'); Start-Sleep 3
   Click (Find 'an event' { param($c) $c.Name -eq 'Line crossed' -and $c.ControlType -eq $CT::Text } 20); Start-Sleep 1; Shot "$shot-Events-paused"
-  Export 'csv' $shot; Export 'txt' $shot; Search $shot
+  Export 'csv' $shot; Export 'txt' $shot; Try1 'search' { Search $shot }
   Click (Button 'Close event details')
   Click (Find 'Resume' { param($c) $c.Name -like 'Resume*' -and $c.ControlType -eq $CT::Button } 5)
   Click (Text 'Topics'); Start-Sleep 1; Shot "$shot-Events-topics"
@@ -235,7 +237,7 @@ try {
   try { Click (Button 'Login' 25); Fill $null 'founduser' 'found-pw' '5-login-dialog'; $found = $true } catch { Write-Host "LOGIN BUTTON: $_"; $found = $false }
   Start-Sleep 12; Shot '6-after-login'
   PinCamShared
-  EmptyPort
+  Try1 'empty port' { EmptyPort }
   Live 'CamOwn' '7-light'
   EventsRefused '7-light'
   SetColours 'Dark' '8-dark'
