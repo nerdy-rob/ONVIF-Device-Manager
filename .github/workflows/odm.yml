@@ -1,22 +1,19 @@
 name: ODM
 
+# Temporary build-and-test copy for the fork: no signing, installer or release.
 on:
-  pull_request:
-    branches: [ "development" ]
   push:
-    branches: [ "development" ]
-    tags: ['v*']
+    branches: [ "ci/**" ]
+
+permissions:
+  contents: read
 
 jobs:
 
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[screens only]') }}
 
-    environment: signing
     runs-on: windows-2022
-
-    permissions:
-      id-token: write
-      contents: write
 
     env:
       Solution_Name: odm.sln
@@ -100,7 +97,7 @@ jobs:
     - name: Run tests
       run: |
         $vstest = "${{ env.DevEnvDir }}CommonExtensions\Microsoft\TestWindow\vstest.console.exe"
-        & $vstest "odm\odm.tests\bin\Any CPU\Debug\net48\odm.tests.dll" /logger:trx
+        & $vstest "odm\odm.tests\bin\Any CPU\Debug\net48\odm.tests.dll" /logger:trx /logger:"console;verbosity=normal"
       shell: pwsh
 
     - name: Collect artifacts
@@ -128,7 +125,14 @@ jobs:
         }
         Write-Host "All required DLLs present."
 
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: onviflens-build-zip
+        path: build/
+
     - name: Strip PDB files from installer inputs
+      if: ${{ contains(github.event.head_commit.message, '[installer]') }}
       shell: pwsh
       run: |
         $removed = 0
@@ -139,65 +143,63 @@ jobs:
         Write-Host "Removed $removed PDB file(s) from installer inputs."
 
     - name: DisableOutOfProcBuild
+      if: ${{ contains(github.event.head_commit.message, '[installer]') }}
       working-directory: ${{env.DevEnvDir}}\CommonExtensions\Microsoft\VSI\DisableOutOfProcBuild
       run: .\DisableOutOfProcBuild.exe
       continue-on-error: true
 
     - name: Build installer
+      if: ${{ contains(github.event.head_commit.message, '[installer]') }}
       run: devenv ${{ env.Solution_Name }} /Build "Release|x64" /Project odm.setup
       shell: cmd
 
-    - name: Azure Login (OIDC)
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/login@v2
-      with:
-        client-id: ${{ secrets.AZURE_CLIENT_ID }}
-        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-    - name: Sign exe
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/trusted-signing-action@v0
-      with:
-        endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-        trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
-        files-folder: build
-        files-folder-filter: exe
-        file-digest: SHA256
-        timestamp-rfc3161: http://timestamp.acs.microsoft.com
-        timestamp-digest: SHA256
-
-    - name: Sign MSI
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/trusted-signing-action@v0
-      with:
-        endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-        trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
-        files-folder: odm.setup/Release
-        files-folder-filter: msi
-        file-digest: SHA256
-        timestamp-rfc3161: http://timestamp.acs.microsoft.com
-        timestamp-digest: SHA256
-
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: onviflens-build-zip
-        path: build/
-
     - name: Upload installer
+      if: ${{ contains(github.event.head_commit.message, '[installer]') }}
       uses: actions/upload-artifact@v4
       with:
         name: onviflens-installer
         path: odm.setup/Release/OnvifLens.setup.msi
 
-    - name: Create GitHub release
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: softprops/action-gh-release@v2
-      with:
-        generate_release_notes: true
-        files: |
-          odm.setup/Release/OnvifLens.setup.msi
+    - name: Install it and look at what it puts where
+      if: ${{ contains(github.event.head_commit.message, '[installer]') }}
+      shell: powershell
+      run: |
+        $m = (Resolve-Path odm.setup\Release\OnvifLens.setup.msi).Path
+        $r = Start-Process msiexec -ArgumentList "/i `"$m`" /qn /l*v install.log" -Wait -PassThru
+        if ($r.ExitCode) { Get-Content install.log -Tail 40; throw "msiexec $($r.ExitCode)" }
+        $k = Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object DisplayName -match 'Onvif'
+        $k | Format-List DisplayName, DisplayVersion, Publisher
+        $dirs = Get-ChildItem 'C:\Program Files', 'C:\Program Files (x86)', $env:LOCALAPPDATA -Recurse -Filter OnvifLens.exe* -ErrorAction SilentlyContinue
+        $dirs.FullName
+        Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:PUBLIC\Desktop", "$env:USERPROFILE\Desktop" -Recurse -Filter *onvif* -ErrorAction SilentlyContinue | ForEach-Object FullName
+        if ($k.DisplayName -ne 'OnvifLens' -or -not $dirs) { throw 'not installed as OnvifLens' }
+        if ($k.Publisher -ne 'OnvifLens' -or $dirs.FullName -notcontains 'C:\Program Files\OnvifLens\OnvifLens.exe') { throw 'wrong publisher or folder' }
+        $exe = ($dirs | Where-Object Name -eq OnvifLens.exe | Select-Object -First 1).FullName
+        $p = Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru; Start-Sleep 12; $p.Refresh()
+        "running: $(-not $p.HasExited), title: $($p.MainWindowTitle)"
+        if ($p.HasExited -or $p.MainWindowTitle -notlike 'OnvifLens v*') { throw 'installed app did not start as OnvifLens' }
+        Stop-Process -Id $p.Id -Force
 
+  screens:
+    needs: build
+    if: ${{ always() && needs.build.result != 'failure' }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: onviflens-build-zip
+        path: build
+        github-token: ${{ github.token }}
+        run-id: ${{ needs.build.result == 'skipped' && '53144048936' || github.run_id }}
+    - name: Drive the app against simulated devices
+      shell: powershell
+      run: .\ci\screens.ps1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: screens
+        path: shots/
