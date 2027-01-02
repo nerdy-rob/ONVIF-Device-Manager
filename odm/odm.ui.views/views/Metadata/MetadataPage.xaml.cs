@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reactive.Disposables;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -32,7 +33,7 @@ namespace odm.ui.views {
 		public MetadataPage() {
 			InitializeComponent();
 			eventList.ItemsSource = events;
-			eventList.Items.Filter = e => EventSearch.Matches((MetadataEvent)e, searchBox.Text);
+			CollectionViewSource.GetDefaultView(events).Filter = e => EventSearch.Matches((MetadataEvent)e, searchBox.Text);
 			topicsList.ItemsSource = topics;
 			ShowActive(new ActiveEvent[0]);
 			ShowHealth();
@@ -197,7 +198,8 @@ namespace odm.ui.views {
 		}
 
 		void Search_TextChanged(object sender, TextChangedEventArgs e) {
-			eventList.Items.Refresh();
+			//(Items.Refresh only draws the same lines again)
+			CollectionViewSource.GetDefaultView(events).Refresh();
 			clearSearchButton.Visibility = searchBox.Text == "" ? Visibility.Collapsed : Visibility.Visible;
 			ShowEmptyText();
 		}
