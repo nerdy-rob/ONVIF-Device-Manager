@@ -97,7 +97,8 @@ function CopyAddresses($shot) {
   if ($sp) { "SCROLLED TO $($sp.Current.VerticalScrollPercent)"; if ($sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 100) }; Start-Sleep 1 }
   foreach ($c in @('Copy stream address', '^rtsp://[\d.]+:\d+/live$'), @('Copy snapshot address', '^http://[\d.]+:\d+/snap.jpg$')) {
     [Windows.Forms.Clipboard]::Clear(); Click (Button $c[0]); Start-Sleep 1; Shot "$shot-$($c[0] -replace ' ', '-')"
-    $copied = [Windows.Forms.Clipboard]::GetText(); "COPIED $copied"; if ($copied -notmatch $c[1]) { $script:missing += "$($c[0]): got '$copied'" }
+    $copied = [Windows.Forms.Clipboard]::GetText(); "COPIED $copied"; $none = $shot -like '9*' -and $c[0] -like '*snapshot*'  # (CamFound has no snapshot)
+    if ($none) { if ($copied) { $script:missing += "copied '$copied' from a camera without a snapshot" } } elseif ($copied -notmatch $c[1]) { $script:missing += "$($c[0]): got '$copied'" }
   }
   if ($sp -and $sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 0) }; Start-Sleep 1
 }
