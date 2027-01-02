@@ -3020,7 +3020,7 @@
             }
             "{3C67513D-01DD-4637-8A68-80971EB9504F}:_7F9B86A2F7E94DD1837F017D96CF3DB2"
             {
-            "DefaultLocation" = "8:[ProgramFiles64Folder][Manufacturer]\\[ProductName]"
+            "DefaultLocation" = "8:[ProgramFiles64Folder][ProductName]"
             "Name" = "8:#1925"
             "AlwaysCreate" = "11:FALSE"
             "Condition" = "8:"
@@ -3110,12 +3110,12 @@
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
         "ProductVersion" = "8:3.0.0"
-        "Manufacturer" = "8:Synesis"
+        "Manufacturer" = "8:OnvifLens"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
         "Title" = "8:OnvifLens Setup"
         "Subject" = "8:"
-        "ARPCONTACT" = "8:Apra Labs Inc"
+        "ARPCONTACT" = "8:"
         "Keywords" = "8:"
         "ARPCOMMENTS" = "8:"
         "ARPURLINFOABOUT" = "8:"
