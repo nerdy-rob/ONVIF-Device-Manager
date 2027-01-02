@@ -1,6 +1,7 @@
 <UserControl x:Class="odm.ui.views.MetadataPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:odm.ui.controls">
 	<UserControl.Resources>
 		<Style x:Key="muted" TargetType="{x:Type TextBlock}">
 			<Setter Property="Foreground" Value="{DynamicResource ForegroundMuted}"/>
@@ -75,18 +76,25 @@
 				<Grid Margin="0,6,0,0">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto"/>
+						<RowDefinition Height="Auto"/>
 						<RowDefinition Height="*" MinHeight="60"/>
 						<RowDefinition Height="Auto"/>
 					</Grid.RowDefinitions>
 					<DockPanel Margin="0,0,0,6">
 						<Button x:Name="clearButton" DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="Clear_Click" ToolTip="Empty the event list"/>
-						<Button x:Name="exportButton" DockPanel.Dock="Right" Content="Export" Margin="6,0,0,0" Click="Export_Click" ToolTip="Save the events in the list to a file"/>
+						<Button x:Name="exportButton" DockPanel.Dock="Right" Content="Export" Margin="6,0,0,0" Click="Export_Click" ToolTip="Save the events that the list shows to a file"/>
 						<Button x:Name="pauseButton" DockPanel.Dock="Right" Content="Pause" Margin="6,0,0,0" Click="Pause_Click" ToolTip="Hold the list still. Events go on being collected."/>
 						<CheckBox x:Name="showScene" VerticalAlignment="Center" ToolTip="Scene descriptions, PTZ positions and other data that cameras send all the time">
 							<TextBlock Text="Show scene and PTZ data" TextTrimming="CharacterEllipsis"/>
 						</CheckBox>
 					</DockPanel>
-					<ListBox x:Name="eventList" Grid.Row="1" ItemContainerStyle="{DynamicResource SettingsListItem}" SelectionChanged="Events_SelectionChanged"
+					<Grid Grid.Row="1" Margin="0,0,0,6">
+						<l:FilterTextBox x:Name="searchBox" DefaultCaption="Search events, e.g. a rule or object" AutomationProperties.Name="Search events"
+						                 Style="{DynamicResource SearchTextBox}" TextChanged="Search_TextChanged"/>
+						<Button x:Name="clearSearchButton" HorizontalAlignment="Right" Margin="0,0,2,0" Width="26" Height="26" FontSize="12" Visibility="Collapsed"
+						        Content="&#xE711;" Style="{DynamicResource IconButton}" ToolTip="Show all events" AutomationProperties.Name="Clear search" Click="ClearSearch_Click"/>
+					</Grid>
+					<ListBox x:Name="eventList" Grid.Row="2" ItemContainerStyle="{DynamicResource SettingsListItem}" SelectionChanged="Events_SelectionChanged"
 					         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Events">
 						<ListBox.ItemTemplate>
 							<DataTemplate>
@@ -110,8 +118,8 @@
 							</DataTemplate>
 						</ListBox.ItemTemplate>
 					</ListBox>
-					<TextBlock x:Name="noEvents" Grid.Row="1" Style="{StaticResource muted}" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/>
-					<DockPanel x:Name="details" Grid.Row="2" Margin="0,6,0,0" Height="170" Visibility="Collapsed">
+					<TextBlock x:Name="noEvents" Grid.Row="2" Style="{StaticResource muted}" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/>
+					<DockPanel x:Name="details" Grid.Row="3" Margin="0,6,0,0" Height="170" Visibility="Collapsed">
 						<DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
 							<Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE711;" ToolTip="Close" AutomationProperties.Name="Close event details" Click="CloseDetails_Click"/>
 							<TextBlock x:Name="detailsTitle" Foreground="{DynamicResource Foreground}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

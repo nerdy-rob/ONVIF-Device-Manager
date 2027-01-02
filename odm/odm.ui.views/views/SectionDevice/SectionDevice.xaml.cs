@@ -101,6 +101,9 @@ namespace odm.ui.views {
 			manufacturer.Text = args.manufacturer;
 			InitDeviceImage(args);
 			LoadButtons(args);
+			if (AppDefaults.visualSettings.EventsCollect_IsEnabled) {
+				events.Capture = new MetadataCapture(AppDefaults.MetadataFolderPath, "events-" + args.nvtSession.deviceUri.DnsSafeHost);
+			}
 			EventsSubscription(args);
 		}
 		#region Events
@@ -290,6 +293,7 @@ namespace odm.ui.views {
 		public void Dispose() {
 			disposables.Dispose();
 			EventSubscriptions.Dispose();
+			events.Dispose();
 		}
 	}
 	public class DeviceViewArgs {

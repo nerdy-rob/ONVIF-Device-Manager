@@ -5,10 +5,13 @@ using System.Reactive.Disposables;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.FSharp.Control;
+using Microsoft.Win32;
 using Prism.Commands;
 using Unity;
+using odm.core;
 using odm.infra;
 using odm.ui.controls;
+using odm.ui.core;
 using onvif.services;
 using utils;
 
@@ -72,7 +75,10 @@ namespace odm.ui.activities {
 			CreateModuleCommand = createModuleCommand;
 
 			var deleteModuleCommand = new DelegateCommand(
-				() => Success(new Result.DeleteModule(SelectedModule.name)),
+				() => {
+					if (Confirm.Ask("Delete the analytics module \"" + SelectedModule.name + "\" from this device?\n\nIts settings will be lost, and rules and events that need it will stop working. Export first if you may need the settings."))
+						Success(new Result.DeleteModule(SelectedModule.name));
+				},
 				() => { return (SelectedModule != null); }
 			);
 			DeleteModuleCommand = deleteModuleCommand;
@@ -103,7 +109,10 @@ namespace odm.ui.activities {
 			CreateRuleCommand = createRuleCommand;
 
 			var deleteRuleCommand = new DelegateCommand(
-				() => Success(new Result.DeleteRule(SelectedRule.name)),
+				() => {
+					if (Confirm.Ask("Delete the rule \"" + SelectedRule.name + "\" from this device?\n\nIts settings will be lost, and the device will no longer send its events. Export first if you may need the settings."))
+						Success(new Result.DeleteRule(SelectedRule.name));
+				},
 				() => { return (SelectedRule != null); }
 			);
 			DeleteRuleCommand = deleteRuleCommand;
@@ -144,6 +153,31 @@ namespace odm.ui.activities {
 
 			modulesList.MouseDoubleClick += new System.Windows.Input.MouseButtonEventHandler(modulesList_MouseDoubleClick);
 			rulesList.MouseDoubleClick += new System.Windows.Input.MouseButtonEventHandler(rulesList_MouseDoubleClick);
+		}
+
+		/// <summary>Only what the page has already read is saved: nothing is sent to the device.</summary>
+		void Export_Click(object sender, RoutedEventArgs e) {
+			var model = (Model)DataContext;
+			var device = activityContext.container.Resolve<INvtSession>().deviceUri.DnsSafeHost;
+			var dialog = new SaveFileDialog {
+				Title = "Export rules and analytics modules",
+				FileName = "rules " + device.Replace(':', '_') + " " + System.DateTime.Now.ToString("yyyy-MM-dd HHmm"),
+				DefaultExt = ".json",
+				Filter = "JSON (*.json)|*.json"
+			};
+			if (dialog.ShowDialog(Window.GetWindow(this)) != true) {
+				return;
+			}
+			try {
+				RuleExport.Save(dialog.FileName, new RuleExport.Content {
+					Device = device, Time = DateTimeOffset.Now,
+					Rules = model.rules, RuleTypes = model.ruleTypes, RuleSchemas = model.ruleSchemes,
+					Modules = model.modules, ModuleTypes = model.moduleTypes, ModuleSchemas = model.moduleSchemes
+				});
+			} catch (Exception err) {
+				dbg.Error(err);
+				MessageBox.Show(Window.GetWindow(this), "The rules could not be saved.\n\n" + err.Message, "OnvifLens", MessageBoxButton.OK, MessageBoxImage.Error);
+			}
 		}
 
 		#region Binding

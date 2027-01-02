@@ -1,23 +1,28 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace odm.ui.views {
 
 	/// <summary>
-	/// Saves a metadata stream to a new file per session, as JSON Lines: one object per line, with "time" and
+	/// Saves a metadata stream, or the events of a device, to a new file per session, as JSON Lines: one object per line, with "time" and
 	/// either "xml" (a document), "error" and "text" (an unreadable document), or "dropped" (a reason).
 	/// The file is created with the first line. Errors don't stop the stream, see Error.
 	/// </summary>
 	public class MetadataCapture : IDisposable {
 		readonly object gate = new object();
 		readonly string directory;
+		readonly string name;
 		StreamWriter writer;
 		bool closed;
 
-		public MetadataCapture(string directory) {
+		/// <param name="name">what the name of the file starts with</param>
+		public MetadataCapture(string directory, string name = "metadata") {
 			this.directory = directory;
+			//an IPv6 address has colons
+			this.name = string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 		}
 
 		/// <summary>null until something has been saved</summary>
@@ -36,6 +41,13 @@ namespace odm.ui.views {
 
 		public void WriteDropped(DateTime timeUtc, string reason) {
 			WriteLine(timeUtc, ",\"dropped\":" + Quote(reason));
+		}
+
+		/// <summary>Where the file is or why saving has stopped, on a line of its own, or an empty string.</summary>
+		public string StatusLine {
+			get {
+				return Error != null ? "\nSaving to disk has stopped: " + Error : FilePath != null ? "\nSaving to " + FilePath : "";
+			}
 		}
 
 		void WriteLine(DateTime timeUtc, string fields) {
@@ -58,9 +70,9 @@ namespace odm.ui.views {
 
 		StreamWriter CreateFile() {
 			Directory.CreateDirectory(directory);
-			var name = "metadata-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+			var start = name + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
 			for (var i = 1; ; ++i) {
-				var path = Path.Combine(directory, name + (i == 1 ? "" : "-" + i) + ".jsonl");
+				var path = Path.Combine(directory, start + (i == 1 ? "" : "-" + i) + ".jsonl");
 				if (File.Exists(path)) {
 					continue;
 				}

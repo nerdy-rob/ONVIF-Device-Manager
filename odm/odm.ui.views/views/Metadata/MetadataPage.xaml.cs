@@ -32,6 +32,7 @@ namespace odm.ui.views {
 		public MetadataPage() {
 			InitializeComponent();
 			eventList.ItemsSource = events;
+			eventList.Items.Filter = e => EventSearch.Matches((MetadataEvent)e, searchBox.Text);
 			topicsList.ItemsSource = topics;
 			ShowActive(new ActiveEvent[0]);
 			ShowHealth();
@@ -136,9 +137,12 @@ namespace odm.ui.views {
 		}
 
 		void ShowEmptyText() {
-			exportButton.IsEnabled = events.Count > 0;
-			noEvents.Visibility = events.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-			noEvents.Text = sceneSeen && showScene.IsChecked != true
+			var shown = eventList.Items.Count;
+			exportButton.IsEnabled = shown > 0;
+			noEvents.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+			noEvents.Text = events.Count > 0
+				? "None of the " + events.Count + " events in the list matches the search."
+				: sceneSeen && showScene.IsChecked != true
 				? "No events yet. The camera is sending scene or PTZ data: tick the box above to see it."
 				: "No events yet.";
 		}
@@ -175,7 +179,7 @@ namespace odm.ui.views {
 
 		void Export_Click(object sender, RoutedEventArgs e) {
 			//the list goes on changing while the window is open. In a file the oldest comes first.
-			var shown = events.Reverse().ToArray();
+			var shown = eventList.Items.Cast<MetadataEvent>().Reverse().ToArray();
 			var dialog = new SaveFileDialog {
 				Title = "Export events",
 				FileName = "events " + DateTime.Now.ToString("yyyy-MM-dd HHmm"),
@@ -190,6 +194,17 @@ namespace odm.ui.views {
 			} catch (Exception err) {
 				MessageBox.Show(Window.GetWindow(this), "The events could not be saved.\n\n" + err.Message, "OnvifLens", MessageBoxButton.OK, MessageBoxImage.Error);
 			}
+		}
+
+		void Search_TextChanged(object sender, TextChangedEventArgs e) {
+			eventList.Items.Refresh();
+			clearSearchButton.Visibility = searchBox.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+			ShowEmptyText();
+		}
+
+		void ClearSearch_Click(object sender, RoutedEventArgs e) {
+			searchBox.Clear();
+			searchBox.Focus();
 		}
 
 		void Retry_Click(object sender, RoutedEventArgs e) {

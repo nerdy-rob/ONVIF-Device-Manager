@@ -112,6 +112,15 @@ namespace odm.ui.viewModels {
                 }));
         }
 
+		static void SaveFile(string path, Func<byte[]> getData) {
+			try {
+				File.WriteAllBytes(path, getData());
+			} catch (Exception err) {
+				dbg.Error(err);
+				MessageBox.Show("The file could not be saved.\n\n" + err.Message, "OnvifLens", MessageBoxButton.OK, MessageBoxImage.Error);
+			}
+		}
+
         #region Commands
         public override void InitCommands() {
             base.InitCommands();
@@ -131,12 +140,7 @@ namespace odm.ui.viewModels {
 				dlg.FileName = logDescr.SysLogFileName;
 				//dlg.InitialDirectory = Directory.GetCurrentDirectory();
 				if (dlg.ShowDialog() == true) {
-					using (var fstream = new FileStream(dlg.FileName, FileMode.Create, FileAccess.Write, FileShare.Read)) {
-						var data = logDescr.SystemLog.ToUtf8();
-						fstream.Write(data, 0, data.Length);
-						fstream.Flush();
-						fstream.Close();
-					}
+					SaveFile(dlg.FileName, () => logDescr.SystemLog.ToUtf8());
 				}
 			}, () => {
 				if (logDescr != null && logDescr.SystemLog != "")
@@ -159,12 +163,7 @@ namespace odm.ui.viewModels {
 						dlg.FileName = logDescr.AttachmentFileName;
 						//dlg.InitialDirectory = Directory.GetCurrentDirectory();
 						if (dlg.ShowDialog() == true) {
-							using (var fstream = new FileStream(dlg.FileName, FileMode.Create, FileAccess.Write, FileShare.Read)) {
-//								var data = logDescr.Attachment.Include;//syslog.String.ToUtf8();
-								fstream.Write(logDescr.Attachment.Include, 0, logDescr.Attachment.Include.Length);
-								fstream.Flush();
-								fstream.Close();
-							}
+							SaveFile(dlg.FileName, () => attachment.Include);
 						}
 					}
 				}

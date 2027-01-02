@@ -18,6 +18,7 @@ using Unity;
 using odm.controllers;
 using odm.infra;
 using odm.ui.controls;
+using odm.ui.core;
 using odm.ui.views;
 
 using utils;
@@ -165,10 +166,13 @@ namespace odm.ui.activities {
 			}
 			return timezonemosel;
 		}
-		DateTime GetCurrentDeviceTime() {
+		DateTime GetCurrentDeviceUtc() {
 			var elapsedTicks = Stopwatch.GetTimestamp() - model.timestamp;
 			var elapsedMilliseconds = (double)elapsedTicks * 1000.0 / (double)Stopwatch.Frequency;
-			var utc = originUtcDateTime.AddMilliseconds(elapsedMilliseconds);
+			return originUtcDateTime.AddMilliseconds(elapsedMilliseconds);
+		}
+		DateTime GetCurrentDeviceTime() {
+			var utc = GetCurrentDeviceUtc();
 			try {
 				if (originPosixTz == null) {
 					return utc;
@@ -199,6 +203,9 @@ namespace odm.ui.activities {
 			//Set time and date dislay
 			//valueDeviceTime.SetTime(model.utcDateTime, GetTimeZoneSelection(), GetDeviceUtcTime);
 			valueDeviceTime.Init(GetCurrentDeviceTime);
+			clockDifference.Text = originUtcDateTime == default(DateTime)
+				? "Can't be compared with this PC's clock, because the device doesn't say its time zone."
+				: ClockDifference.Describe(GetCurrentDeviceUtc(), DateTime.UtcNow);
 			
 			valueNewTime.Init(GetNewDeviceTime);
 

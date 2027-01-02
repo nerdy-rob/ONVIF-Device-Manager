@@ -15,6 +15,7 @@ using Microsoft.FSharp.Control;
 using Prism.Commands;
 using Unity;
 using odm.infra;
+using odm.ui.core;
 using odm.ui.controls;
 using utils;
 using System.Reactive.Disposables;
@@ -65,7 +66,10 @@ namespace odm.ui.activities {
 				createReceiverButton.Command = createReceiverCommand;
 
 				var deleteReceiverCommand = new DelegateCommand(
-					() => Success(new Result.Delete(model)),
+					() => {
+						if (Confirm.Ask("Delete the receiver \"" + model.selection.token + "\" from this device?\n\nThe device will no longer receive that stream, and whatever uses it will stop working."))
+							Success(new Result.Delete(model));
+					},
 					() => model.selection != null
 				);
 				deleteReceiverButton.Command = deleteReceiverCommand;

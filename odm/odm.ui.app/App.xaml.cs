@@ -14,6 +14,7 @@ using System.Threading;
 using System.Windows;
 using odm.controllers;
 using odm.extensibility;
+using odm.ui.core;
 using utils;
 
 namespace odm.ui {
@@ -24,6 +25,7 @@ namespace odm.ui {
 
 		public App() {
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
+			DispatcherUnhandledException += OnUnexpectedError;
 		}
 
         [HandleProcessCorruptedStateExceptionsAttribute]
@@ -32,6 +34,31 @@ namespace odm.ui {
             log.WriteError("Unhandled exception has occurred: " + e.ExceptionObject);
         }
 
+
+		bool showingError;
+
+		/// <summary>An error that no page has dealt with. It need not take the other pages down with it.</summary>
+		void OnUnexpectedError(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e) {
+			log.WriteError("Unexpected error: " + e.Exception);
+			//without a window there is nothing to return to: the app would go on unseen
+			if (MainWindow == null || !MainWindow.IsVisible) {
+				return;
+			}
+			e.Handled = true;
+			//one question at a time, whatever goes wrong behind it
+			if (showingError) {
+				return;
+			}
+			showingError = true;
+			try {
+				var answer = MessageBox.Show(MainWindow, UnexpectedError.Question(e.Exception), "OnvifLens", MessageBoxButton.YesNo, MessageBoxImage.Error, MessageBoxResult.Yes);
+				if (answer == MessageBoxResult.No) {
+					Shutdown(1);
+				}
+			} finally {
+				showingError = false;
+			}
+		}
 
 		public void ChangeTheme(string _theme) {
 			

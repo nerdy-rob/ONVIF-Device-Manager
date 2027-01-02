@@ -22,7 +22,10 @@
 						<TextBox x:Name="ErrorMessage" Style="{DynamicResource SettingsValue}"/>
 					</DockPanel>
 					<HeaderedContentControl x:Name="deviceDateTimeCaption" Style="{DynamicResource SettingsRow}">
-						<l:DateTimeControl x:Name="valueDeviceTime" HorizontalAlignment="Left"/>
+						<StackPanel>
+							<l:DateTimeControl x:Name="valueDeviceTime" HorizontalAlignment="Left"/>
+							<TextBlock x:Name="clockDifference" TextWrapping="Wrap" Margin="0,4,0,0"/>
+						</StackPanel>
 					</HeaderedContentControl>
 					<TextBlock x:Name="timeZoneCaption" Style="{DynamicResource SettingsSection}"/>
 					<DockPanel Margin="0,0,0,8">

@@ -223,7 +223,11 @@ namespace odm.ui.views {
 				return;
 			}
 
-			items.Where(item => item.IsChecked == true).ForEach(item => {
+			var chosen = items.Where(item => item.IsChecked).ToArray();
+			if (chosen.Length == 0 || !Confirm.Ask("Install the firmware \"" + dlg.SafeFileName + "\" on " + Confirm.List(chosen.Select(item => item.Name)) + "\n\nThe wrong firmware can make a device unusable. Don't turn their power off until they have started again.")) {
+				return;
+			}
+			chosen.ForEach(item => {
 				StartUpgrade(item, dlg.FileName);
 			});
 		}
