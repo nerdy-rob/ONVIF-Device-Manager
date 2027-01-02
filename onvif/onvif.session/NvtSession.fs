@@ -10,6 +10,7 @@ namespace odm.core
     open System.Net
     open System.Net.Sockets
     open System.Security.Cryptography
+    open System.Security.Principal
     open System.ServiceModel
     open System.ServiceModel.Channels
     open System.ServiceModel.Description
@@ -124,11 +125,7 @@ namespace odm.core
         let wsse = @"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"
         let wsu = @"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
         
-        static let getNonceCounter = 
-            let cnt = ref 0L
-            fun()->Interlocked.Increment(cnt)
-
-        static let guid = Guid.NewGuid().ToByteArray()
+        static let random = RandomNumberGenerator.Create()
 
         static let ComputePasswordDigest(nonce:seq<byte>, created:string, password:string) =
             let data = 
@@ -146,12 +143,8 @@ namespace odm.core
             let passwordType = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordDigest"
             let nonceEncodingType = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-security-1.0#Base64Binary"
             //let created = DateTime.Now.ToUniversalTime().ToString(@"yyyy\-MM\-dd\THH\:mm\:ss\.fff\Z")
-            let nonce = Seq.toArray(seq{
-                yield! guid
-                yield! (getNonceCounter() |> BitConverter.GetBytes ).[0..5]
-                //yield! Stopwatch.GetTimestamp() |> BitConverter.GetBytes
-//                  yield! Convert.FromBase64String("wRR0n97vaDmhFHxA5Nzyxg==")
-            })
+            let nonce = Array.zeroCreate<byte> 16
+            random.GetBytes(nonce)
             let nonce_base64 = Convert.ToBase64String(nonce)
             let pswd_digest = ComputePasswordDigest(nonce, created, password)
             new XElement(XName.Get("UsernameToken", wsse),
@@ -177,7 +170,8 @@ namespace odm.core
             //let created = DateTime.UtcNow.AddTicks(secToken.delta).ToString(@"yyyy\-MM\-dd\THH\:mm\:ss\.fff\Z")
             //let ticks = int64(float(Stopwatch.GetTimestamp()) * (10000000.0/ float(Stopwatch.Frequency)))
             //let created = (new System.DateTime(ticks + secToken.delta)).ToString(@"yyyy\-MM\-dd\THH\:mm\:ss\.fff\Z")
-            let created = secToken.GetCurrentDeviceTime().ToString(@"yyyy\-MM\-dd\THH\:mm\:ss\.fff\Z")
+            // 16 random bytes and whole seconds: the form cameras are most used to
+            let created = secToken.GetCurrentDeviceTime().ToString(@"yyyy\-MM\-dd\THH\:mm\:ss\Z")
 //            let nonce = Seq.toArray(seq{
 //                yield! guid
 //                yield! getNonceCounter() |> BitConverter.GetBytes
@@ -322,6 +316,15 @@ namespace odm.core
                     result := Some x
                     x
 
+        /// Gives a channel factory the login, for cameras that ask for HTTP Digest.
+        let withLogin (factory:ChannelFactory<'T>) : ChannelFactory<'T> =
+            if credentials |> NotNull then
+                let digest = factory.Credentials.HttpDigest
+                digest.ClientCredential <- new NetworkCredential(credentials.UserName, credentials.Password)
+                // WCF refuses to answer a Digest request below this level
+                digest.AllowedImpersonationLevel <- TokenImpersonationLevel.Impersonation
+            factory
+
         let factory_wrapper f = 
             let httpFactory = memoize (fun()->f(false))
             let httpsFactory = memoize (fun()->f(true))
@@ -341,63 +344,63 @@ namespace odm.core
         let getDeviceFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<Device>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<Device>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getDeviceMtomFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<Device>(true, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<Device>(true, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getMediaFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<Media>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<Media>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getPtzFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<PTZ>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<PTZ>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getImagingFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<ImagingPort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<ImagingPort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getAnalyticsFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<IAnalytics>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<IAnalytics>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
         
         let getReceiverFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<ReceiverPort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<ReceiverPort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
         let getRecordingFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<RecordingPort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<RecordingPort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
         let getAnalyticsDeviceFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<AnalyticsDevicePort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<AnalyticsDevicePort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 //        let getRuleEngineFactory = 
@@ -409,35 +412,35 @@ namespace odm.core
         let getEventFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<IEvent>(false, true, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<IEvent>(false, true, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
             
         let getActionEngineFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<ActionEnginePort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<ActionEnginePort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
         let getReplayFactory = 
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<ReplayPort>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<ReplayPort>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
         let getSubManFactory =
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<ISubscriptionManager>(false, true, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<ISubscriptionManager>(false, true, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
         let getMedia2Factory =
             let comp = factory_wrapper (fun(useTls)-> Async.Memoize(async{
                 do! Async.SwitchToThreadPool()
-                return NvtSessionFactory.CreateChannelFactory<IMedia2>(false, false, credentials |> NotNull, useTls)
+                return NvtSessionFactory.CreateChannelFactory<IMedia2>(false, false, credentials |> NotNull, useTls) |> withLogin
             }))
             fun(useTls)->comp(useTls)
 
@@ -475,6 +478,10 @@ namespace odm.core
                         //transport.ManualAddressing <- true
                         transport.UseDefaultWebProxy <- false
                         transport.TransferMode <- TransferMode.StreamedResponse
+                        // The token goes with every request. A camera that wants HTTP Digest as well, or
+                        // instead, asks for it with a 401, and only then is it used.
+                        if securityToken then
+                            transport.AuthenticationScheme <- AuthenticationSchemes.Digest
                         yield transport :> BindingElement
                 }
                 new CustomBinding(bindingElements)
