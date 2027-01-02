@@ -61,7 +61,7 @@ namespace odm.ui.activities
                     dlg.Filter = "Backup files (*.backup)|*.backup|Zip archives (*.zip)|*.zip";
                     dlg.Title = Strings.loadbuckup;
                     //dlg.InitialDirectory = Directory.GetCurrentDirectory();
-                    if (dlg.ShowDialog() == true)
+                    if (dlg.ShowDialog() == true && Confirm.Ask("Restore this device from \"" + dlg.SafeFileName + "\"?\n\nIts current settings will be replaced, perhaps its network address and users too. Use only a backup of this device."))
                     {
                         Success(new Result.Restore(dlg.FileName));
                     }
@@ -115,7 +115,7 @@ namespace odm.ui.activities
                     dlg.Filter = "Binary files (*.bin)|*.bin|All files (*.*)|*.*";
                     dlg.Title = Strings.selectfirmware;
                     //dlg.InitialDirectory = Directory.GetCurrentDirectory();
-                    if (dlg.ShowDialog() == true)
+                    if (dlg.ShowDialog() == true && Confirm.Ask("Install the firmware \"" + dlg.SafeFileName + "\" on this device?\n\nThe wrong firmware can make a device unusable. Don't turn its power off until it has started again."))
                     {
                         Success(new Result.Upgrade(dlg.FileName));
                     }

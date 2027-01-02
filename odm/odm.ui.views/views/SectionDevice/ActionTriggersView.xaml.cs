@@ -18,6 +18,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using utils;
 using odm.infra;
+using odm.ui.core;
 using Prism.Commands;
 
 namespace odm.ui.activities
@@ -86,7 +87,11 @@ namespace odm.ui.activities
                 createTriggerButton.Command = createTriggerCommand;
 
                 var deleteTriggerCommand = new DelegateCommand(
-                    () => Success(new Result.Delete(model)),
+                    () =>
+                    {
+                        if (Confirm.Ask("Delete the action trigger \"" + model.selection.Token + "\" from this device?\n\nIts actions will no longer run when its event happens."))
+                            Success(new Result.Delete(model));
+                    },
                     () => model.selection != null
                 );
                 deleteTriggerButton.Command = deleteTriggerCommand;

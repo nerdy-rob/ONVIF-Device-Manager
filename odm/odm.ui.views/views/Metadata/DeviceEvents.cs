@@ -62,7 +62,7 @@ namespace odm.ui.views {
 	/// The events that a device sends to an event subscription. They are collected from the moment that the device
 	/// is chosen, so they outlive the page that shows them. Used on the UI thread only.
 	/// </summary>
-	public class DeviceEvents {
+	public class DeviceEvents : IDisposable {
 		public const int Max = 1000;
 
 		readonly List<MetadataEvent> events = new List<MetadataEvent>();
@@ -79,6 +79,15 @@ namespace odm.ui.views {
 		public MetadataMonitor Monitor { get; private set; }
 		public ActiveEvents Active { get; private set; }
 
+		/// <summary>Where to save what arrives, or null.</summary>
+		public MetadataCapture Capture { get; set; }
+
+		public void Dispose() {
+			if (Capture != null) {
+				Capture.Dispose();
+			}
+		}
+
 		/// <summary>A new subscription starts. The device then reports again what is going on.</summary>
 		public void Restart() {
 			started = DateTime.UtcNow;
@@ -94,6 +103,9 @@ namespace odm.ui.views {
 		}
 
 		public void Add(XmlDocument notification, DateTime timeUtc) {
+			if (Capture != null) {
+				Capture.WriteDocument(timeUtc, notification.OuterXml);
+			}
 			Monitor.OnReceived();
 			Monitor.AddDocument(notification, timeUtc);
 			foreach (var e in MetadataEventReader.Read(notification, timeUtc)) {
@@ -156,7 +168,12 @@ namespace odm.ui.views {
 			}
 
 			public string CountsText {
-				get { return Monitor.Received == 0 ? "" : Monitor.Received == 1 ? "1 event" : Monitor.Received + " events"; }
+				get {
+					if (Monitor.Received == 0) {
+						return "";
+					}
+					return (Monitor.Received == 1 ? "1 event" : Monitor.Received + " events") + (owner.Capture == null ? "" : owner.Capture.StatusLine);
+				}
 			}
 
 			//these have been read already, so there is no need to spread them

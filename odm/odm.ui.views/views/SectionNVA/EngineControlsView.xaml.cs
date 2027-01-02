@@ -78,7 +78,10 @@ namespace odm.ui.activities {
 			btnCreate.Command = CreateCommand;
 
 			DeleteCommand = new DelegateCommand(
-				() => Success(new Result.Delete(model.selection)),
+				() => {
+					if (Confirm.Ask("Delete the analytics engine control \"" + model.selection.token + "\" from this device?\n\nIts analysis will stop."))
+						Success(new Result.Delete(model.selection));
+				},
 				() => controls.SelectedItem != null
 			);
 			btnDelete.Command = DeleteCommand;

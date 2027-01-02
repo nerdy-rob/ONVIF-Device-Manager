@@ -13,6 +13,7 @@ using Prism.Commands;
 using Unity;
 using Microsoft.Win32;
 using odm.infra;
+using odm.ui.core;
 using onvif.services;
 using utils;
 
@@ -52,7 +53,7 @@ namespace odm.ui.activities {
 			DeleteCommand = new DelegateCommand(
 				() => {
 					var descr = (certificateslist.SelectedItem as CertificateDescr);
-					if(descr != null)
+					if (descr != null && Confirm.Ask("Delete the certificate \"" + descr.CertificateId + "\" from this device?\n\nSecure connections that use it will stop working, and the device can't give it back."))
 						Success(new Result.Delete(model, descr.CertificateId));	
 				},
 				() => certificateslist.SelectedItem != null

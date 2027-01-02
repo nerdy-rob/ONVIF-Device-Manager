@@ -18,6 +18,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using utils;
 using odm.infra;
+using odm.ui.core;
 using Prism.Commands;
 
 namespace odm.ui.activities
@@ -86,7 +87,11 @@ namespace odm.ui.activities
                 createActionButton.Command = createActionCommand;
 
                 var deleteActionCommand = new DelegateCommand(
-                    () => Success(new Result.Delete(model)),
+                    () =>
+                    {
+                        if (Confirm.Ask("Delete the action \"" + model.selection.Token + "\" from this device?\n\nTriggers that use it will no longer run it."))
+                            Success(new Result.Delete(model));
+                    },
                     () => model.selection != null
                 );
                 deleteActionButton.Command = deleteActionCommand;

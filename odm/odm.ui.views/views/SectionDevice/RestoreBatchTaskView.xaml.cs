@@ -104,7 +104,11 @@ namespace odm.ui.views {
 			if (dlg.ShowDialog() != true)
 				return;
 
-			items.Where(item => item.IsChecked == true).ForEach(item => {
+			var chosen = items.Where(item => item.IsChecked).ToArray();
+			if (chosen.Length == 0 || !Confirm.Ask("Restore the backup \"" + dlg.SafeFileName + "\" to " + Confirm.List(chosen.Select(item => item.Name)) + "\n\nTheir current settings will be replaced. A backup with a network address gives every device the same address.")) {
+				return;
+			}
+			chosen.ForEach(item => {
 				StartRestore(item, dlg.FileName);
 			});
 		}

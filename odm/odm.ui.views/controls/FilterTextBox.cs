@@ -10,8 +10,6 @@ using utils;
 namespace odm.ui.controls {
 	public class FilterTextBox :TextBox, INotifyPropertyChanged{
 		public FilterTextBox() {
-			//this.CreateBinding(FilterTextBox.DefaultCaptionProperty, LocalDeviceList.instance, x => x.search);
-			DefaultCaption = "dddddddddddddddd";
 		}
 
 		public string DefaultCaption {get { return (string)GetValue(DefaultCaptionProperty); }set { SetValue(DefaultCaptionProperty, value); }}

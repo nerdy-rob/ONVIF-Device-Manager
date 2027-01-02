@@ -93,11 +93,7 @@ namespace odm.ui.views {
 					}
 				}
 				if (capture != null) {
-					if (capture.Error != null) {
-						text += "\nSaving to disk has stopped: " + capture.Error;
-					} else if (capture.FilePath != null) {
-						text += "\nSaving to " + capture.FilePath;
-					}
+					text += capture.StatusLine;
 				}
 				return text;
 			}
