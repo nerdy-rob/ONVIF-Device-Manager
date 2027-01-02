@@ -194,11 +194,28 @@ namespace odm.tests
             var texts = EditorTexts(config, new ConfigDescription { name = type, parameters = new ItemListDescription {
                 simpleItemDescription = new[] { new ItemListDescription.SimpleItemDescription { name = "Direction", type = new XmlQualifiedName("Direction", "urn:cam") } } } });
             CollectionAssert.Contains(texts, "[Any]");
-            CollectionAssert.Contains(texts, "x = -0.5   y = 0");
+            CollectionAssert.Contains(texts, "[-0.5]", "a point can be moved");
             CollectionAssert.Contains(texts, "[gate]");
             Assert.AreEqual(before, xml.OuterXml, "opening it changes nothing");
 
             EditorTexts(new Config { name = "a", type = type }, new ConfigDescription { name = type });
+        }
+
+        [TestMethod]
+        public void RuleTypes_AreFilledIn()
+        {
+            const string tt = "http://www.onvif.org/ver10/schema";
+            var types = new[] { new ConfigDescription { name = new XmlQualifiedName("LineDetector", tt) } };
+            Assert.AreSame(types[0], RuleTypes.Describe(new Config { type = new XmlQualifiedName("LineDetector", tt) }, types));
+            Assert.AreSame(types[0], RuleTypes.Describe(new Config { type = new XmlQualifiedName("LineDetector", "urn:cam") }, types));
+            var unknown = RuleTypes.Describe(new Config { type = new XmlQualifiedName("Own", "urn:cam"), parameters = new ItemList { simpleItem = new[] { new ItemList.SimpleItem { name = "Level", value = "3" } } } }, types);
+            Assert.AreEqual("Level", unknown.parameters.simpleItemDescription.Single().name);
+            Assert.AreEqual("Own", RuleTypes.Describe(new Config { type = new XmlQualifiedName("Own", "urn:cam") }, null).name.Name);
+
+            Assert.AreEqual(4, RuleTypes.DefaultShape(new XmlQualifiedName("PolygonConfiguration", tt)).GetElementsByTagName("Point", tt).Count);
+            Assert.AreEqual(2, RuleTypes.DefaultShape(new XmlQualifiedName("PolylineArray", tt)).GetElementsByTagName("Point", tt).Count);
+            Assert.IsNull(RuleTypes.DefaultShape(new XmlQualifiedName("CellLayout", tt)));
+            Assert.IsNull(RuleTypes.DefaultShape(null));
         }
 
         [TestMethod]
