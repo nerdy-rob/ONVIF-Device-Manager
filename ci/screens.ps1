@@ -85,11 +85,16 @@ function PinCamShared {
   Click $pin; Start-Sleep 1; Shot '61-pinned'
   foreach ($o in 'CamOwn', 'CamFound') { if ((Top 'CamShared') -gt (Top $o)) { $script:missing += "pinned device is below $o" } }
 }
+function Wheel($d) { [W.M]::mouse_event(0x800, 0, 0, [uint32]([int64]4294967296 + $d -band 4294967295), [UIntPtr]::Zero); Start-Sleep 1 }
 function CopyAddresses($shot) {
+  # they are at the bottom of the device menu
+  $r = (Text 'Identification').Current.BoundingRectangle; $at = New-Object Drawing.Point ([int]($r.X + 20)), ([int]($r.Y + 60))
+  [Windows.Forms.Cursor]::Position = $at; Start-Sleep 1; Wheel -3000
   foreach ($c in @('Copy stream address', '^rtsp://[\d.]+:\d+/live$'), @('Copy snapshot address', '^http://[\d.]+:\d+/snap.jpg$')) {
     [Windows.Forms.Clipboard]::Clear(); Click (Button $c[0]); Start-Sleep 1; Shot "$shot-$($c[0] -replace ' ', '-')"
-    $t = [Windows.Forms.Clipboard]::GetText(); "COPIED $t"; if ($t -notmatch $c[1]) { $script:missing += "$($c[0]): got '$t'" }
+    $copied = [Windows.Forms.Clipboard]::GetText(); "COPIED $copied"; if ($copied -notmatch $c[1]) { $script:missing += "$($c[0]): got '$copied'" }
   }
+  [Windows.Forms.Cursor]::Position = $at; Start-Sleep 1; Wheel 3000
 }
 function Export($ext, $shot) {
   Remove-Item "$out\export.$ext" -ErrorAction SilentlyContinue
