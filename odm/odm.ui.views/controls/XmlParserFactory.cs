@@ -35,17 +35,11 @@ namespace odm.ui.controls {
 		List<itemDescr> InitSimpleItems() {
 			List<itemDescr> simpleItemsList = new List<itemDescr>();
 
-			description.parameters.simpleItemDescription.ForEach(x => {
+			(description.parameters == null ? null : description.parameters.simpleItemDescription).ForEach(x => {
 				XmlSchemaType xsdType = XmlSchemaType.GetBuiltInSimpleType(XmlTypeCode.String);
-				if (x.type.Namespace == XmlSchema.Namespace) {
-					xsdType = XmlSchemaType.GetBuiltInSimpleType(x.type);
-				} else {
-					if (schema.GlobalTypes.Contains(x.type)) {
-						schema.GlobalTypes.Values.ForEach(sc => {
-							var obj = (XmlSchemaObject)sc;
-
-						});
-					}
+				if (x.type != null && x.type.Namespace == XmlSchema.Namespace) {
+					//a type that the device made up is edited as text
+					xsdType = XmlSchemaType.GetBuiltInSimpleType(x.type) ?? xsdType;
 				}
 				simpleItemsList.Add(new itemDescr() { xtype = xsdType, xname = x.name });
 			});
@@ -165,8 +159,8 @@ namespace odm.ui.controls {
 					};
 					felement.SetUpdateTrigger(
 						CheckBox.IsCheckedProperty,
-						(bool v) => {
-							sitem.value = XmlConvert.ToString(v);
+						(bool? v) => {
+							sitem.value = XmlConvert.ToString(v == true);
 						}
 					);
 				} catch {
@@ -184,8 +178,11 @@ namespace odm.ui.controls {
 					};
 					felement.SetUpdateTrigger(
 						IntegerUpDown.ValueProperty,
-						(int v) => {
-							sitem.value = v.ToString();
+						(int? v) => {
+							//an emptied box keeps the last number
+							if (v != null) {
+								sitem.value = XmlConvert.ToString(v.Value);
+							}
 						}
 					);
 				} catch {
@@ -205,8 +202,10 @@ namespace odm.ui.controls {
 					};
 					felement.SetUpdateTrigger(
 						DoubleUpDown.ValueProperty,
-						(double v) => {
-							sitem.value = v.ToString();
+						(double? v) => {
+							if (v != null) {
+								sitem.value = XmlConvert.ToString(v.Value);
+							}
 						}
 					);
 				} catch {
@@ -226,8 +225,10 @@ namespace odm.ui.controls {
 					};
 					felement.SetUpdateTrigger(
 						DoubleUpDown.ValueProperty,
-						(double v) => {
-							sitem.value = v.ToString();
+						(double? v) => {
+							if (v != null) {
+								sitem.value = XmlConvert.ToString(v.Value);
+							}
 						}
 					);
 				} catch {
@@ -301,7 +302,16 @@ namespace odm.ui.controls {
 		FrameworkElement GetValueEditor(elementDescr element) {
 			FrameworkElement felem = null;
 
-			switch (element.QName.Name) { 
+			if (!element.HasText) {
+				//such as the points of a line: there is no value to edit, so only show what is there
+				return new TextBlock {
+					Margin = new Thickness(3),
+					VerticalAlignment = VerticalAlignment.Center,
+					Text = string.Join("   ", element.XmlElement.Attributes.OfType<XmlAttribute>().Where(a => a.Prefix != "xmlns" && a.Name != "xmlns").Select(a => a.LocalName + " = " + a.Value))
+				};
+			}
+			//without a description from the device the type is not known: edit it as text
+			switch (element.QName == null ? "" : element.QName.Name) {
 				case "int":
 					IntegerUpDown numUp = new IntegerUpDown();
 					numUp.Margin = new Thickness(3);
@@ -344,10 +354,14 @@ namespace odm.ui.controls {
 					chBox.Margin = new Thickness(3);
 					chBox.CreateBinding(CheckBox.IsCheckedProperty, element, x => {
 						bool val = false;
-						bool.TryParse(element.Value, out val);
+						try {
+							val = XmlConvert.ToBoolean(element.Value.Trim().ToLowerInvariant());
+						} catch (FormatException err) {
+							dbg.Error(err);
+						}
 						return val;
 					}, (o, v) => {
-						o.Value = v.ToString();
+						o.Value = XmlConvert.ToString(v);
 					});
 					felem = chBox;
 					break;
@@ -371,7 +385,10 @@ namespace odm.ui.controls {
 			xsdParse.Parse(schema);
 					
 			//parse top elements in XML data
-			config.parameters.elementItem.ForEach(elemItem => {
+			(config.parameters == null ? null : config.parameters.elementItem).ForEach(elemItem => {
+				if (elemItem.any == null) {
+					return;
+				}
 				//for each of top elements: (AntishakerCrop; MarkerCalibration; ...)
 				var telem = ParseXmlItem(elemItem);
 				xmlElements.Add(telem);
@@ -409,7 +426,7 @@ namespace odm.ui.controls {
 
 					if(icomplex != null){
 						var content =  icomplex.Content.FirstOrDefault(schemel => schemel.Name == chld.Name);
-						if (content == null)
+						if (content == null || content.Type == null)
 							return;
 						if (content.Type.ContentType == SchemaParser.ContentTypes.pureType) {
 							chld.QName = content.Type.QName;
@@ -512,6 +529,9 @@ namespace odm.ui.controls {
 		public XmlElement XmlElement { get; set; }
 
 		public List<SchemaParser.SimpleValue> Defaults;
+
+		/// <summary>False for an element that is empty or holds only other elements.</summary>
+		public bool HasText { get { return XmlElement.ChildNodes.Count == 1 && XmlElement.FirstChild is XmlText; } }
 
 		public string Value {
 			get {

@@ -149,6 +149,58 @@ namespace odm.tests
             Assert.AreEqual(0, root.GetProperty("modules").GetArrayLength());
         }
 
+        //what a camera sends without saying what its own types are
+        static System.Collections.Generic.List<string> EditorTexts(Config config, ConfigDescription description)
+        {
+            var texts = new System.Collections.Generic.List<string>();
+            Exception error = null;
+            var thread = new System.Threading.Thread(() => {
+                try
+                {
+                    var parser = new odm.ui.controls.XmlParserFactory(config, description, null);
+                    Action<object> walk = null;
+                    walk = o => {
+                        if (o is System.Windows.Controls.TextBlock) { texts.Add(((System.Windows.Controls.TextBlock)o).Text); }
+                        if (o is System.Windows.Controls.TextBox) { texts.Add("[" + ((System.Windows.Controls.TextBox)o).Text + "]"); }
+                        if (o is System.Windows.Controls.Panel) { foreach (var child in ((System.Windows.Controls.Panel)o).Children) { walk(child); } }
+                        if (o is System.Windows.Controls.ContentControl) { walk(((System.Windows.Controls.ContentControl)o).Content); }
+                    };
+                    walk(parser.GetSimpleItemsControl());
+                    walk(parser.GetElementItemsControl());
+                }
+                catch (Exception err) { error = err; }
+            });
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.IsNull(error, error == null ? "" : error.ToString());
+            return texts;
+        }
+
+        [TestMethod]
+        public void Modify_OpensWithoutADescriptionOfTheTypes()
+        {
+            const string tt = "http://www.onvif.org/ver10/schema";
+            var type = new XmlQualifiedName("LineDetector", tt);
+            var xml = new XmlDocument();
+            xml.LoadXml("<tt:Polyline xmlns:tt=\"" + tt + "\"><tt:Point x=\"-0.5\" y=\"0\"/><tt:Label>gate</tt:Label></tt:Polyline>");
+            var config = new Config {
+                name = "Front gate", type = type,
+                parameters = new ItemList {
+                    simpleItem = new[] { new ItemList.SimpleItem { name = "Direction", value = "Any" } },
+                    elementItem = new[] { new ItemList.ElementItem { name = "Segments", any = xml.DocumentElement }, new ItemList.ElementItem { name = "Empty" } }
+                } };
+            var before = xml.OuterXml;
+            var texts = EditorTexts(config, new ConfigDescription { name = type, parameters = new ItemListDescription {
+                simpleItemDescription = new[] { new ItemListDescription.SimpleItemDescription { name = "Direction", type = new XmlQualifiedName("Direction", "urn:cam") } } } });
+            CollectionAssert.Contains(texts, "[Any]");
+            CollectionAssert.Contains(texts, "x = -0.5   y = 0");
+            CollectionAssert.Contains(texts, "[gate]");
+            Assert.AreEqual(before, xml.OuterXml, "opening it changes nothing");
+
+            EditorTexts(new Config { name = "a", type = type }, new ConfigDescription { name = type });
+        }
+
         [TestMethod]
         public void Export_OfADeviceWithoutAnalytics()
         {
