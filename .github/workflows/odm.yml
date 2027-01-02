@@ -182,7 +182,7 @@ jobs:
 
   screens:
     needs: build
-    if: ${{ always() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, '[installer only]') }}
+    if: ${{ always() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, '[installer only]') && !contains(github.event.head_commit.message, '[pictures only]') }}
     permissions:
       contents: read
       actions: read
@@ -202,4 +202,26 @@ jobs:
       if: always()
       with:
         name: screens
+        path: shots/
+
+  pictures:
+    if: ${{ contains(github.event.head_commit.message, '[pictures only]') }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: onviflens-build-zip
+        path: build
+        github-token: ${{ github.token }}
+        run-id: '53285401338'
+    - shell: powershell
+      run: .\ci\gallery.ps1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: pictures
         path: shots/
