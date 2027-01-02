@@ -11,7 +11,7 @@
 	Width="{Binding Source={x:Static Member=prop:Settings.Default}, Path=MainWindowWidth, Mode=TwoWay}"
 	Height="{Binding Source={x:Static Member=prop:Settings.Default}, Path=MainWindowHeight, Mode=TwoWay}"
 	WindowState="{Binding Source={x:Static Member=prop:Settings.Default}, Path=MainWindowState, Mode=TwoWay}"
-	Icon="{StaticResource ResourceKey='images.odm_icon'}" 
+	Icon="/OnvifLens;component/Resources/odm.ico" 
 	FontSize="13"
 	TextOptions.TextRenderingMode="ClearType"
 	TextOptions.TextFormattingMode="Display"
