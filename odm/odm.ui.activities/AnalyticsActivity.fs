@@ -153,13 +153,22 @@
                     let item = new ItemList.SimpleItem()
                     item.name <- sid.name
                     item.value <- 
-                        if sid.``type``.Namespace = XmlSchema.Namespace then
-                            let simpleType = XmlSchemaSimpleType()
-                            ProtoSchemeGenerator.CreateProtoXsdType(sid.``type``.Name)
-                        else
-                            let simpleTypes = schemaSet.GlobalTypes.Values.OfType<XmlSchemaSimpleType>()
-                            let simpleType = simpleTypes |> Seq.find(fun x->x.QualifiedName =  sid.``type``)
-                            ProtoSchemeGenerator.CreateProtoSimpleType(simpleType)
+                        //a type that the device doesn't describe starts empty, for the user to fill in
+                        try
+                            if IsNull(sid.``type``) then
+                                ""
+                            elif sid.``type``.Namespace = XmlSchema.Namespace then
+                                ProtoSchemeGenerator.CreateProtoXsdType(sid.``type``.Name)
+                            elif IsNull(schemaSet) then
+                                ""
+                            else
+                                let simpleTypes = schemaSet.GlobalTypes.Values.OfType<XmlSchemaSimpleType>()
+                                match simpleTypes |> Seq.tryFind(fun x->x.QualifiedName = sid.``type``) with
+                                | Some simpleType -> ProtoSchemeGenerator.CreateProtoSimpleType(simpleType)
+                                | None -> ""
+                        with err ->
+                            dbg.Error(err)
+                            ""
                     yield item
             })
             let elementItems = Seq.toList(seq{
@@ -167,16 +176,24 @@
                 for eid in eids |> SuppressNull [||] do
                     let item = new ItemList.ElementItem()
                     item.name <- eid.name
-                    let schemaElements = schemaSet.GlobalElements.Values.OfType<XmlSchemaElement>()
-                    let schemaElement = schemaElements |> Seq.tryFind(fun t-> t.QualifiedName = eid.``type``)
-                    item.any <- 
-                        match schemaElement with
-                        | Some sel ->
-                            ProtoSchemeGenerator.CreateProtoElement(sel).ToXmlElement()
-                        | None ->
-                            let err = new Exception(String.Format("scheme definition for element {0} is missing", eid.``type``))
+                    let fromSchema = 
+                        try
+                            if IsNull(schemaSet) then
+                                null
+                            else
+                                let schemaElements = schemaSet.GlobalElements.Values.OfType<XmlSchemaElement>()
+                                match schemaElements |> Seq.tryFind(fun t-> t.QualifiedName = eid.``type``) with
+                                | Some sel -> ProtoSchemeGenerator.CreateProtoElement(sel).ToXmlElement()
+                                | None -> null
+                        with err ->
                             dbg.Error(err)
-                            raise err
+                            null
+                    //a line or an area in the middle of the picture is a better start than one without points
+                    let shape = odm.ui.core.RuleTypes.DefaultShape(eid.``type``)
+                    item.any <- 
+                        if NotNull(shape) then shape
+                        elif NotNull(fromSchema) then fromSchema
+                        else raise (odm.ui.core.RuleTypes.MissingShape(eid.name, eid.``type``))
                     //item.Any <- get_element_default(eid.Type)
                     yield item
             })
@@ -318,15 +335,13 @@
                 }
 
             set_name()
-        member private this.ConfigModule(model, moduleCfg) = async{
+        member private this.ConfigModule(model:AnalyticsView.Model, moduleCfg:Config) = async{
             let! cont = async{
                 try
                     let vm = new ConfigureAnalyticView.Model(
                         config = moduleCfg,
                         configDescription = (
-                            model.moduleTypes |> Seq.find(fun x->
-                                x.name = moduleCfg.``type``
-                            )
+                            odm.ui.core.RuleTypes.Describe(moduleCfg, model.moduleTypes)
                         ),
                         schemes = model.moduleSchemes
                     )
@@ -346,13 +361,13 @@
             }
             return! cont
         }
-        member private this.ConfigRule(model, ruleCfg) = async{
+        member private this.ConfigRule(model:AnalyticsView.Model, ruleCfg:Config) = async{
             let! cont = async{
                 try
                     let vm = new ConfigureAnalyticView.Model(
                         config = ruleCfg,
                         configDescription = (
-                            model.ruleTypes |> Seq.find(fun x-> x.name = ruleCfg.``type``)
+                            odm.ui.core.RuleTypes.Describe(ruleCfg, model.ruleTypes)
                         ),
                         schemes = model.ruleSchemes
                     )
