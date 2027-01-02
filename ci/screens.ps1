@@ -89,12 +89,17 @@ function Wheel($d) { [W.M]::mouse_event(0x800, 0, 0, [uint32]([int64]4294967296 
 function CopyAddresses($shot) {
   # they are at the bottom of the device menu
   $r = (Text 'Identification').Current.BoundingRectangle; $at = New-Object Drawing.Point ([int]($r.X + 20)), ([int]($r.Y + 60))
-  [Windows.Forms.Cursor]::Position = $at; Start-Sleep 1; Wheel -3000
+  [Windows.Forms.Cursor]::Position = $at; Start-Sleep 1; Wheel -3000; Shot "$shot-wheel"
+  $i = Find 'copy button' { param($c) $c.Name -eq 'Copy stream address' -and $c.ControlType -eq $CT::Button } 10 $true
+  "COPY BUTTON AT $($i.Current.BoundingRectangle) offscreen $($i.Current.IsOffscreen)"
+  $walk = [System.Windows.Automation.TreeWalker]::RawViewWalker; $sp = $null
+  while ($i -and -not $i.TryGetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern, [ref]$sp)) { $i = $walk.GetParent($i) }
+  if ($sp) { "SCROLLED TO $($sp.Current.VerticalScrollPercent)"; if ($sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 100) }; Start-Sleep 1 }
   foreach ($c in @('Copy stream address', '^rtsp://[\d.]+:\d+/live$'), @('Copy snapshot address', '^http://[\d.]+:\d+/snap.jpg$')) {
     [Windows.Forms.Clipboard]::Clear(); Click (Button $c[0]); Start-Sleep 1; Shot "$shot-$($c[0] -replace ' ', '-')"
     $copied = [Windows.Forms.Clipboard]::GetText(); "COPIED $copied"; if ($copied -notmatch $c[1]) { $script:missing += "$($c[0]): got '$copied'" }
   }
-  [Windows.Forms.Cursor]::Position = $at; Start-Sleep 1; Wheel 3000
+  if ($sp -and $sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 0) }; Start-Sleep 1
 }
 function Export($ext, $shot) {
   Remove-Item "$out\export.$ext" -ErrorAction SilentlyContinue
