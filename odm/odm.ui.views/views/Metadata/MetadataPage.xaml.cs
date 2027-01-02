@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Microsoft.Win32;
 
 namespace odm.ui.views {
 	/// <summary>
@@ -135,6 +136,7 @@ namespace odm.ui.views {
 		}
 
 		void ShowEmptyText() {
+			exportButton.IsEnabled = events.Count > 0;
 			noEvents.Visibility = events.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 			noEvents.Text = sceneSeen && showScene.IsChecked != true
 				? "No events yet. The camera is sending scene or PTZ data: tick the box above to see it."
@@ -169,6 +171,25 @@ namespace odm.ui.views {
 			}
 			ShowPauseButton();
 			ShowEmptyText();
+		}
+
+		void Export_Click(object sender, RoutedEventArgs e) {
+			//the list goes on changing while the window is open. In a file the oldest comes first.
+			var shown = events.Reverse().ToArray();
+			var dialog = new SaveFileDialog {
+				Title = "Export events",
+				FileName = "events " + DateTime.Now.ToString("yyyy-MM-dd HHmm"),
+				DefaultExt = ".csv",
+				Filter = "Table for a spreadsheet (*.csv)|*.csv|Text with the full XML (*.txt)|*.txt"
+			};
+			if (dialog.ShowDialog(Window.GetWindow(this)) != true) {
+				return;
+			}
+			try {
+				EventExport.Save(dialog.FileName, shown);
+			} catch (Exception err) {
+				MessageBox.Show(Window.GetWindow(this), "The events could not be saved.\n\n" + err.Message, "OnvifLens", MessageBoxButton.OK, MessageBoxImage.Error);
+			}
 		}
 
 		void Retry_Click(object sender, RoutedEventArgs e) {

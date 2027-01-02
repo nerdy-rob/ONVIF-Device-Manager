@@ -25,5 +25,9 @@
 			</Grid>
 		</Border>
 		<ctrl:BtnListBox x:Name="buttonsList" Style="{DynamicResource links}"/>
+		<StackPanel x:Name="copyPanel" Margin="12,8,12,0" Visibility="Collapsed">
+			<Button x:Name="copyStream" HorizontalAlignment="Stretch" Content="Copy stream address" Visibility="Collapsed" ToolTip="Copies the RTSP address of the video, without a login"/>
+			<Button x:Name="copySnapshot" HorizontalAlignment="Stretch" Content="Copy snapshot address" Margin="0,4,0,0" ToolTip="Copies the web address of the still picture, without a login"/>
+		</StackPanel>
 	</StackPanel>
 </UserControl>
