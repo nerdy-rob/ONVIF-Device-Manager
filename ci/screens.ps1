@@ -139,7 +139,7 @@ function RefuseFile($id, $ext, $shot) {
   Click $b; Start-Sleep 3
   if ($ext -eq 'zip') { [Windows.Forms.SendKeys]::SendWait('%n'); Start-Sleep 1 }
   [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait("$out\fake.$ext{ENTER}"); Start-Sleep 2; Shot $shot
-  HasText "question after $id" "*`"fake.$ext`"*"; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 1
+  try { Find 'question' { param($c) $c.Name -like "*`"fake.$ext`"*" } 5 | Out-Null } catch { $script:missing += "no question after $id" }; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 1
 }
 function ClockPage($shot) {
   # (CamFound's clock is 200 seconds ahead)
@@ -188,7 +188,7 @@ function EventsPage($shot) {
   Shot "$shot-Events-list"; Click (Button 'Pause'); Start-Sleep 3
   Click (Find 'an event' { param($c) $c.Name -eq 'Line crossed' -and $c.ControlType -eq $CT::Text } 20); Start-Sleep 1; Shot "$shot-Events-paused"
   Export 'csv' $shot; Export 'txt' $shot; Try1 'search' { Search $shot }
-  Click (Button 'Close event details')
+  # (the search has closed the event details)
   Click (Find 'Resume' { param($c) $c.Name -like 'Resume*' -and $c.ControlType -eq $CT::Button } 5)
   Click (Text 'Topics'); Start-Sleep 1; Shot "$shot-Events-topics"
   Click (Text 'Filters'); Start-Sleep 1; Shot "$shot-Events-filters"
