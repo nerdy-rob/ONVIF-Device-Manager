@@ -147,8 +147,13 @@ function ClockPage($shot) {
 }
 function RulesPage($shot) {
   Click (Text 'Front gate' 10); Start-Sleep 1; Refuse 'Delete' "$shot-Rules-delete"
-  Click (Button 'Modify'); Start-Sleep 4; Shot "$shot-Rules-modify"; HasText 'rule settings' 'Direction'; HasText 'points' 'x = -0.5*'
+  Click (Button 'Modify'); Start-Sleep 4; Shot "$shot-Rules-modify"; HasText 'rule settings' 'Direction'; HasText 'shape' '*Polyline*'
   Click (Button 'Cancel' 5); Start-Sleep 2; Shot "$shot-Rules-modify-left"
+  # a rule of a type that the camera doesn't list
+  Click (Text 'Odd one' 10); Click (Button 'Modify'); Start-Sleep 4; Shot "$shot-Rules-modify-odd"; HasText 'settings of the odd rule' 'Level'; Click (Button 'Cancel' 5); Start-Sleep 2
+  # a new rule, with a setting and a line whose types the camera doesn't describe; it is not sent
+  Click (Button 'Create'); Start-Sleep 2; Click (Find 'name' { param($c) $c.AutomationId -eq 'nameValue' }); [Windows.Forms.SendKeys]::SendWait('New one'); Start-Sleep 1
+  Click (Find 'continue' { param($c) $c.AutomationId -eq 'btnConfirm' }); Start-Sleep 4; Shot "$shot-Rules-create"; HasText 'setting without a type' 'Undescribed'; Click (Button 'Cancel' 5); Start-Sleep 2
   Remove-Item "$out\rules.json" -ErrorAction SilentlyContinue
   Click (Button 'Export'); Start-Sleep 3; [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait("$out\rules.json{ENTER}"); Start-Sleep 2; Shot "$shot-Rules-exported"
   if (-not (Test-Path "$out\rules.json")) { $script:missing += 'no exported rules'; return }
