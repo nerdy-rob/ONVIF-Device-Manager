@@ -80,6 +80,7 @@
 					</Grid.RowDefinitions>
 					<DockPanel Margin="0,0,0,6">
 						<Button x:Name="clearButton" DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="Clear_Click" ToolTip="Empty the event list"/>
+						<Button x:Name="exportButton" DockPanel.Dock="Right" Content="Export" Margin="6,0,0,0" Click="Export_Click" ToolTip="Save the events in the list to a file"/>
 						<Button x:Name="pauseButton" DockPanel.Dock="Right" Content="Pause" Margin="6,0,0,0" Click="Pause_Click" ToolTip="Hold the list still. Events go on being collected."/>
 						<CheckBox x:Name="showScene" VerticalAlignment="Center" ToolTip="Scene descriptions, PTZ positions and other data that cameras send all the time">
 							<TextBlock Text="Show scene and PTZ data" TextTrimming="CharacterEllipsis"/>

@@ -38,6 +38,8 @@
 										<TextBlock x:Name="status" Margin="0,2,0,0" Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource ForegroundMuted}" TextTrimming="CharacterEllipsis"/>
 									</StackPanel>
 									<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+										<Button x:Name="btnPin" Style="{DynamicResource IconButton}" Content="&#xE718;" Width="24"
+											Command="{Binding togglePin}" AutomationProperties.Name="Pin" ToolTip="Keep at the top of the list"/>
 										<Button x:Name="btnLogin" Style="{DynamicResource IconButton}" Content="&#xE8D7;"
 											Command="{Binding editDeviceLogin}" AutomationProperties.Name="Login"
 											ToolTip="Set a separate username and password for this device"/>
@@ -48,6 +50,12 @@
 									</StackPanel>
 								</Grid>
 								<DataTemplate.Triggers>
+									<DataTrigger Binding="{Binding IsPinned}" Value="True">
+										<Setter TargetName="btnPin" Property="Content" Value="&#xE840;"/>
+										<Setter TargetName="btnPin" Property="Foreground" Value="{DynamicResource AccentText}"/>
+										<Setter TargetName="btnPin" Property="AutomationProperties.Name" Value="Unpin"/>
+										<Setter TargetName="btnPin" Property="ToolTip" Value="Pinned to the top of the list. Click to unpin."/>
+									</DataTrigger>
 									<DataTrigger Binding="{Binding IsManual}" Value="True">
 										<Setter TargetName="btnLogin" Property="Visibility" Value="Collapsed"/>
 									</DataTrigger>

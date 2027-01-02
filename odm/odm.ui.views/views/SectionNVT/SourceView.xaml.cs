@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using onvif.utils;
 using odm.core;
 using onvif.services;
@@ -105,6 +106,7 @@ namespace odm.ui.views.SectionNVT {
 				dataProcInfo.ChanToken = args.channelDescr.videoSource.token;
 
 				LoadButtons(args);
+				InitCopyButtons(args);
 				disposables.Add(Observable.FromEventPattern(vsFrame, "MouseDown").Subscribe(ev => { GetSnapshot(args); }));
 			}
 			buttonsList.ItemsSource = Buttons;
@@ -143,6 +145,57 @@ namespace odm.ui.views.SectionNVT {
 				vsSnapshot.Source = null;
 				vsFrame.CreateBinding(Image.ToolTipProperty, LocalSnapshot.instance, x => x.disabled);
 			}
+		}
+		void InitCopyButtons(SourceViewArgs args) {
+			copyPanel.Visibility = Visibility.Visible;
+			if (args.selectedProfile.videoEncoderConfiguration != null) {
+				copyStream.Visibility = Visibility.Visible;
+				copyStream.Click += (s, e) => Copy(copyStream, args.nvtSession.GetStreamUri(new StreamSetup() {
+					stream = StreamType.rtpUnicast,
+					transport = new Transport() { protocol = AppDefaults.visualSettings.Transport_Type }
+				}, args.selectedProfile.token), null);
+			}
+			var media = args.capabilities.media;
+			copySnapshot.Click += (s, e) => Copy(copySnapshot, args.nvtSession.GetSnapshotUri(args.selectedProfile.token), media == null ? null : media.xAddr);
+		}
+		/// <summary>Asks the camera for an address and copies it. The button says how it went.</summary>
+		void Copy(Button button, FSharpAsync<MediaUri> request, string service) {
+			//(not disabled while it is busy, because the grey text would be hard to read)
+			if (!button.IsHitTestVisible) {
+				return;
+			}
+			var caption = button.Content;
+			Action<string> finish = result => {
+				button.Content = result;
+				var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+				timer.Tick += (s, e) => {
+					timer.Stop();
+					button.Content = caption;
+					button.IsHitTestVisible = true;
+				};
+				timer.Start();
+			};
+			button.IsHitTestVisible = false;
+			disposables.Add(request
+				.ObserveOnCurrentDispatcher()
+				.Subscribe(answer => {
+					var address = CameraAddress.ToCopy(answer == null ? null : answer.uri, service);
+					if (address == null) {
+						finish("The camera gave no address");
+						return;
+					}
+					try {
+						Clipboard.SetDataObject(address, true);
+						finish("Copied");
+					} catch (Exception err) {
+						//another program can keep the clipboard to itself
+						dbg.Error(err);
+						finish("The clipboard is in use");
+					}
+				}, err => {
+					dbg.Error(err);
+					finish("The camera gave no address");
+				}));
 		}
 		void CreateEmergencyButtons(SourceViewArgs args) {
 			var curAccount = DeviceLogins.ForSession(args.nvtSession);

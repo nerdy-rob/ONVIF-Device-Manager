@@ -196,7 +196,9 @@
     <Compile Include="core\DeviceLogins.cs" />
     <Compile Include="core\Confirm.cs" />
     <Compile Include="core\LatestOnly.cs" />
+    <Compile Include="core\CameraAddress.cs" />
     <Compile Include="core\DeviceState.cs" />
+    <Compile Include="core\PinnedDevices.cs" />
     <Compile Include="core\LoginActionHelper.cs" />
     <Compile Include="core\CustomCommands.cs" />
     <Compile Include="core\DataProcessInfo.cs" />
@@ -247,6 +249,7 @@
     <Compile Include="views\Metadata\DeviceEvents.cs" />
     <Compile Include="views\Metadata\MetadataHealth.cs" />
     <Compile Include="views\Metadata\MetadataMonitor.cs" />
+    <Compile Include="views\Metadata\EventExport.cs" />
     <Compile Include="views\Metadata\MetadataPage.xaml.cs">
       <DependentUpon>MetadataPage.xaml</DependentUpon>
     </Compile>

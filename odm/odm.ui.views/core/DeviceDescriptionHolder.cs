@@ -28,6 +28,11 @@ namespace odm.ui.core {
 				if (OnLogin != null)
 					OnLogin(this);
 			});
+			togglePin = new DelegateCommand(() => {
+				IsPinned = !IsPinned;
+				if (OnPin != null)
+					OnPin(this);
+			});
         }
 
 		public bool IsInvalidUris = false;
@@ -42,6 +47,15 @@ namespace odm.ui.core {
 
 		/// <summary>Called to set a separate login for a device found by discovery.</summary>
 		public Action<DeviceDescriptionHolder> OnLogin;
+
+		/// <summary>Called when the user pins the device to the top of the list, or unpins it.</summary>
+		public Action<DeviceDescriptionHolder> OnPin;
+		public DelegateCommand togglePin { get; private set; }
+		public bool IsPinned {
+			get { return (bool)GetValue(IsPinnedProperty); }
+			set { SetValue(IsPinnedProperty, value); }
+		}
+		public static readonly DependencyProperty IsPinnedProperty = DependencyProperty.Register("IsPinned", typeof(bool), typeof(DeviceDescriptionHolder));
 
 		public bool IsManual { get; set; }
 		public ManualDevice ManualDevice { get; set; }

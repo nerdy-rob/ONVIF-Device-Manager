@@ -32,7 +32,8 @@ namespace odm.ui.viewModels {
 		void AddToDisplay(DeviceDescriptionHolder dholder) {
 			FilterDisplayList();
 		}
-		void FilterDisplayList() {
+		/// <summary>Filters and sorts the list that is shown: pinned devices first, and those added by hand last.</summary>
+		public void FilterDisplayList() {
 			if (displayCollection == null)
 				return;
 
@@ -47,7 +48,7 @@ namespace odm.ui.viewModels {
 					displayCollection.Remove(dev);
 			});
 
-			var ordered = displayCollection.OrderBy(dev => dev.IsManual);
+			var ordered = displayCollection.OrderBy(dev => !dev.IsPinned).ThenBy(dev => dev.IsManual);
 
 			int index = 0;
 			ordered.ForEach(dev => {
@@ -246,11 +247,26 @@ namespace odm.ui.viewModels {
 		/// Selecting a device before (or without) a successful login must still use its own login.
 		/// </summary>
 		void PrepareLogin(DeviceDescriptionHolder devHolder) {
+			devHolder.IsPinned = PinnedDevices.Instance.Contains(devHolder.Uris);
+			devHolder.OnPin = Pin;
 			var own = DeviceLogins.ToNetworkCredential(DeviceLogins.Find(devHolder.Uris));
 			devHolder.Account = own ?? GetCurrentAccount();
 			devHolder.SetState(DeviceState.Checking);
 			if (own != null)
 				_deviceFactories[devHolder] = new NvtSessionFactory(own);
+		}
+		void Pin(DeviceDescriptionHolder devHolder) {
+			PinnedDevices.Instance.Set(devHolder.Uris, devHolder.IsPinned);
+			//the same device can be in the list twice: found, and added by hand
+			foreach (var dev in Devices) {
+				dev.IsPinned = PinnedDevices.Instance.Contains(dev.Uris);
+			}
+			Devices.FilterDisplayList();
+		}
+		/// <summary>Forgets the pin of a device that leaves the list, unless another listed device has the same address.</summary>
+		void RemovePin(DeviceDescriptionHolder devHolder) {
+			if (!Devices.Any(dev => dev != devHolder && DeviceLogins.KeysFor(dev.Uris).Intersect(DeviceLogins.KeysFor(devHolder.Uris)).Any()))
+				PinnedDevices.Instance.Set(devHolder.Uris, false);
 		}
 		/// <summary>Removes a device's own login, unless another listed device has the same address.</summary>
 		void RemoveLogin(DeviceDescriptionHolder devHolder) {
@@ -289,6 +305,9 @@ namespace odm.ui.viewModels {
 				var ret = manUri.devUri;
 				Devices.Remove(dhold);
 				RemoveLogin(dhold);
+				RemovePin(dhold);
+				if (dhold.IsPinned)
+					PinnedDevices.Instance.Set(new[] { new Uri(ret) }, true);
 				DeviceLogins.Set(new[] { new Uri(ret) }, manUri.account);
 				ManualLoaded(ret);
 			}
@@ -299,6 +318,7 @@ namespace odm.ui.viewModels {
 				return;
 			Devices.Remove(dhold);
 			RemoveLogin(dhold);
+			RemovePin(dhold);
 
 			SaveManualList();
 		}
