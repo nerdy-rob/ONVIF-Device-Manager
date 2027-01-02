@@ -156,7 +156,7 @@
                     request.Category <- [|CapabilityCategory.all|]
                 else
                     request.Category <- categories
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCapabilities, proxy.EndGetCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCapabilities, proxy.EndGetCapabilities)
                 if response.Capabilities |> NotNull then
                     return response.Capabilities
                 else
@@ -165,26 +165,26 @@
             
             member this.GetDeviceInformation() = async{
                 let request = new GetDeviceInformationRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDeviceInformation, proxy.EndGetDeviceInformation)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDeviceInformation, proxy.EndGetDeviceInformation)
                 return response
             }
             
             member this.GetScopes() = async{
                 let request = new GetScopesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetScopes, proxy.EndGetScopes)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetScopes, proxy.EndGetScopes)
                 return response.Scopes
             }
             
             member this.SetScopes(scopes:string[]) = async{
                 let request = new SetScopesRequest()
                 request.Scopes <- scopes
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetScopes, proxy.EndSetScopes)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetScopes, proxy.EndSetScopes)
                 return ()
             }
             
             member this.GetNetworkInterfaces() = async{
                 let request = new GetNetworkInterfacesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetNetworkInterfaces, proxy.EndGetNetworkInterfaces)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetNetworkInterfaces, proxy.EndGetNetworkInterfaces)
                 return response.NetworkInterfaces
             }
             
@@ -192,13 +192,13 @@
                 let request = new SetNetworkInterfacesRequest()
                 request.InterfaceToken <- token
                 request.NetworkInterface <- networkInterface
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetNetworkInterfaces, proxy.EndSetNetworkInterfaces)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetNetworkInterfaces, proxy.EndSetNetworkInterfaces)
                 return response.RebootNeeded
             }
             
             member this.GetNetworkDefaultGateway() = async{
                 let request = new GetNetworkDefaultGatewayRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetNetworkDefaultGateway, proxy.EndGetNetworkDefaultGateway)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetNetworkDefaultGateway, proxy.EndGetNetworkDefaultGateway)
                 return response.NetworkGateway
             }
             
@@ -206,13 +206,13 @@
                 let request = new SetNetworkDefaultGatewayRequest()
                 request.IPv4Address <- ipv4Addresses
                 request.IPv6Address <- ipv6Addresses
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetNetworkDefaultGateway, proxy.EndSetNetworkDefaultGateway)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetNetworkDefaultGateway, proxy.EndSetNetworkDefaultGateway)
                 return ()
             }
             
             member this.GetDNS() = async{
                 let request = new GetDNSRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDNS, proxy.EndGetDNS)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDNS, proxy.EndGetDNS)
                 return response.DNSInformation
             }
             
@@ -221,13 +221,13 @@
                 request.DNSManual <- dnsManual
                 request.FromDHCP <- fromDHCP
                 request.SearchDomain <- searchDomain
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetDNS, proxy.EndSetDNS)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetDNS, proxy.EndSetDNS)
                 return ()
             }
             
             member this.GetSystemDateAndTime() = async{
                 let request = new GetSystemDateAndTimeRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSystemDateAndTime, proxy.EndGetSystemDateAndTime)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSystemDateAndTime, proxy.EndGetSystemDateAndTime)
                 return response.SystemDateAndTime
             }
             
@@ -237,13 +237,13 @@
                 request.DaylightSavings <- daylightSavings
                 request.TimeZone <- timeZone
                 request.UTCDateTime <- utcDateTime
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetSystemDateAndTime, proxy.EndSetSystemDateAndTime)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetSystemDateAndTime, proxy.EndSetSystemDateAndTime)
                 return ()
             }
             
             member this.GetNTP() = async{
                 let request = new GetNTPRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetNTP, proxy.EndGetNTP)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetNTP, proxy.EndGetNTP)
                 return response.NTPInformation
             }
             
@@ -251,54 +251,54 @@
                 let request = new SetNTPRequest()
                 request.FromDHCP <- fromDhcp
                 request.NTPManual <- ntpManual
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetNTP, proxy.EndSetNTP)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetNTP, proxy.EndSetNTP)
                 return ()
             }
             
             member this.GetUsers() = async{
                 let request = new GetUsersRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetUsers, proxy.EndGetUsers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetUsers, proxy.EndGetUsers)
                 return response.User
             }
             
             member this.CreateUsers(users: User[]) = async{
                 let request = new CreateUsersRequest()
                 request.User <- users
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateUsers, proxy.EndCreateUsers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateUsers, proxy.EndCreateUsers)
                 return ()
             }
             
             member this.SetUser(users: User[]) = async{
                 let request = new SetUserRequest()
                 request.User <- users
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetUser, proxy.EndSetUser)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetUser, proxy.EndSetUser)
                 return ()
             }
             
             member this.DeleteUsers(userNames:string[]) = async{
                 let request = new DeleteUsersRequest()
                 request.Username <- userNames
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteUsers, proxy.EndDeleteUsers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteUsers, proxy.EndDeleteUsers)
                 return ()
             }
             
             member this.SystemReboot() = async{
                 let request = new SystemRebootRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginSystemReboot, proxy.EndSystemReboot)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSystemReboot, proxy.EndSystemReboot)
                 return response.Message
             }
             
             member this.SetSystemFactoryDefault(factoryDefault:FactoryDefaultType) = async{
                 let request = new SetSystemFactoryDefaultRequest()
                 request.FactoryDefault <- factoryDefault
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetSystemFactoryDefault, proxy.EndSetSystemFactoryDefault)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetSystemFactoryDefault, proxy.EndSetSystemFactoryDefault)
                 return ()
             }
             
             member this.GetSystemLog(logType:SystemLogType) = async{
                 let request = new GetSystemLogRequest()
                 request.LogType <- logType
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSystemLog, proxy.EndGetSystemLog)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSystemLog, proxy.EndGetSystemLog)
                 return response.SystemLog
             }
             
@@ -306,26 +306,26 @@
                 let request = new UpgradeSystemFirmwareRequest()
                 request.Firmware <- new AttachmentData()
                 request.Firmware.Include <- firmware
-                let! response = Async.FromBeginEnd(request, proxy.BeginUpgradeSystemFirmware, proxy.EndUpgradeSystemFirmware)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginUpgradeSystemFirmware, proxy.EndUpgradeSystemFirmware)
                 return response.Message
             }
             
             member this.RestoreSystem(backupFiles:BackupFile[]) = async{
                 let request = new RestoreSystemRequest()
                 request.BackupFiles <- backupFiles
-                let! response = Async.FromBeginEnd(request, proxy.BeginRestoreSystem, proxy.EndRestoreSystem)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRestoreSystem, proxy.EndRestoreSystem)
                 return ()
             }
             
             member this.GetSystemBackup() = async{
                 let request = new GetSystemBackupRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSystemBackup, proxy.EndGetSystemBackup)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSystemBackup, proxy.EndGetSystemBackup)
                 return response.BackupFiles
             }
             
             member this.GetSystemSupportInformation() = async{
                 let request = new GetSystemSupportInformationRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSystemSupportInformation, proxy.EndGetSystemSupportInformation)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSystemSupportInformation, proxy.EndGetSystemSupportInformation)
                 return response.SupportInformation
             }
             
@@ -335,53 +335,53 @@
                 request.Subject <- subject
                 request.ValidNotBefore <- validNotBefore
                 request.ValidNotAfter <- validNotAfter
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateCertificate, proxy.EndCreateCertificate)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateCertificate, proxy.EndCreateCertificate)
                 return response.NvtCertificate
             }
             
             member this.GetCertificates() = async{
                 let request = new GetCertificatesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCertificates, proxy.EndGetCertificates)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCertificates, proxy.EndGetCertificates)
                 return response.NvtCertificate
             }
             
             member this.GetCertificatesStatus() = async{
                 let request = new GetCertificatesStatusRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCertificatesStatus, proxy.EndGetCertificatesStatus)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCertificatesStatus, proxy.EndGetCertificatesStatus)
                 return response.CertificateStatus
             }
             
             member this.SetCertificatesStatus(certificateStatuses:CertificateStatus[]) = async{
                 let request = new SetCertificatesStatusRequest()
                 request.CertificateStatus <- certificateStatuses
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetCertificatesStatus, proxy.EndSetCertificatesStatus)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetCertificatesStatus, proxy.EndSetCertificatesStatus)
                 return ()
             }
             
             member this.DeleteCertificates(certificateIds:string[]) = async{
                 let request = new DeleteCertificatesRequest()
                 request.CertificateID <- certificateIds
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteCertificates, proxy.EndDeleteCertificates)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteCertificates, proxy.EndDeleteCertificates)
                 return ()
             }
             
             member this.LoadCertificates(certificates:Certificate[]) = async{
                 let request = new LoadCertificatesRequest()
                 request.NVTCertificate <- certificates
-                let! response = Async.FromBeginEnd(request, proxy.BeginLoadCertificates, proxy.EndLoadCertificates)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginLoadCertificates, proxy.EndLoadCertificates)
                 return ()
             }
             
             member this.GetClientCertificateMode() = async{
                 let request = new GetClientCertificateModeRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetClientCertificateMode, proxy.EndGetClientCertificateMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetClientCertificateMode, proxy.EndGetClientCertificateMode)
                 return response.Enabled
             }
             
             member this.SetClientCertificateMode(enabled:bool) = async{
                 let request = new SetClientCertificateModeRequest()
                 request.Enabled <- enabled
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetClientCertificateMode, proxy.EndSetClientCertificateMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetClientCertificateMode, proxy.EndSetClientCertificateMode)
                 return ()
             }
             
@@ -390,7 +390,7 @@
                 request.CertificateID <- certificateID
                 request.Subject <- subject
                 request.Attributes <- attributes
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetPkcs10Request, proxy.EndGetPkcs10Request)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetPkcs10Request, proxy.EndGetPkcs10Request)
                 return ()
             }
 
@@ -402,62 +402,62 @@
             member this.AddScopes(scopeItems:string[]):Async<unit> = async{
                 let request = new AddScopesRequest()
                 request.ScopeItem <- scopeItems
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddScopes, proxy.EndAddScopes)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddScopes, proxy.EndAddScopes)
                 return ()
             }
             member this.RemoveScopes(scopeItems:string[]):Async<string[]> = async{
                 let request = new RemoveScopesRequest()
                 request.ScopeItem <- scopeItems
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveScopes, proxy.EndRemoveScopes)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveScopes, proxy.EndRemoveScopes)
                 return response.ScopeItem
             }
             member this.GetDiscoveryMode():Async<DiscoveryMode> = async{
                 let request = new GetDiscoveryModeRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDiscoveryMode, proxy.EndGetDiscoveryMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDiscoveryMode, proxy.EndGetDiscoveryMode)
                 return response.DiscoveryMode
             }
             member this.SetDiscoveryMode(mode:DiscoveryMode):Async<unit> = async{
                 let request = new SetDiscoveryModeRequest()
                 request.DiscoveryMode <- mode
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetDiscoveryMode, proxy.EndSetDiscoveryMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetDiscoveryMode, proxy.EndSetDiscoveryMode)
                 return ()
             }
             member this.GetRemoteDiscoveryMode():Async<DiscoveryMode> = async{
                 let request = new GetRemoteDiscoveryModeRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRemoteDiscoveryMode, proxy.EndGetRemoteDiscoveryMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRemoteDiscoveryMode, proxy.EndGetRemoteDiscoveryMode)
                 return response.RemoteDiscoveryMode
             }
             member this.SetRemoteDiscoveryMode(mode:DiscoveryMode):Async<unit> = async{
                 let request = new SetRemoteDiscoveryModeRequest()
                 request.RemoteDiscoveryMode <- mode
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetRemoteDiscoveryMode, proxy.EndSetRemoteDiscoveryMode)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetRemoteDiscoveryMode, proxy.EndSetRemoteDiscoveryMode)
                 return ()
             }
             member this.GetDPAddresses():Async<NetworkHost[]> = async{
                 let request = new GetDPAddressesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDPAddresses, proxy.EndGetDPAddresses)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDPAddresses, proxy.EndGetDPAddresses)
                 return response.DPAddress
             }
             member this.SetDPAddresses(addresses:NetworkHost[]):Async<unit> = async{
                 let request = new SetDPAddressesRequest()
                 request.DPAddress <- addresses
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetDPAddresses, proxy.EndSetDPAddresses)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetDPAddresses, proxy.EndSetDPAddresses)
                 return ()
             }
             member this.GetHostname():Async<HostnameInformation> = async{
                 let request = new GetHostnameRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetHostname, proxy.EndGetHostname)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetHostname, proxy.EndGetHostname)
                 return response.HostnameInformation
             }
             member this.SetHostname(name:string):Async<unit> = async{
                 let request = new SetHostnameRequest()
                 request.Name <- name
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetHostname, proxy.EndSetHostname)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetHostname, proxy.EndSetHostname)
                 return ()
             }
             member this.GetDynamicDNS():Async<DynamicDNSInformation> = async{
                 let request = new GetDynamicDNSRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDynamicDNS, proxy.EndGetDynamicDNS)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDynamicDNS, proxy.EndGetDynamicDNS)
                 return response.DynamicDNSInformation
             }
             member this.SetDynamicDNS(dynDnsType:DynamicDNSType, name:string, ttl:XsDuration):Async<unit> = async{
@@ -466,83 +466,83 @@
                 request.Name <- name
                 if ttl |> NotNull then
                     request.TTL <- ttl.Format()
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetDynamicDNS, proxy.EndSetDynamicDNS)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetDynamicDNS, proxy.EndSetDynamicDNS)
                 return ()
             }
             member this.GetNetworkProtocols():Async<NetworkProtocol[]> = async{
                 let request = new GetNetworkProtocolsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetNetworkProtocols, proxy.EndGetNetworkProtocols)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetNetworkProtocols, proxy.EndGetNetworkProtocols)
                 return response.NetworkProtocols
             }
             member this.SetNetworkProtocols(protocols:NetworkProtocol[]):Async<unit> = async{
                 let request = new SetNetworkProtocolsRequest()
                 request.NetworkProtocols <- protocols
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetNetworkProtocols, proxy.EndSetNetworkProtocols)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetNetworkProtocols, proxy.EndSetNetworkProtocols)
                 return ()
             }
             member this.GetZeroConfiguration():Async<NetworkZeroConfiguration> = async{
                 let request = new GetZeroConfigurationRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetZeroConfiguration, proxy.EndGetZeroConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetZeroConfiguration, proxy.EndGetZeroConfiguration)
                 return response.ZeroConfiguration
             }
             member this.SetZeroConfiguration(nicToken: string, enabled:bool):Async<unit> = async{
                 let request = new SetZeroConfigurationRequest()
                 request.InterfaceToken <- nicToken
                 request.Enabled <- enabled
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetZeroConfiguration, proxy.EndSetZeroConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetZeroConfiguration, proxy.EndSetZeroConfiguration)
                 return ()
             }
             member this.GetIPAddressFilter():Async<IPAddressFilter> = async{
                 let request = new GetIPAddressFilterRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetIPAddressFilter, proxy.EndGetIPAddressFilter)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetIPAddressFilter, proxy.EndGetIPAddressFilter)
                 return response.IPAddressFilter
             }
             member this.SetIPAddressFilter(filter:IPAddressFilter):Async<unit> = async{
                 let request = new SetIPAddressFilterRequest()
                 request.IPAddressFilter <- filter
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetIPAddressFilter, proxy.EndSetIPAddressFilter)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetIPAddressFilter, proxy.EndSetIPAddressFilter)
                 return ()
             }
             member this.AddIPAddressFilter(filter:IPAddressFilter):Async<unit> = async{
                 let request = new AddIPAddressFilterRequest()
                 request.IPAddressFilter <- filter
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddIPAddressFilter, proxy.EndAddIPAddressFilter)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddIPAddressFilter, proxy.EndAddIPAddressFilter)
                 return ()
             }
             member this.RemoveIPAddressFilter(filter:IPAddressFilter):Async<unit> = async{
                 let request = new RemoveIPAddressFilterRequest()
                 request.IPAddressFilter <- filter
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveIPAddressFilter, proxy.EndRemoveIPAddressFilter)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveIPAddressFilter, proxy.EndRemoveIPAddressFilter)
                 return ()
             }
             member this.GetAccessPolicy():Async<BinaryData> = async{
                 let request = new GetAccessPolicyRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAccessPolicy, proxy.EndGetAccessPolicy)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAccessPolicy, proxy.EndGetAccessPolicy)
                 return response.PolicyFile
             }
             member this.SetAccessPolicy(policyFile:BinaryData):Async<unit> = async{
                 let request = new SetAccessPolicyRequest()
                 request.PolicyFile <- policyFile
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetAccessPolicy, proxy.EndSetAccessPolicy)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetAccessPolicy, proxy.EndSetAccessPolicy)
                 return ()
             }
             member this.GetRelayOutputs():Async<RelayOutput[]> = async{
                 let request = new GetRelayOutputsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRelayOutputs, proxy.EndGetRelayOutputs)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRelayOutputs, proxy.EndGetRelayOutputs)
                 return response.RelayOutputs
             }
             member this.SetRelayOutputSettings(token:string, settings:RelayOutputSettings):Async<unit> = async{
                 let request = new SetRelayOutputSettingsRequest()
                 request.RelayOutputToken <- token
                 request.Properties <- settings
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetRelayOutputSettings, proxy.EndSetRelayOutputSettings)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetRelayOutputSettings, proxy.EndSetRelayOutputSettings)
                 return ()
             }
             member this.SetRelayOutputState(token:string, state:RelayLogicalState):Async<unit> = async{
                 let request = new SetRelayOutputStateRequest()
                 request.RelayOutputToken <- token
                 request.LogicalState <- state
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetRelayOutputState, proxy.EndSetRelayOutputState)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetRelayOutputState, proxy.EndSetRelayOutputState)
                 return ()
             }
 //------------------------------------------------------------------------------------------------------------
@@ -553,100 +553,100 @@
             member this.GetServices(includeCapability:bool):Async<Service[]> = async{
                 let request = new GetServicesRequest()
                 request.IncludeCapability <- includeCapability
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServices, proxy.EndGetServices)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServices, proxy.EndGetServices)
                 return response.Service
             }
             member this.GetServiceCapabilities():Async<DeviceServiceCapabilities1> = async{
                 let request = new GetServiceCapabilitiesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
                 return response.Capabilities
             }
 //            member this.GetEndpointReference(request:GetEndpointReferenceRequest): Async<GetEndpointReferenceResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetEndpointReference, proxy.EndGetEndpointReference)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetEndpointReference, proxy.EndGetEndpointReference)
 //                return response
 //            }
 //            member this.GetRemoteUser(request:GetRemoteUserRequest): Async<GetRemoteUserResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetRemoteUser, proxy.EndGetRemoteUser)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRemoteUser, proxy.EndGetRemoteUser)
 //                return response
 //            }
 //            member this.SetRemoteUser(request:SetRemoteUserRequest): Async<SetRemoteUserResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginSetRemoteUser, proxy.EndSetRemoteUser)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginSetRemoteUser, proxy.EndSetRemoteUser)
 //                return response
 //            }
             member this.GetWsdlUrl():Async<string> = async{
                 let request = new GetWsdlUrlRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetWsdlUrl, proxy.EndGetWsdlUrl)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetWsdlUrl, proxy.EndGetWsdlUrl)
                 return response.WsdlUrl
             }
             member this.SetHostnameFromDHCP(fromDhcp:bool): Async<bool> = async{
                 let request = new SetHostnameFromDHCPRequest()
                 request.FromDHCP <- fromDhcp;
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetHostnameFromDHCP, proxy.EndSetHostnameFromDHCP)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetHostnameFromDHCP, proxy.EndSetHostnameFromDHCP)
                 return response.RebootNeeded
             }
 //            member this.SendAuxiliaryCommand(request:SendAuxiliaryCommandRequest): Async<SendAuxiliaryCommandResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginSendAuxiliaryCommand, proxy.EndSendAuxiliaryCommand)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginSendAuxiliaryCommand, proxy.EndSendAuxiliaryCommand)
 //                return response
 //            }
 //            member this.GetCACertificates(request:GetCACertificatesRequest): Async<GetCACertificatesResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetCACertificates, proxy.EndGetCACertificates)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCACertificates, proxy.EndGetCACertificates)
 //                return response
 //            }
 //            member this.LoadCertificateWithPrivateKey(request:LoadCertificateWithPrivateKeyRequest): Async<LoadCertificateWithPrivateKeyResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginLoadCertificateWithPrivateKey, proxy.EndLoadCertificateWithPrivateKey)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginLoadCertificateWithPrivateKey, proxy.EndLoadCertificateWithPrivateKey)
 //                return response
 //            }
 //            member this.GetCertificateInformation(request:GetCertificateInformationRequest): Async<GetCertificateInformationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetCertificateInformation, proxy.EndGetCertificateInformation)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCertificateInformation, proxy.EndGetCertificateInformation)
 //                return response
 //            }
 //            member this.LoadCACertificates(request:LoadCACertificatesRequest): Async<LoadCACertificatesResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginLoadCACertificates, proxy.EndLoadCACertificates)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginLoadCACertificates, proxy.EndLoadCACertificates)
 //                return response
 //            }
 //            member this.CreateDot1XConfiguration(request:CreateDot1XConfigurationRequest): Async<CreateDot1XConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginCreateDot1XConfiguration, proxy.EndCreateDot1XConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateDot1XConfiguration, proxy.EndCreateDot1XConfiguration)
 //                return response
 //            }
 //            member this.SetDot1XConfiguration(request:SetDot1XConfigurationRequest): Async<SetDot1XConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginSetDot1XConfiguration, proxy.EndSetDot1XConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginSetDot1XConfiguration, proxy.EndSetDot1XConfiguration)
 //                return response
 //            }
 //            member this.GetDot1XConfiguration(request:GetDot1XConfigurationRequest): Async<GetDot1XConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetDot1XConfiguration, proxy.EndGetDot1XConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDot1XConfiguration, proxy.EndGetDot1XConfiguration)
 //                return response
 //            }
 //            member this.GetDot1XConfigurations(request:GetDot1XConfigurationsRequest): Async<GetDot1XConfigurationsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetDot1XConfigurations, proxy.EndGetDot1XConfigurations)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDot1XConfigurations, proxy.EndGetDot1XConfigurations)
 //                return response
 //            }
 //            member this.DeleteDot1XConfiguration(request:DeleteDot1XConfigurationRequest): Async<DeleteDot1XConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteDot1XConfiguration, proxy.EndDeleteDot1XConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteDot1XConfiguration, proxy.EndDeleteDot1XConfiguration)
 //                return response
 //            }
 //            member this.GetDot11Capabilities(request:GetDot11CapabilitiesRequest): Async<GetDot11CapabilitiesResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetDot11Capabilities, proxy.EndGetDot11Capabilities)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDot11Capabilities, proxy.EndGetDot11Capabilities)
 //                return response
 //            }
 //            member this.GetDot11Status(request:GetDot11StatusRequest): Async<GetDot11StatusResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetDot11Status, proxy.EndGetDot11Status)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDot11Status, proxy.EndGetDot11Status)
 //                return response
 //            }
 //            member this.ScanAvailableDot11Networks(request:ScanAvailableDot11NetworksRequest): Async<ScanAvailableDot11NetworksResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginScanAvailableDot11Networks, proxy.EndScanAvailableDot11Networks)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginScanAvailableDot11Networks, proxy.EndScanAvailableDot11Networks)
 //                return response
 //            }
 //            member this.GetSystemUris(request:GetSystemUrisRequest): Async<GetSystemUrisResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetSystemUris, proxy.EndGetSystemUris)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSystemUris, proxy.EndGetSystemUris)
 //                return response
 //            }
             member this.StartFirmwareUpgrade() = async{
                 let request = new StartFirmwareUpgradeRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginStartFirmwareUpgrade, proxy.EndStartFirmwareUpgrade)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginStartFirmwareUpgrade, proxy.EndStartFirmwareUpgrade)
                 return response
             }
 //            member this.StartSystemRestore(request:StartSystemRestoreRequest): Async<StartSystemRestoreResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginStartSystemRestore, proxy.EndStartSystemRestore)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginStartSystemRestore, proxy.EndStartSystemRestore)
 //                return response
 //            }
 

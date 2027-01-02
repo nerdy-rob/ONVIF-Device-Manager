@@ -64,40 +64,40 @@
             member this.GetSupportedAnalyticsModules(vacToken:string):Async<SupportedAnalyticsModules> = async{
                 let request = new GetSupportedAnalyticsModulesRequest()
                 request.ConfigurationToken <- vacToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSupportedAnalyticsModules, proxy.EndGetSupportedAnalyticsModules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSupportedAnalyticsModules, proxy.EndGetSupportedAnalyticsModules)
                 return response.SupportedAnalyticsModules
             }
             member this.CreateAnalyticsModules(vacToken:string, analyticsModules:Config[]):Async<unit> = async{
                 let request = new CreateAnalyticsModulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.AnalyticsModule <- analyticsModules
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateAnalyticsModules, proxy.EndCreateAnalyticsModules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateAnalyticsModules, proxy.EndCreateAnalyticsModules)
                 return ()
             }
             member this.DeleteAnalyticsModules(vacToken:string, analyticsModuleNames:string[]):Async<unit> = async{
                 let request = new DeleteAnalyticsModulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.AnalyticsModuleName <- analyticsModuleNames
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteAnalyticsModules, proxy.EndDeleteAnalyticsModules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteAnalyticsModules, proxy.EndDeleteAnalyticsModules)
                 return ()
             }
             member this.GetAnalyticsModules(vacToken:string):Async<Config[]> = async{
                 let request = new GetAnalyticsModulesRequest()
                 request.ConfigurationToken <- vacToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAnalyticsModules, proxy.EndGetAnalyticsModules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAnalyticsModules, proxy.EndGetAnalyticsModules)
                 return response.AnalyticsModule
             }
             member this.ModifyAnalyticsModules(vacToken:string, analyticsModules:Config[]):Async<unit> = async{
                 let request = new ModifyAnalyticsModulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.AnalyticsModule <- analyticsModules
-                let! response = Async.FromBeginEnd(request, proxy.BeginModifyAnalyticsModules, proxy.EndModifyAnalyticsModules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginModifyAnalyticsModules, proxy.EndModifyAnalyticsModules)
                 return ()
             }
             //onvif 2.1
 //            member this.GetServiceCapabilities():Async<Capabilities6> = async{
 //                let request = new GetServiceCapabilitiesRequest()
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
 //                return response.Capabilities
 //            }
         end
@@ -106,34 +106,34 @@
             member this.GetSupportedRules(vacToken:string):Async<SupportedRules> = async{
                 let request = new GetSupportedRulesRequest()
                 request.ConfigurationToken <- vacToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSupportedRules, proxy.EndGetSupportedRules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSupportedRules, proxy.EndGetSupportedRules)
                 return response.SupportedRules
             }
             member this.CreateRules(vacToken:string, rules:Config[]):Async<unit> = async{
                 let request = new CreateRulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.Rule <- rules
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateRules, proxy.EndCreateRules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateRules, proxy.EndCreateRules)
                 return ()
             }
             member this.DeleteRules(vacToken:string, ruleNames:string[]):Async<unit> = async{
                 let request = new DeleteRulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.RuleName <- ruleNames
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteRules, proxy.EndDeleteRules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteRules, proxy.EndDeleteRules)
                 return ()
             }
             member this.GetRules(vacToken:string):Async<Config[]> = async{
                 let request = new GetRulesRequest()
                 request.ConfigurationToken <- vacToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRules, proxy.EndGetRules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRules, proxy.EndGetRules)
                 return response.Rule
             }
             member this.ModifyRules(vacToken:string, rules:Config[]):Async<unit> = async{
                 let request = new ModifyRulesRequest()
                 request.ConfigurationToken <- vacToken
                 request.Rule <- rules
-                let! response = Async.FromBeginEnd(request, proxy.BeginModifyRules, proxy.EndModifyRules)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginModifyRules, proxy.EndModifyRules)
                 return ()
             }
         end

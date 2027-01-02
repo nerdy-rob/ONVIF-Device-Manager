@@ -581,6 +581,8 @@ namespace odm.core
                     let! result = child
                     return result
                 with
+                | :? TimeoutException when CameraCall.IsBusy uri ->
+                    return true // it did answer, and the session will ask again
                 | :? TimeoutException ->
                     failed uri (new TimeoutException(sprintf "no answer in %d seconds" (timeoutMs / 1000)))
                     return false
@@ -1297,7 +1299,7 @@ namespace odm.core
                                 return [||]
                             else
                                 let request = new Media2GetVideoEncoderConfigurationsRequest()
-                                let! response = Async.FromBeginEnd(request, med2.BeginGetVideoEncoderConfigurations, med2.EndGetVideoEncoderConfigurations)
+                                let! response = CameraCall.Run(med2, request, med2.BeginGetVideoEncoderConfigurations, med2.EndGetVideoEncoderConfigurations)
                                 // response.Configurations is XmlElement[] — parse token and Encoding manually
                                 // because WCF cannot deserialize VideoEncoderConfiguration[] across the
                                 // ver20/media/wsdl (wrapper) / ver10/schema (type) namespace boundary.

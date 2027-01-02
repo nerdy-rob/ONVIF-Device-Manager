@@ -125,13 +125,13 @@
             member this.Renew(terminationTime:string, any:XmlElement[]): Async<onvif.services.RenewResponse> = async{
                 let request = new RenewRequest()
                 request.Renew <- new Renew(TerminationTime = terminationTime, Any = any)
-                let! response = Async.FromBeginEnd(request, proxy.BeginRenew, proxy.EndRenew)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRenew, proxy.EndRenew)
                 return response.RenewResponse1
             }
             member this.Unsubscribe(): Async<unit> = async{
                 let request = new UnsubscribeRequest()
                 request.Unsubscribe <- new Unsubscribe()
-                let! response = Async.FromBeginEnd(request, proxy.BeginUnsubscribe, proxy.EndUnsubscribe)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginUnsubscribe, proxy.EndUnsubscribe)
                 return ()
             }
             member this.PullMessages(timeout:XsDuration, messageLimit:int): Async<PullMessagesResponse> = WcfHelper.CorrectError(async{
@@ -139,12 +139,12 @@
                 request.Timeout <- timeout.Format()
                 request.MessageLimit <- messageLimit
                 //request.Any <- any
-                let! response = Async.FromBeginEnd(request, proxy.BeginPullMessages, proxy.EndPullMessages)
+                let! response = CameraCall.Wait(proxy, request, proxy.BeginPullMessages, proxy.EndPullMessages)
                 return response
             })
             member this.SetSynchronizationPoint(): Async<unit> = async{
                 let request = new SetSynchronizationPointRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
                 return ()
             }
         end
@@ -167,18 +167,18 @@
                 request.InitialTerminationTime <- initialTerminationTime
                 request.SubscriptionPolicy <- subscriptionPolicy
                 request.Any <- any
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreatePullPointSubscription, proxy.EndCreatePullPointSubscription)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreatePullPointSubscription, proxy.EndCreatePullPointSubscription)
                 return response
             }
             member this.GetEventProperties(): Async<GetEventPropertiesResponse> = async{
                 let request = new GetEventPropertiesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetEventProperties, proxy.EndGetEventProperties)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetEventProperties, proxy.EndGetEventProperties)
                 return response
             }
             //EventPortType onvif 2.1
 //            member this.GetServiceCapabilities():Async<Capabilities2> = async{
 //                let request = new GetServiceCapabilitiesRequest()
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
 //                return response.Capabilities
 //            }
             //NotificationProducer
@@ -189,14 +189,14 @@
                 request.Subscribe.Filter <- filter
                 request.Subscribe.InitialTerminationTime <- initialTerminationTime
                 request.Subscribe.SubscriptionPolicy <- subscriptionPolicy
-                let! response = Async.FromBeginEnd(request, proxy.BeginSubscribe, proxy.EndSubscribe)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSubscribe, proxy.EndSubscribe)
                 return response.SubscribeResponse1
             }
             member this.GetCurrentMessage(topic:TopicExpressionType): Async<unit> = async{
                 let request = new GetCurrentMessageRequest()
                 request.GetCurrentMessage <- new GetCurrentMessage()
                 request.GetCurrentMessage.Topic <- topic
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCurrentMessage, proxy.EndGetCurrentMessage)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCurrentMessage, proxy.EndGetCurrentMessage)
                 return ()
             }
         end
@@ -217,12 +217,12 @@
                 request.MessageLimit <- messageLimit
                 request.Any <- any
                 
-                let! response = Async.FromBeginEnd(request, proxy.BeginPullMessages, proxy.EndPullMessages)
+                let! response = CameraCall.Wait(proxy, request, proxy.BeginPullMessages, proxy.EndPullMessages)
                 return response
             })
             member this.SetSynchronizationPoint(): Async<unit> = async{
                 let request = new SetSynchronizationPointRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
                 return ()
             }
         end

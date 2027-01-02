@@ -124,6 +124,7 @@
       <Link>Properties\AssemblyInfo.global.fs</Link>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.fs" />
+    <Compile Include="Services\CameraCall.fs" />
     <Compile Include="Services\DeviceAsync.fs" />
     <Compile Include="Services\MediaAsync.fs" />
     <Compile Include="Services\ImagingAsync.fs" />

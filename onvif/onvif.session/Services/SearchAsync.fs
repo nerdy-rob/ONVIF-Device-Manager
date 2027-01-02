@@ -43,59 +43,59 @@
         
         interface ISearchAsync with
             member this.GetServiceCapabilities(request:GetServiceCapabilitiesRequest):Async<GetServiceCapabilitiesResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
                 return response
             }
             member this.GetRecordingSummary(request:GetRecordingSummaryRequest):Async<GetRecordingSummaryResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRecordingSummary, proxy.EndGetRecordingSummary)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRecordingSummary, proxy.EndGetRecordingSummary)
                 return response
             }
             member this.GetRecordingInformation(request:GetRecordingInformationRequest):Async<GetRecordingInformationResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRecordingInformation, proxy.EndGetRecordingInformation)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRecordingInformation, proxy.EndGetRecordingInformation)
                 return response
             }
             member this.GetMediaAttributes(request:GetMediaAttributesRequest):Async<GetMediaAttributesResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMediaAttributes, proxy.EndGetMediaAttributes)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMediaAttributes, proxy.EndGetMediaAttributes)
                 return response
             }
             member this.FindRecordings(request:FindRecordingsRequest):Async<FindRecordingsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginFindRecordings, proxy.EndFindRecordings)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginFindRecordings, proxy.EndFindRecordings)
                 return response
             }
             member this.GetRecordingSearchResults(request:GetRecordingSearchResultsRequest):Async<GetRecordingSearchResultsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetRecordingSearchResults, proxy.EndGetRecordingSearchResults)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetRecordingSearchResults, proxy.EndGetRecordingSearchResults)
                 return response
             }
             member this.FindEvents(request:FindEventsRequest):Async<FindEventsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginFindEvents, proxy.EndFindEvents)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginFindEvents, proxy.EndFindEvents)
                 return response
             }
             member this.GetEventSearchResults(request:GetEventSearchResultsRequest):Async<GetEventSearchResultsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetEventSearchResults, proxy.EndGetEventSearchResults)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetEventSearchResults, proxy.EndGetEventSearchResults)
                 return response
             }
             member this.FindPTZPosition(request:FindPTZPositionRequest):Async<FindPTZPositionResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginFindPTZPosition, proxy.EndFindPTZPosition)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginFindPTZPosition, proxy.EndFindPTZPosition)
                 return response
             }
             member this.GetPTZPositionSearchResults(request:GetPTZPositionSearchResultsRequest):Async<GetPTZPositionSearchResultsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetPTZPositionSearchResults, proxy.EndGetPTZPositionSearchResults)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetPTZPositionSearchResults, proxy.EndGetPTZPositionSearchResults)
                 return response
             }
             member this.GetSearchState(request:GetSearchStateRequest):Async<GetSearchStateResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSearchState, proxy.EndGetSearchState)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSearchState, proxy.EndGetSearchState)
                 return response
             }
             member this.EndSearch(request:EndSearchRequest):Async<EndSearchResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginEndSearch, proxy.EndEndSearch)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginEndSearch, proxy.EndEndSearch)
                 return response
             }
             member this.FindMetadata(request:FindMetadataRequest):Async<FindMetadataResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginFindMetadata, proxy.EndFindMetadata)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginFindMetadata, proxy.EndFindMetadata)
                 return response
             }
             member this.GetMetadataSearchResults(request:GetMetadataSearchResultsRequest):Async<GetMetadataSearchResultsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMetadataSearchResults, proxy.EndGetMetadataSearchResults)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMetadataSearchResults, proxy.EndGetMetadataSearchResults)
                 return response
             }
         end
