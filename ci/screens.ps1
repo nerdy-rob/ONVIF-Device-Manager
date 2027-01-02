@@ -147,6 +147,8 @@ function ClockPage($shot) {
 }
 function RulesPage($shot) {
   Click (Text 'Front gate' 10); Start-Sleep 1; Refuse 'Delete' "$shot-Rules-delete"
+  Click (Button 'Modify'); Start-Sleep 4; Shot "$shot-Rules-modify"; HasText 'rule settings' 'Direction'; HasText 'points' 'x = -0.5*'
+  Click (Button 'Cancel' 5); Start-Sleep 2; Shot "$shot-Rules-modify-left"
   Remove-Item "$out\rules.json" -ErrorAction SilentlyContinue
   Click (Button 'Export'); Start-Sleep 3; [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait("$out\rules.json{ENTER}"); Start-Sleep 2; Shot "$shot-Rules-exported"
   if (-not (Test-Path "$out\rules.json")) { $script:missing += 'no exported rules'; return }
