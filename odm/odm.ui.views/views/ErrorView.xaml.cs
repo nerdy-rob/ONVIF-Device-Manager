@@ -59,9 +59,7 @@ namespace odm.ui.activities {
 				}
 
 			};
-			if (model.error is WebException) {
-			}
-			var err = DeviceStates.CorrectError(model.error);
+			var err = model.error;
 			if (err is FaultException) {
 				var faulrExc = (err as FaultException);
 				var msgFault = faulrExc.CreateMessageFault();

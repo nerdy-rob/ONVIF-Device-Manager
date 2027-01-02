@@ -214,17 +214,19 @@ namespace utils {
 			if (xmlResolver != null) {
 				return xmlResolver.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml);
 			}
-			var asmSysRuntimeSerialization = Assembly.Load("System.Runtime.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089");
-			var t = asmSysRuntimeSerialization.GetType("System.Xml.XmlBaseReader");
-			var readerType = reader.GetType();
-			if (t.IsAssignableFrom(readerType)) {
-				var nsMgr = ExposedObject.From(ExposedObject.From(reader).nsMgr);
-				var namespaces = nsMgr.namespaces as object[];
+			//the reader that WCF uses keeps them to itself
+			var t = reader.GetType();
+			while (t != null && t.FullName != "System.Xml.XmlBaseReader") {
+				t = t.BaseType;
+			}
+			if (t != null) {
+				var nsMgr = ExposedObject.From(ExposedObject.From(reader)._nsMgr);
+				var namespaces = nsMgr._namespaces as object[];
 				if (namespaces == null) {
 					return null;
 				}
 				var dic = new Dictionary<string, string>();
-				for (int i = nsMgr.nsCount - 1; i >= 0; i--) {
+				for (int i = nsMgr._nsCount - 1; i >= 0; i--) {
 					var ns = ExposedObject.From(namespaces[i]);
 					if (ns == null) {
 						continue;

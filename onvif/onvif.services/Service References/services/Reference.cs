@@ -1557,18 +1557,6 @@ namespace onvif10_deviceio {
 		public DeviceIOPortClient() {
 		}
 
-		public DeviceIOPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public DeviceIOPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public DeviceIOPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public DeviceIOPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -4022,18 +4010,6 @@ namespace onvif20_ptz {
 		private System.Threading.SendOrPostCallback onStopCompletedDelegate;
 
 		public PTZClient() {
-		}
-
-		public PTZClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public PTZClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public PTZClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public PTZClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -10575,18 +10551,6 @@ namespace onvif10_device {
 		public DeviceClient() {
 		}
 
-		public DeviceClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public DeviceClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public DeviceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public DeviceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -15355,18 +15319,6 @@ namespace onvif10_network {
 		public RemoteDiscoveryPortClient() {
 		}
 
-		public RemoteDiscoveryPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public RemoteDiscoveryPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public RemoteDiscoveryPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public RemoteDiscoveryPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -15590,18 +15542,6 @@ namespace onvif10_network {
 		private System.Threading.SendOrPostCallback onProbeCompletedDelegate;
 
 		public DiscoveryLookupPortClient() {
-		}
-
-		public DiscoveryLookupPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public DiscoveryLookupPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public DiscoveryLookupPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public DiscoveryLookupPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -15978,18 +15918,6 @@ namespace onvif10_events {
 		public EventPortTypeClient() {
 		}
 
-		public EventPortTypeClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public EventPortTypeClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public EventPortTypeClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public EventPortTypeClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -16317,18 +16245,6 @@ namespace onvif10_events {
 		private System.Threading.SendOrPostCallback onSetSynchronizationPointCompletedDelegate;
 
 		public PullPointSubscriptionClient() {
-		}
-
-		public PullPointSubscriptionClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public PullPointSubscriptionClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public PullPointSubscriptionClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public PullPointSubscriptionClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -17037,18 +16953,6 @@ namespace onvif10_imaging {
 		public ImagingPortClient() {
 		}
 
-		public ImagingPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public ImagingPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public ImagingPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public ImagingPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -17556,18 +17460,6 @@ namespace wsn_bw_2 {
 		public NotificationConsumerClient() {
 		}
 
-		public NotificationConsumerClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public NotificationConsumerClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public NotificationConsumerClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public NotificationConsumerClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -17809,18 +17701,6 @@ namespace wsn_bw_2 {
 		private System.Threading.SendOrPostCallback onGetCurrentMessageCompletedDelegate;
 
 		public NotificationProducerClient() {
-		}
-
-		public NotificationProducerClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public NotificationProducerClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public NotificationProducerClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public NotificationProducerClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -18114,18 +17994,6 @@ namespace wsn_bw_2 {
 		public PullPointClient() {
 		}
 
-		public PullPointClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public PullPointClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public PullPointClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public PullPointClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -18377,18 +18245,6 @@ namespace wsn_bw_2 {
 		public CreatePullPointClient() {
 		}
 
-		public CreatePullPointClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public CreatePullPointClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public CreatePullPointClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public CreatePullPointClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -18609,18 +18465,6 @@ namespace wsn_bw_2 {
 		private System.Threading.SendOrPostCallback onUnsubscribeCompletedDelegate;
 
 		public SubscriptionManagerClient() {
-		}
-
-		public SubscriptionManagerClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public SubscriptionManagerClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public SubscriptionManagerClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public SubscriptionManagerClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -18985,18 +18829,6 @@ namespace wsn_bw_2 {
 		private System.Threading.SendOrPostCallback onResumeSubscriptionCompletedDelegate;
 
 		public PausableSubscriptionManagerClient() {
-		}
-
-		public PausableSubscriptionManagerClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public PausableSubscriptionManagerClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public PausableSubscriptionManagerClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public PausableSubscriptionManagerClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -24167,18 +23999,6 @@ namespace onvif10_media {
 		public MediaClient() {
 		}
 
-		public MediaClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public MediaClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public MediaClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public MediaClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -28466,18 +28286,6 @@ namespace onvif10_analytics {
 		public RuleEnginePortClient() {
 		}
 
-		public RuleEnginePortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public RuleEnginePortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public RuleEnginePortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public RuleEnginePortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -29174,18 +28982,6 @@ namespace onvif10_analytics {
 		private System.Threading.SendOrPostCallback onModifyAnalyticsModulesCompletedDelegate;
 
 		public AnalyticsEnginePortClient() {
-		}
-
-		public AnalyticsEnginePortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public AnalyticsEnginePortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public AnalyticsEnginePortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public AnalyticsEnginePortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -30748,18 +30544,6 @@ namespace onvif10_recording {
 		private System.Threading.SendOrPostCallback onGetRecordingJobStateCompletedDelegate;
 
 		public RecordingPortClient() {
-		}
-
-		public RecordingPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public RecordingPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public RecordingPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public RecordingPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -32843,18 +32627,6 @@ namespace onvif10_search {
 		public SearchPortClient() {
 		}
 
-		public SearchPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public SearchPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public SearchPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public SearchPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -34454,18 +34226,6 @@ namespace onvif10_display {
 		public DisplayPortClient() {
 		}
 
-		public DisplayPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public DisplayPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public DisplayPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public DisplayPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -35316,18 +35076,6 @@ namespace onvif10_replay {
 		public ReplayPortClient() {
 		}
 
-		public ReplayPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public ReplayPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public ReplayPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
 		public ReplayPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
 			base(binding, remoteAddress) {
 		}
@@ -36120,18 +35868,6 @@ namespace onvif10_receiver {
 		private System.Threading.SendOrPostCallback onGetReceiverStateCompletedDelegate;
 
 		public ReceiverPortClient() {
-		}
-
-		public ReceiverPortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public ReceiverPortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public ReceiverPortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public ReceiverPortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -37777,18 +37513,6 @@ namespace onvif10_analyticsdevice {
 		private System.Threading.SendOrPostCallback onGetAnalyticsStateCompletedDelegate;
 
 		public AnalyticsDevicePortClient() {
-		}
-
-		public AnalyticsDevicePortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public AnalyticsDevicePortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public AnalyticsDevicePortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public AnalyticsDevicePortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
@@ -40212,18 +39936,6 @@ namespace onvif.services {
 		private System.Threading.SendOrPostCallback onModifyActionTriggersCompletedDelegate;
 
 		public ActionEnginePortClient() {
-		}
-
-		public ActionEnginePortClient(string endpointConfigurationName) :
-			base(endpointConfigurationName) {
-		}
-
-		public ActionEnginePortClient(string endpointConfigurationName, string remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
-		}
-
-		public ActionEnginePortClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
-			base(endpointConfigurationName, remoteAddress) {
 		}
 
 		public ActionEnginePortClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :

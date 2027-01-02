@@ -32,11 +32,11 @@ namespace odm.ui.activities {
 			}
 		}
 		public static IViewPresenter Create(Func<FrameworkElement, IDisposable> showView){
-			var scheduler = new DispatcherScheduler(Application.Current.Dispatcher);
+			var scheduler = Application.Current.Dispatcher.AsScheduler();
 			return new DelegatePresenter(showView, scheduler);
 		}
 		public static IViewPresenter Defer(Func<IViewPresenter> factory) {
-			var scheduler = new DispatcherScheduler(Application.Current.Dispatcher);
+			var scheduler = Application.Current.Dispatcher.AsScheduler();
 			return new DelegatePresenter(view => factory().ShowView(view), scheduler);
 		}
 	}

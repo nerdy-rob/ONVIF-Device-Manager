@@ -225,7 +225,7 @@ namespace odm.core
 //                        return! innerAsync
 //                    }
 //                    op.
-                clientRuntime.MessageInspectors.Add(interceptor)
+                clientRuntime.ClientMessageInspectors.Add(interceptor)
 //                let errHandler = {
 //                    new IErrorHandler with
 //                        override this.HandleError(error:Exception) = 
@@ -321,8 +321,6 @@ namespace odm.core
             if credentials |> NotNull then
                 let digest = factory.Credentials.HttpDigest
                 digest.ClientCredential <- new NetworkCredential(credentials.UserName, credentials.Password)
-                // WCF refuses to answer a Digest request below this level
-                digest.AllowedImpersonationLevel <- TokenImpersonationLevel.Impersonation
             factory
 
         let factory_wrapper f = 
@@ -493,7 +491,9 @@ namespace odm.core
             
             let factory = new ChannelFactory<'T>(binding)
             if securityToken then 
-                factory.Endpoint.Behaviors.Add(new CustomBehavior())
+                factory.Endpoint.EndpointBehaviors.Add(new CustomBehavior())
+            if not useTls then
+                factory.Endpoint.EndpointBehaviors.Add(new CameraHttpBehavior())
             factory
 
         /// Upgrades an HTTP URL to HTTPS when the session's device was reached via HTTPS.
@@ -708,7 +708,6 @@ namespace odm.core
 
         member this.CreateSession(deviceUri:Uri) =
             log.WriteInfo(sprintf "creating session for %s" (deviceUri.ToString()))
-            ServicePointManager.FindServicePoint(deviceUri).Expect100Continue <- false
             let sessionId = obj()
             let GetDeviceUnsecureClient = 
                 let comp = Async.Memoize(async{

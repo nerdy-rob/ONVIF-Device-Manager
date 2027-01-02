@@ -1,82 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
     <AssemblyName>odm.tests</AssemblyName>
     <RootNamespace>odm.tests</RootNamespace>
     <IsPackable>false</IsPackable>
-    <Nullable>disable</Nullable>
-    <LangVersion>7.3</LangVersion>
-    <!-- Copy all referenced DLLs into the output directory -->
-    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MSTest.TestAdapter" Version="1.4.0" />
-    <PackageReference Include="MSTest.TestFramework" Version="1.4.0" />
+    <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
   </ItemGroup>
 
-  <!--
-    Reference the pre-built assemblies from odm.ui.views Release build.
-    .NET 4.8 is backward-compatible with .NET 4.0 assemblies.
-    All transitive dependencies live in the same bin\Release folder.
-  -->
-  <PropertyGroup>
-    <OdmViewsBin>$(MSBuildThisFileDirectory)..\odm.ui.views\bin\Release\</OdmViewsBin>
-  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="MSTest.TestFramework" />
+  </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="odm.ui.activities">
-      <HintPath>$(MSBuildThisFileDirectory)..\odm.ui.activities\bin\Release\odm.ui.activities.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="onvif.session">
-      <HintPath>$(OdmViewsBin)onvif.session.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="onvif.services">
-      <HintPath>$(OdmViewsBin)onvif.services.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="FSharp.Core">
-      <HintPath>$(OdmViewsBin)FSharp.Core.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="utils.fsharp">
-      <HintPath>$(OdmViewsBin)utils.fsharp.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="odm.ui.views">
-      <HintPath>$(OdmViewsBin)odm.ui.views.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="odm.player.media">
-      <HintPath>$(OdmViewsBin)odm.player.media.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="utils.diagnostics">
-      <HintPath>$(OdmViewsBin)utils.diagnostics.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="utils.common">
-      <HintPath>$(OdmViewsBin)utils.common.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="onvif.utils">
-      <HintPath>$(OdmViewsBin)onvif.utils.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="onvif.discovery">
-      <HintPath>$(OdmViewsBin)onvif.discovery.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="System.Security" />
-    <Reference Include="System.ServiceModel" />
-    <Reference Include="System.ServiceModel.Discovery" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="PresentationCore" />
-    <Reference Include="WindowsBase" />
-    <Reference Include="System.Xaml" />
+    <ProjectReference Include="..\odm.player\odm.player.media\odm.player.media.csproj" />
+    <ProjectReference Include="..\odm.ui.activities\odm.ui.activities.fsproj" />
+    <ProjectReference Include="..\odm.ui.views\odm.ui.views.csproj" />
+    <ProjectReference Include="..\..\onvif\onvif.discovery\onvif.discovery.fsproj" />
+    <ProjectReference Include="..\..\onvif\onvif.services\onvif.services.csproj" />
+    <ProjectReference Include="..\..\onvif\onvif.session\onvif.session.fsproj" />
+    <ProjectReference Include="..\..\onvif\onvif.utils\onvif.utils.fsproj" />
+    <ProjectReference Include="..\..\utils\utils.common\utils.common.csproj" />
+    <ProjectReference Include="..\..\utils\utils.fsharp\utils.fsharp.fsproj" />
+    <ProjectReference Include="..\..\utils\utils.xml\utils.xml.csproj" />
   </ItemGroup>
 
 </Project>

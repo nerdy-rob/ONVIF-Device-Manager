@@ -1,220 +1,49 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
-    <ProductVersion>8.0.30703</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{58032735-EDF3-452D-8B6C-0E7AE8D7CDD6}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>odm.ui</RootNamespace>
     <AssemblyName>OnvifLens</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <TargetFrameworkProfile>
-    </TargetFrameworkProfile>
-    <FileAlignment>512</FileAlignment>
-    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <WarningLevel>4</WarningLevel>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <Utf8Output>true</Utf8Output>
-    <ExpressionBlendVersion>4.0.20525.0</ExpressionBlendVersion>
-    <PublishUrl>publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>0</ApplicationRevision>
-    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
     <ApplicationIcon>odm.ico</ApplicationIcon>
-    <TargetZone>LocalIntranet</TargetZone>
-    <GenerateManifests>false</GenerateManifests>
     <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Platform)' == 'x86' ">
-    <Prefer32Bit>true</Prefer32Bit>
-    <PlatformTarget>x86</PlatformTarget>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Platform)' == 'x64' ">
-    <PlatformTarget>x64</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
-    <UseVSHostingProcess>false</UseVSHostingProcess>
-    <ffmpegDir Condition="'$(Platform)' == 'x86'">..\..\libs\ffmpeg-git-a5c1a0c\win32\bin</ffmpegDir>
-    <ffmpegDir Condition="'$(Platform)' == 'x64'">..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin</ffmpegDir>
-    <OutputPath>bin\$(Configuration)\$(Platform)\</OutputPath>
-    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
-    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
-    <DebugType Condition="'$(Configuration)' == 'Debug'">full</DebugType>
-    <DebugType Condition="'$(Configuration)' == 'Release'">pdbonly</DebugType>
-    <Optimize Condition="'$(Configuration)' == 'Debug'">false</Optimize>
-    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
-    <DefineConstants Condition="'$(Configuration)' == 'Debug'">DEBUG;TRACE</DefineConstants>
-    <DefineConstants Condition="'$(Configuration)' == 'Release'">TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel Condition="'$(Configuration)' == 'Debug'">4</WarningLevel>
-    <WarningLevel Condition="'$(Configuration)' == 'Release'">3</WarningLevel>
+    <!-- .NET itself comes along, so there is nothing to install first -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Prism">
-      <HintPath>..\..\packages\Prism.Core.8.1.97\lib\net47\Prism.dll</HintPath>
-    </Reference>
-    <Reference Include="Prism.Wpf">
-      <HintPath>..\..\packages\Prism.Wpf.8.1.97\lib\net47\Prism.Wpf.dll</HintPath>
-    </Reference>
-    <Reference Include="Prism.Unity.Wpf">
-      <HintPath>..\..\packages\Prism.Unity.8.1.97\lib\net47\Prism.Unity.Wpf.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Abstractions">
-      <HintPath>..\..\packages\Unity.Abstractions.5.11.7\lib\net48\Unity.Abstractions.dll</HintPath>
-    </Reference>
-    <Reference Include="Unity.Container">
-      <HintPath>..\..\packages\Unity.Container.5.11.11\lib\net48\Unity.Container.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Web.WebView2.Core">
-      <HintPath>..\..\packages\Microsoft.Web.WebView2.1.0.4443.33\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Web.WebView2.Wpf">
-      <HintPath>..\..\packages\Microsoft.Web.WebView2.1.0.4443.33\lib\net462\Microsoft.Web.WebView2.Wpf.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Xaml.Behaviors">
-      <HintPath>..\..\packages\Microsoft.Xaml.Behaviors.Wpf.1.1.31\lib\net45\Microsoft.Xaml.Behaviors.dll</HintPath>
-    </Reference>
-    <Reference Include="Xceed.Wpf.Toolkit">
-      <HintPath>..\..\packages\Extended.Wpf.Toolkit.3.8.2\lib\net40\Xceed.Wpf.Toolkit.dll</HintPath>
-    </Reference>
-    <Reference Include="FSharp.Core">
-      <HintPath>..\..\packages\FSharp.Core.8.0.401\lib\netstandard2.0\FSharp.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="PresentationFramework.Aero" />
-    <Reference Include="PresentationFramework.Classic" />
-    <Reference Include="PresentationCore" />
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.Composition" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Deployment, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Reactive">
-      <HintPath>..\..\packages\System.Reactive.6.0.1\lib\net472\System.Reactive.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Threading.Tasks.Extensions">
-      <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe">
-      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.ServiceModel" />
-    <Reference Include="System.ServiceModel.Discovery, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Xaml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="System.Xml.Linq, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
-    <Reference Include="WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-    </Reference>
+    <PackageReference Include="System.ComponentModel.Composition" />
+    <PackageReference Include="Extended.Wpf.Toolkit" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" />
+    <PackageReference Include="Prism.Core" />
+    <PackageReference Include="Prism.Unity" />
+    <PackageReference Include="Prism.Wpf" />
+    <PackageReference Include="System.Reactive" />
+    <PackageReference Include="System.ServiceModel.Http" />
+    <PackageReference Include="System.ServiceModel.Primitives" />
+    <PackageReference Include="Unity.Abstractions" />
+    <PackageReference Include="Unity.Container" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\odm.player\odm.player.net\odm.player.net.vcxproj">
-      <Project>{D3EEB24E-79A7-48B3-8D58-EDBABB68CF0A}</Project>
-      <Name>odm.player.net</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\onvif\onvif.services\onvif.services.csproj">
-      <Project>{3CB4F764-648F-4AA3-9E85-91992337D3EA}</Project>
-      <Name>onvif.services</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\onvif\onvif.session\onvif.session.fsproj">
-      <Project>{902A3FF3-E9BD-443D-8FC1-69AA42B5F76B}</Project>
-      <Name>onvif.session</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\onvif\onvif.utils\onvif.utils.fsproj">
-      <Project>{55DED141-56C3-4DA9-BE07-03708D7A2275}</Project>
-      <Name>onvif.utils</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.bootstrapping\utils.bootstrapping.csproj">
-      <Project>{90b75c37-636e-40fd-9005-4fd885a83eb2}</Project>
-      <Name>utils.bootstrapping</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.common\utils.common.csproj">
-      <Project>{2faa440a-87d3-41ab-9931-25ac306a25ba}</Project>
-      <Name>utils.common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.fsharp\utils.fsharp.fsproj">
-      <Project>{04196C86-66F6-4A9C-BE0B-90AA5353B1C6}</Project>
-      <Name>utils.fsharp</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\odm.extensibility\odm.extensibility.csproj">
-      <Project>{1ADC989A-D944-48FB-A371-25D4453AF25E}</Project>
-      <Name>odm.extensibility</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\odm.localization\odm.localization.csproj">
-      <Project>{88A8B3A8-7758-4E5A-8DA8-692BAC98B07B}</Project>
-      <Name>odm.localization</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\odm.ui.activities\odm.ui.activities.fsproj">
-      <Project>{14E1A0F2-CA90-4C89-AF93-058A1DCED77B}</Project>
-      <Name>odm.ui.activities</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\odm.ui.models\odm.ui.models.csproj">
-      <Project>{312A926D-B6B9-4CE9-9A1E-A56142D28120}</Project>
-      <Name>odm.ui.models</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.bindings\utils.bindings.csproj">
-      <Project>{161F40E9-5DB5-4AAC-93E3-20533C8EC463}</Project>
-      <Name>utils.bindings</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.diagnostics\utils.diagnostics.csproj">
-      <Project>{C89D83CA-C0FA-4573-A63E-F716DD628696}</Project>
-      <Name>utils.diagnostics</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.linq\utils.linq.csproj">
-      <Project>{65FB2C9F-3A0F-4E3F-ADBD-912BC6F08508}</Project>
-      <Name>utils.linq</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.wpf\utils.wpf.csproj">
-      <Project>{0F9687CE-3798-4469-8A4F-F3BC15997702}</Project>
-      <Name>utils.wpf</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\utils\utils.xml\utils.xml.csproj">
-      <Project>{C00B45E2-5ABA-4F7A-BD85-505594794AAE}</Project>
-      <Name>utils.xml</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\odm.ui.views\odm.ui.views.csproj">
-      <Project>{FB9F3DD8-4B0E-4ED8-8F1D-DC52650D3596}</Project>
-      <Name>odm.ui.views</Name>
-    </ProjectReference>
+    <ProjectReference Include="..\..\onvif\onvif.services\onvif.services.csproj" />
+    <ProjectReference Include="..\..\onvif\onvif.session\onvif.session.fsproj" />
+    <ProjectReference Include="..\..\onvif\onvif.utils\onvif.utils.fsproj" />
+    <ProjectReference Include="..\..\utils\utils.bootstrapping\utils.bootstrapping.csproj" />
+    <ProjectReference Include="..\..\utils\utils.common\utils.common.csproj" />
+    <ProjectReference Include="..\..\utils\utils.fsharp\utils.fsharp.fsproj" />
+    <ProjectReference Include="..\odm.extensibility\odm.extensibility.csproj" />
+    <ProjectReference Include="..\odm.localization\odm.localization.csproj" />
+    <ProjectReference Include="..\odm.ui.activities\odm.ui.activities.fsproj" />
+    <ProjectReference Include="..\odm.ui.models\odm.ui.models.csproj" />
+    <ProjectReference Include="..\..\utils\utils.bindings\utils.bindings.csproj" />
+    <ProjectReference Include="..\..\utils\utils.diagnostics\utils.diagnostics.csproj" />
+    <ProjectReference Include="..\..\utils\utils.linq\utils.linq.csproj" />
+    <ProjectReference Include="..\..\utils\utils.wpf\utils.wpf.csproj" />
+    <ProjectReference Include="..\..\utils\utils.xml\utils.xml.csproj" />
+    <ProjectReference Include="..\odm.ui.views\odm.ui.views.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="App.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Compile Include="..\~cfg\AssemblyInfo.global.cs">
       <Link>Properties\AssemblyInfo.global.cs</Link>
@@ -229,220 +58,166 @@
     <Compile Include="Utils.cs" />
     <Page Include="ExpressionLight.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\common\ApproStyle.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\common\common.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\ApproStyle.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbBrushes.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\common.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbButtons.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbBrushes.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbGroupBox.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbButtons.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbLabel.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbGroupBox.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbScroll.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbLabel.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbSlider.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbScroll.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\common\VbTextBox.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbSlider.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\Brushes.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\BrushesDark.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\Controls.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\Button.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\DeviceChannelControl.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\CheckBox.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\ComboBox.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\ContentColumn.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\DeviceListControl.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\DialogWindow.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\common\VbTextBox.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\DirectionRoseControl.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\Brushes.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\EventGridView.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\BrushesDark.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\Settings.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\Controls.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\Expander.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\Button.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\ImageButton.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\ListBox.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\MainWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Themes\origin\NumericEditor.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\DeviceChannelControl.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Themes\origin\ScrollBar.xaml">
+    <Page Include="themes\origin\CheckBox.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\origin\ScrollViewer.xaml">
+    <Page Include="themes\origin\ComboBox.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\origin\Slider.xaml">
+    <Page Include="themes\origin\ContentColumn.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\origin\TextBox.xaml">
+    <Page Include="themes\origin\DeviceListControl.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\origin\theme.xaml">
+    <Page Include="themes\origin\DialogWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\common\VbComboBox.xaml">
+    <Page Include="themes\origin\DirectionRoseControl.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\common\VbExpander.xaml">
+    <Page Include="themes\origin\EventGridView.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\common\VbRadioButton.xaml">
+    <Page Include="themes\origin\Settings.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\origin\XMLViewControl.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="themes\origin\Expander.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\ImageButton.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\ListBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\NumericEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\ScrollBar.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\ScrollViewer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\Slider.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\TextBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\theme.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\common\VbComboBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\common\VbExpander.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\common\VbRadioButton.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="themes\origin\XMLViewControl.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="GraphEditorResource.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
-      <SubType>Code</SubType>
     </Compile>
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
-      <SubType>Code</SubType>
     </Compile>
     <Page Include="CommonStyle.xaml">
-      <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Properties\DesignTimeResources.xaml" Condition="'$(DesignTime)'=='true' OR ('$(SolutionPath)'!='' AND Exists('$(SolutionPath)') AND '$(BuildingInsideVisualStudio)'!='true' AND '$(BuildingInsideExpressionBlend)'!='true')">
+    <Page Include="Properties\DesignTimeResources.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
       <ContainsDesignTimeResources>true</ContainsDesignTimeResources>
     </Page>
     <Page Include="TimePickerStyle.xaml">
       <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="..\..\packages\Microsoft.Web.WebView2.1.0.4443.33\runtimes\win-$(PlatformTarget)\native\WebView2Loader.dll">
-      <Link>WebView2Loader.dll</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="$(ffmpegDir)\avcodec-61.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\avcodec-61.dll">
       <Link>avcodec-61.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\avdevice-61.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\avdevice-61.dll">
       <Link>avdevice-61.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\avfilter-10.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\avfilter-10.dll">
       <Link>avfilter-10.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\avformat-61.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\avformat-61.dll">
       <Link>avformat-61.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\avutil-59.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\avutil-59.dll">
       <Link>avutil-59.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\swresample-5.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\swresample-5.dll">
       <Link>swresample-5.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="$(ffmpegDir)\swscale-8.dll">
+    <Content Include="..\..\libs\ffmpeg-n7.1-lgpl-shared\x64\bin\swscale-8.dll">
       <Link>swscale-8.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Properties\AssemblyInfo.cs">
-      <SubType>Code</SubType>
-    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -456,21 +231,13 @@
     <Resource Include="AnalyticsView.xml" />
     <Content Include="custom-time-zones.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <SubType>Designer</SubType>
     </Content>
-    <None Include="..\odm.player\odm.player.host\odm.player.host.exe.config">
-      <Link>odm.player.host.exe.config</Link>
-    </None>
     <None Include="3rd\-dir.info">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="packages.config" />
-    <None Include="Properties\app.manifest">
-      <SubType>Designer</SubType>
-    </None>
+    <None Include="Properties\app.manifest" />
     <None Include="odm.ico" />
     <Resource Include="logger.config.xml">
-      <SubType>Designer</SubType>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
     <Content Include="meta\info.txt">
@@ -486,11 +253,7 @@
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
     </EmbeddedResource>
-    <None Include="app.config">
-      <SubType>Designer</SubType>
-    </None>
     <Content Include="logs\messages.svclog">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -509,11 +272,7 @@
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
     </None>
-    <AppDesigner Include="Properties\" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Images\onvif-slogan.png" />
     <Resource Include="Resources\onvif-slogan.png" />
     <Resource Include="Resources\axis_p_3301.png" />
@@ -527,36 +286,4 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>
-  <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.8">
-      <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4.8 %28x86 and x64%29</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1 Client Profile</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Windows.Installer.3.1">
-      <Visible>False</Visible>
-      <ProductName>Windows Installer 3.1</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-  </ItemGroup>
-  <ItemGroup />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!--<Import Project="odm.targets" />-->
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

@@ -13,7 +13,7 @@ namespace odm.tests
         static FaultException Fault(string subcode, string reason)
         {
             return new FaultException(new FaultReason(reason),
-                FaultCode.CreateSenderFaultCode(subcode, "http://www.onvif.org/ver10/error"), "");
+                new FaultCode("Sender", new FaultCode(subcode, "http://www.onvif.org/ver10/error")), "");
         }
 
         [TestMethod]
@@ -45,7 +45,7 @@ namespace odm.tests
         public void NoAnswer_IsUnreachable()
         {
             Assert.AreEqual(DeviceState.Unreachable, DeviceStates.ForError(new TimeoutException()));
-            Assert.AreEqual(DeviceState.Unreachable, DeviceStates.ForError(new EndpointNotFoundException()));
+            Assert.AreEqual(DeviceState.Unreachable, DeviceStates.ForError(new EndpointNotFoundException("nobody there")));
         }
 
         [TestMethod]

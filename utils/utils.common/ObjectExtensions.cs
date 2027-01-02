@@ -5,7 +5,6 @@ using System.Text;
 using System.ComponentModel;
 using System.Globalization;
 using System.Web;
-using System.Web.Script.Serialization;
 
 namespace utils {
 	public static class ObjectExtensions {
@@ -45,21 +44,6 @@ namespace utils {
 				return null;
 			}
 			return HttpUtility.HtmlEncode(val.ToString());
-		}
-
-		public static string ToJson(this object val) {
-			var ser = new JavaScriptSerializer();
-			return ser.Serialize(val);
-		}
-
-		public static void ToJson(this object val, StringBuilder builder) {
-			var ser = new JavaScriptSerializer();
-			ser.Serialize(val, builder);
-		}
-
-		public static T FromJson<T>(this string input) {
-			var ser = new JavaScriptSerializer();
-			return ser.Deserialize<T>(input);
 		}
 	}
 }

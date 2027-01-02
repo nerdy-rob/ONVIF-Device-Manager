@@ -6,7 +6,6 @@
     open System.Reactive.Disposables
     open System.Runtime.CompilerServices
     open System.ServiceModel
-    open System.ServiceModel.Discovery
     open System.Text
     open System.Threading
     open System.Threading.Tasks
