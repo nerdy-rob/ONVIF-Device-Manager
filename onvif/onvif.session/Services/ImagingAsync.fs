@@ -40,7 +40,7 @@
             member this.GetImagingSettings(videoSourceToken:string):Async<ImagingSettings20> = async{
                 let request = new GetImagingSettingsRequest()
                 request.VideoSourceToken <- videoSourceToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetImagingSettings, proxy.EndGetImagingSettings)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetImagingSettings, proxy.EndGetImagingSettings)
                 return response.ImagingSettings
             }
 
@@ -49,14 +49,14 @@
                 request.VideoSourceToken <- videoSourceToken
                 request.ImagingSettings <- imagingSettings
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetImagingSettings, proxy.EndSetImagingSettings)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetImagingSettings, proxy.EndSetImagingSettings)
                 return ()
             }
 
             member this.GetOptions(videoSourceToken:string):Async<ImagingOptions20> = async{
                 let request = new GetOptionsRequest()
                 request.VideoSourceToken <- videoSourceToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetOptions, proxy.EndGetOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetOptions, proxy.EndGetOptions)
                 return response.ImagingOptions
             }
 
@@ -64,35 +64,35 @@
                 let request = new MoveRequest()
                 request.VideoSourceToken <- videoSourceToken
                 request.Focus <- focus
-                let! response = Async.FromBeginEnd(request, proxy.BeginMove, proxy.EndMove)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginMove, proxy.EndMove)
                 return ()
             }
 
             member this.GetMoveOptions(videoSourceToken:string):Async<MoveOptions20> = async{
                 let request = new GetMoveOptionsRequest()
                 request.VideoSourceToken <- videoSourceToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMoveOptions, proxy.EndGetMoveOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMoveOptions, proxy.EndGetMoveOptions)
                 return response.MoveOptions
             }
 
             member this.Stop(videoSourceToken:string):Async<unit> = async{
                 let request = new StopRequest()
                 request.VideoSourceToken <- videoSourceToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginStop, proxy.EndStop)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginStop, proxy.EndStop)
                 return ()
             }
 
             member this.GetStatus(videoSourceToken:string):Async<ImagingStatus20> = async{
                 let request = new GetStatusRequest()
                 request.VideoSourceToken <- videoSourceToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetStatus, proxy.EndGetStatus)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetStatus, proxy.EndGetStatus)
                 return response.Status
             }
 
             //onvif 2.1
 //            member this.GetServiceCapabilities(): Async<Capabilities3> = async{
 //                let request = new GetServiceCapabilitiesRequest()
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
 //                return response.Capabilities
 //            }
         end

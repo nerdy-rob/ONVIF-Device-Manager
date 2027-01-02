@@ -36,53 +36,53 @@
         interface IActionEngineAsync with
             member this.GetSupportedActions():Async<SupportedActions> = async {
                 let request = new GetSupportedActionsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSupportedActions, proxy.EndGetSupportedActions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSupportedActions, proxy.EndGetSupportedActions)
                 return response.SupportedActions
             }
             member this.GetActions():Async<Action1[]> = async {
                 let request = new GetActionsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetActions, proxy.EndGetActions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetActions, proxy.EndGetActions)
                 return response.Action
             }
             member this.CreateActions(actions:ActionConfiguration[]):Async<Action1[]> = async{
                 let request = new CreateActionsRequest(actions)
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateActions, proxy.EndCreateActions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateActions, proxy.EndCreateActions)
                 return response.Action
             }
             member this.DeleteActions(tokens:string[]):Async<unit> = async{
                 let request = new DeleteActionsRequest(tokens)
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteActions, proxy.EndDeleteActions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteActions, proxy.EndDeleteActions)
                 return ()
             }
             member this.ModifyActions(actions:Action1[]):Async<unit> = async{
                 let request = new ModifyActionsRequest(actions)
-                let! response = Async.FromBeginEnd(request, proxy.BeginModifyActions, proxy.EndModifyActions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginModifyActions, proxy.EndModifyActions)
                 return ()
             }
             member this.GetServiceCapabilities():Async<ActionEngineCapabilities> = async{
                 let request = new GetServiceCapabilitiesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
                 return response.Capabilities
             }
 
             member this.GetActionTriggers():Async<ActionTrigger[]> = async{
                 let request = new GetActionTriggersRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetActionTriggers, proxy.EndGetActionTriggers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetActionTriggers, proxy.EndGetActionTriggers)
                 return response.ActionTrigger
             }
             member this.CreateActionTriggers(actionTriggers:ActionTriggerConfiguration[]):Async<ActionTrigger[]> = async{
                 let request = new CreateActionTriggersRequest(actionTriggers)
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateActionTriggers, proxy.EndCreateActionTriggers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateActionTriggers, proxy.EndCreateActionTriggers)
                 return response.ActionTrigger
             }
             member this.DeleteActionTriggers(tokens:string[]):Async<unit> = async{
                 let request = new DeleteActionTriggersRequest(tokens)
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteActionTriggers, proxy.EndDeleteActionTriggers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteActionTriggers, proxy.EndDeleteActionTriggers)
                 return ()
             }
             member this.ModifyActionTriggers(actionTriggers:ActionTrigger[]):Async<unit> = async{
                 let request = new ModifyActionTriggersRequest(actionTriggers)
-                let! response = Async.FromBeginEnd(request, proxy.BeginModifyActionTriggers, proxy.EndModifyActionTriggers)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginModifyActionTriggers, proxy.EndModifyActionTriggers)
                 return ()
             }
         end

@@ -48,8 +48,8 @@ namespace odm.ui.core
         static readonly ConditionalWeakTable<Exception, Exception> corrected = new ConditionalWeakTable<Exception, Exception>();
 
         static Exception ReadFault(Exception error) {
-            var protoException = error as ProtocolException;
-            if (protoException == null) {
+            //a busy device can say more in its answer too
+            if (!(error is ProtocolException || error is ServerTooBusyException)) {
                 return error;
             }
             var webException = error.InnerException as WebException;

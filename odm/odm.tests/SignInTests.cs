@@ -30,6 +30,8 @@ namespace odm.tests
             public readonly Uri Address;
             public readonly List<string> Tokens = new List<string>();
             public int DigestAnswers;
+            /// <summary>How many requests to turn down first because the camera is too busy.</summary>
+            public int BusyFor;
 
             public Camera(bool digestOnly)
             {
@@ -59,6 +61,12 @@ namespace odm.tests
             {
                 string request;
                 using (var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8)) request = reader.ReadToEnd();
+                if (BusyFor > 0)
+                {
+                    BusyFor--;
+                    Send(context, 503, "");
+                    return;
+                }
                 if (request.Contains("GetSystemDateAndTime"))
                 {
                     Send(context, 200, "<d:GetSystemDateAndTimeResponse><d:SystemDateAndTime><t:DateTimeType>NTP</t:DateTimeType><t:DaylightSavings>false</t:DaylightSavings>"
@@ -123,6 +131,18 @@ namespace odm.tests
                     Assert.AreEqual(digest, field("Password"));
                 }
                 Assert.AreEqual(0, camera.DigestAnswers);
+            }
+        }
+
+        [TestMethod]
+        public void ABusyCameraIsAskedAgain_AndTheTokenStillHasItsTime()
+        {
+            using (var camera = new Camera(false) { BusyFor = 3 })
+            {
+                Assert.AreEqual("Simulated", Manufacturer(camera));
+                Assert.AreEqual(0, camera.BusyFor);
+                StringAssert.Contains(camera.Tokens.First(), ">2026-05-06T01:02:");
+                Assert.IsTrue(CameraCall.IsBusy(camera.Address));
             }
         }
 

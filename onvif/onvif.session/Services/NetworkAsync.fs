@@ -35,7 +35,7 @@
         
         interface IDiscoveryLookupAsync with
             member this.Probe(request:ProbeRequest):Async<ProbeResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginProbe, proxy.EndProbe)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginProbe, proxy.EndProbe)
                 return response
             }
         end
@@ -52,11 +52,11 @@
         
         interface IRemoteDiscoveryAsync with
             member this.Hello(request:HelloRequest):Async<HelloResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginHello, proxy.EndHello)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginHello, proxy.EndHello)
                 return response
             }
             member this.Bye(request:ByeRequest):Async<ByeResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginBye, proxy.EndBye)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginBye, proxy.EndBye)
                 return response
             }
         end

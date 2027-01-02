@@ -39,43 +39,43 @@
         
         interface IDisplayAsync with
             member this.GetServiceCapabilities(request:GetServiceCapabilitiesRequest):Async<GetServiceCapabilitiesResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
                 return response
             }
             member this.GetLayout(request:GetLayoutRequest):Async<GetLayoutResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetLayout, proxy.EndGetLayout)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetLayout, proxy.EndGetLayout)
                 return response
             }
             member this.SetLayout(request:SetLayoutRequest):Async<SetLayoutResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetLayout, proxy.EndSetLayout)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetLayout, proxy.EndSetLayout)
                 return response
             }
             member this.GetDisplayOptions(request:GetDisplayOptionsRequest):Async<GetDisplayOptionsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetDisplayOptions, proxy.EndGetDisplayOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetDisplayOptions, proxy.EndGetDisplayOptions)
                 return response
             }
             member this.GetPaneConfigurations(request:GetPaneConfigurationsRequest):Async<GetPaneConfigurationsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetPaneConfigurations, proxy.EndGetPaneConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetPaneConfigurations, proxy.EndGetPaneConfigurations)
                 return response
             }
             member this.GetPaneConfiguration(request:GetPaneConfigurationRequest):Async<GetPaneConfigurationResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetPaneConfiguration, proxy.EndGetPaneConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetPaneConfiguration, proxy.EndGetPaneConfiguration)
                 return response
             }
             member this.SetPaneConfigurations(request:SetPaneConfigurationsRequest):Async<SetPaneConfigurationsResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetPaneConfigurations, proxy.EndSetPaneConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetPaneConfigurations, proxy.EndSetPaneConfigurations)
                 return response
             }
             member this.SetPaneConfiguration(request:SetPaneConfigurationRequest):Async<SetPaneConfigurationResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetPaneConfiguration, proxy.EndSetPaneConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetPaneConfiguration, proxy.EndSetPaneConfiguration)
                 return response
             }
             member this.CreatePaneConfiguration(request:CreatePaneConfigurationRequest):Async<CreatePaneConfigurationResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreatePaneConfiguration, proxy.EndCreatePaneConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreatePaneConfiguration, proxy.EndCreatePaneConfiguration)
                 return response
             }
             member this.DeletePaneConfiguration(request:DeletePaneConfigurationRequest):Async<DeletePaneConfigurationResponse> = async{
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeletePaneConfiguration, proxy.EndDeletePaneConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeletePaneConfiguration, proxy.EndDeletePaneConfiguration)
                 return response
             }
         end

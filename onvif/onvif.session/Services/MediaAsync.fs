@@ -104,13 +104,13 @@
             //onvif 1.2
             member this.GetVideoSources() = async{
                 let request = new GetVideoSourcesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoSources, proxy.EndGetVideoSources)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoSources, proxy.EndGetVideoSources)
                 return response.VideoSources
             }
 
             member this.GetAudioSources() = async{
                 let request = new GetAudioSourcesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioSources, proxy.EndGetAudioSources)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioSources, proxy.EndGetAudioSources)
                 return response.AudioSources
             }
 
@@ -118,27 +118,27 @@
                 let request = new CreateProfileRequest()
                 request.Name <- name
                 request.Token <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginCreateProfile, proxy.EndCreateProfile)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginCreateProfile, proxy.EndCreateProfile)
                 return response.Profile
             }
 
             member this.GetProfiles() = async{
                 let request = new GetProfilesRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetProfiles, proxy.EndGetProfiles)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetProfiles, proxy.EndGetProfiles)
                 return response.Profiles
             }
        
             member this.GetProfile(token:string) = async{
                 let request = new GetProfileRequest()
                 request.ProfileToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetProfile, proxy.EndGetProfile)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetProfile, proxy.EndGetProfile)
                 return response.Profile
             }
 
             member this.DeleteProfile(token:string) = async{
                 let request = new DeleteProfileRequest()
                 request.ProfileToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginDeleteProfile, proxy.EndDeleteProfile)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginDeleteProfile, proxy.EndDeleteProfile)
                 return ()
             }
 
@@ -146,14 +146,14 @@
                 let request = new GetStreamUriRequest()
                 request.ProfileToken <- profToken
                 request.StreamSetup <- streamSetup
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetStreamUri, proxy.EndGetStreamUri)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetStreamUri, proxy.EndGetStreamUri)
                 return response.MediaUri
             }
 
             member this.GetSnapshotUri(profToken:string) = async{
                 let request = new GetSnapshotUriRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetSnapshotUri, proxy.EndGetSnapshotUri)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetSnapshotUri, proxy.EndGetSnapshotUri)
                 return response.MediaUri
             }
 
@@ -161,14 +161,14 @@
                 let request = new AddVideoEncoderConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddVideoEncoderConfiguration, proxy.EndAddVideoEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddVideoEncoderConfiguration, proxy.EndAddVideoEncoderConfiguration)
                 return ()
             }
 
             member this.RemoveVideoEncoderConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveVideoEncoderConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveVideoEncoderConfiguration, proxy.EndRemoveVideoEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveVideoEncoderConfiguration, proxy.EndRemoveVideoEncoderConfiguration)
                 return ()
             }
 
@@ -176,14 +176,14 @@
                 let request = new AddVideoSourceConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddVideoSourceConfiguration, proxy.EndAddVideoSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddVideoSourceConfiguration, proxy.EndAddVideoSourceConfiguration)
                 return ()
             }
 
             member this.RemoveVideoSourceConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveVideoSourceConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveVideoSourceConfiguration, proxy.EndRemoveVideoSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveVideoSourceConfiguration, proxy.EndRemoveVideoSourceConfiguration)
                 return ()
             }
 
@@ -191,14 +191,14 @@
                 let request = new AddAudioEncoderConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddAudioEncoderConfiguration, proxy.EndAddAudioEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddAudioEncoderConfiguration, proxy.EndAddAudioEncoderConfiguration)
                 return ()
             }
 
             member this.RemoveAudioEncoderConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveAudioEncoderConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveAudioEncoderConfiguration, proxy.EndRemoveAudioEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveAudioEncoderConfiguration, proxy.EndRemoveAudioEncoderConfiguration)
                 return ()
             }
 
@@ -206,14 +206,14 @@
                 let request = new AddAudioSourceConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddAudioSourceConfiguration, proxy.EndAddAudioSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddAudioSourceConfiguration, proxy.EndAddAudioSourceConfiguration)
                 return ()
             }
 
             member this.RemoveAudioSourceConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveAudioSourceConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveAudioSourceConfiguration, proxy.EndRemoveAudioSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveAudioSourceConfiguration, proxy.EndRemoveAudioSourceConfiguration)
                 return ()
             }
 
@@ -221,7 +221,7 @@
                 let request = new AddPTZConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddPTZConfiguration, proxy.EndAddPTZConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddPTZConfiguration, proxy.EndAddPTZConfiguration)
                 return ()
             }
 
@@ -229,7 +229,7 @@
                 if profToken |> IsNull then raise (new ArgumentNullException("profToken"))
                 let request = new RemovePTZConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemovePTZConfiguration, proxy.EndRemovePTZConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemovePTZConfiguration, proxy.EndRemovePTZConfiguration)
                 return ()
             }
 
@@ -237,14 +237,14 @@
                 let request = new AddVideoAnalyticsConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddVideoAnalyticsConfiguration, proxy.EndAddVideoAnalyticsConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddVideoAnalyticsConfiguration, proxy.EndAddVideoAnalyticsConfiguration)
                 return ()
             }
 
             member this.RemoveVideoAnalyticsConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveVideoAnalyticsConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveVideoAnalyticsConfiguration, proxy.EndRemoveVideoAnalyticsConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveVideoAnalyticsConfiguration, proxy.EndRemoveVideoAnalyticsConfiguration)
                 return ()
             }
 
@@ -252,134 +252,134 @@
                 let request = new AddMetadataConfigurationRequest()
                 request.ProfileToken <- profToken
                 request.ConfigurationToken <- cofigToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginAddMetadataConfiguration, proxy.EndAddMetadataConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginAddMetadataConfiguration, proxy.EndAddMetadataConfiguration)
                 return ()
             }
 
             member this.RemoveMetadataConfiguration(profToken:string): Async<unit> = async{
                 let request = new RemoveMetadataConfigurationRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveMetadataConfiguration, proxy.EndRemoveMetadataConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveMetadataConfiguration, proxy.EndRemoveMetadataConfiguration)
                 return ()
             }
 
             member this.GetVideoSourceConfigurations(): Async<VideoSourceConfiguration[]> = async{
                 let request = new GetVideoSourceConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoSourceConfigurations, proxy.EndGetVideoSourceConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoSourceConfigurations, proxy.EndGetVideoSourceConfigurations)
                 return response.Configurations
             }
 
             member this.GetVideoEncoderConfigurations(): Async<VideoEncoderConfiguration[]> = async{
                 let request = new GetVideoEncoderConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoEncoderConfigurations, proxy.EndGetVideoEncoderConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoEncoderConfigurations, proxy.EndGetVideoEncoderConfigurations)
                 return response.Configurations
             }
 
             member this.GetAudioSourceConfigurations(): Async<AudioSourceConfiguration[]> = async{
                 let request = new GetAudioSourceConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioSourceConfigurations, proxy.EndGetAudioSourceConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioSourceConfigurations, proxy.EndGetAudioSourceConfigurations)
                 return response.Configurations
             }
 
             member this.GetAudioEncoderConfigurations(): Async<AudioEncoderConfiguration[]> = async{
                 let request = new GetAudioEncoderConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioEncoderConfigurations, proxy.EndGetAudioEncoderConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioEncoderConfigurations, proxy.EndGetAudioEncoderConfigurations)
                 return response.Configurations
             }
 
             member this.GetVideoAnalyticsConfigurations(): Async<VideoAnalyticsConfiguration[]> = async{
                 let request = new GetVideoAnalyticsConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoAnalyticsConfigurations, proxy.EndGetVideoAnalyticsConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoAnalyticsConfigurations, proxy.EndGetVideoAnalyticsConfigurations)
                 return response.Configurations
             }
 
             member this.GetMetadataConfigurations(): Async<MetadataConfiguration[]> = async{
                 let request = new GetMetadataConfigurationsRequest()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMetadataConfigurations, proxy.EndGetMetadataConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMetadataConfigurations, proxy.EndGetMetadataConfigurations)
                 return response.Configurations
             }
 
             member this.GetVideoSourceConfiguration(token:string): Async<VideoSourceConfiguration> = async{
                 let request = new GetVideoSourceConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoSourceConfiguration, proxy.EndGetVideoSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoSourceConfiguration, proxy.EndGetVideoSourceConfiguration)
                 return response.Configuration
             }
 
             member this.GetVideoEncoderConfiguration(token:string): Async<VideoEncoderConfiguration> = async{
                 let request = new GetVideoEncoderConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoEncoderConfiguration, proxy.EndGetVideoEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoEncoderConfiguration, proxy.EndGetVideoEncoderConfiguration)
                 return response.Configuration
             }
 
             member this.GetAudioSourceConfiguration(token:string): Async<AudioSourceConfiguration> = async{
                 let request = new GetAudioSourceConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioSourceConfiguration, proxy.EndGetAudioSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioSourceConfiguration, proxy.EndGetAudioSourceConfiguration)
                 return response.Configuration
             }
 
             member this.GetAudioEncoderConfiguration(token:string): Async<AudioEncoderConfiguration> = async{
                 let request = new GetAudioEncoderConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioEncoderConfiguration, proxy.EndGetAudioEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioEncoderConfiguration, proxy.EndGetAudioEncoderConfiguration)
                 return response.Configuration
             }
 
             member this.GetVideoAnalyticsConfiguration(token:string): Async<VideoAnalyticsConfiguration> = async{
                 let request = new GetVideoAnalyticsConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoAnalyticsConfiguration, proxy.EndGetVideoAnalyticsConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoAnalyticsConfiguration, proxy.EndGetVideoAnalyticsConfiguration)
                 return response.Configuration
             }
 
             member this.GetMetadataConfiguration(token:string): Async<MetadataConfiguration> = async{
                 let request = new GetMetadataConfigurationRequest()
                 request.ConfigurationToken <- token
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMetadataConfiguration, proxy.EndGetMetadataConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMetadataConfiguration, proxy.EndGetMetadataConfiguration)
                 return response.Configuration
             }
 
             member this.GetCompatibleVideoEncoderConfigurations(profToken:string): Async<VideoEncoderConfiguration[]> = async{
                 let request = new GetCompatibleVideoEncoderConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleVideoEncoderConfigurations, proxy.EndGetCompatibleVideoEncoderConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleVideoEncoderConfigurations, proxy.EndGetCompatibleVideoEncoderConfigurations)
                 return response.Configurations
             }
 
             member this.GetCompatibleVideoSourceConfigurations(profToken:string): Async<VideoSourceConfiguration[]> = async{
                 let request = new GetCompatibleVideoSourceConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleVideoSourceConfigurations, proxy.EndGetCompatibleVideoSourceConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleVideoSourceConfigurations, proxy.EndGetCompatibleVideoSourceConfigurations)
                 return response.Configurations
             }
 
             member this.GetCompatibleAudioEncoderConfigurations(profToken:string): Async<AudioEncoderConfiguration[]> = async{
                 let request = new GetCompatibleAudioEncoderConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleAudioEncoderConfigurations, proxy.EndGetCompatibleAudioEncoderConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleAudioEncoderConfigurations, proxy.EndGetCompatibleAudioEncoderConfigurations)
                 return response.Configurations
             }
 
             member this.GetCompatibleAudioSourceConfigurations(profToken:string): Async<AudioSourceConfiguration[]> = async{
                 let request = new GetCompatibleAudioSourceConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleAudioSourceConfigurations, proxy.EndGetCompatibleAudioSourceConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleAudioSourceConfigurations, proxy.EndGetCompatibleAudioSourceConfigurations)
                 return response.Configurations
             }
 
             member this.GetCompatibleVideoAnalyticsConfigurations(profToken:string): Async<VideoAnalyticsConfiguration[]> = async{
                 let request = new GetCompatibleVideoAnalyticsConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleVideoAnalyticsConfigurations, proxy.EndGetCompatibleVideoAnalyticsConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleVideoAnalyticsConfigurations, proxy.EndGetCompatibleVideoAnalyticsConfigurations)
                 return response.Configurations
             }
 
             member this.GetCompatibleMetadataConfigurations(profToken:string): Async<MetadataConfiguration[]> = async{
                 let request = new GetCompatibleMetadataConfigurationsRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleMetadataConfigurations, proxy.EndGetCompatibleMetadataConfigurations)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleMetadataConfigurations, proxy.EndGetCompatibleMetadataConfigurations)
                 return response.Configurations
             }
 
@@ -387,7 +387,7 @@
                 let request = new SetVideoSourceConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetVideoSourceConfiguration, proxy.EndSetVideoSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetVideoSourceConfiguration, proxy.EndSetVideoSourceConfiguration)
                 return ()
             }
 
@@ -395,7 +395,7 @@
                 let request = new SetVideoEncoderConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetVideoEncoderConfiguration, proxy.EndSetVideoEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetVideoEncoderConfiguration, proxy.EndSetVideoEncoderConfiguration)
                 return ()
             }
 
@@ -403,7 +403,7 @@
                 let request = new SetAudioSourceConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetAudioSourceConfiguration, proxy.EndSetAudioSourceConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetAudioSourceConfiguration, proxy.EndSetAudioSourceConfiguration)
                 return ()
             }
 
@@ -411,7 +411,7 @@
                 let request = new SetAudioEncoderConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetAudioEncoderConfiguration, proxy.EndSetAudioEncoderConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetAudioEncoderConfiguration, proxy.EndSetAudioEncoderConfiguration)
                 return ()
             }
 
@@ -419,7 +419,7 @@
                 let request = new SetVideoAnalyticsConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetVideoAnalyticsConfiguration, proxy.EndSetVideoAnalyticsConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetVideoAnalyticsConfiguration, proxy.EndSetVideoAnalyticsConfiguration)
                 return ()
             }
 
@@ -427,7 +427,7 @@
                 let request = new SetMetadataConfigurationRequest()
                 request.Configuration <- config
                 request.ForcePersistence <- forcePersistence
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetMetadataConfiguration, proxy.EndSetMetadataConfiguration)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetMetadataConfiguration, proxy.EndSetMetadataConfiguration)
                 return ()
             }
 
@@ -435,7 +435,7 @@
                 let request = new GetVideoSourceConfigurationOptionsRequest()
                 request.ConfigurationToken <- configToken
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoSourceConfigurationOptions, proxy.EndGetVideoSourceConfigurationOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoSourceConfigurationOptions, proxy.EndGetVideoSourceConfigurationOptions)
                 return response.Options
             }
 
@@ -443,7 +443,7 @@
                 let request = new GetVideoEncoderConfigurationOptionsRequest()
                 request.ConfigurationToken <- configToken
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetVideoEncoderConfigurationOptions, proxy.EndGetVideoEncoderConfigurationOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetVideoEncoderConfigurationOptions, proxy.EndGetVideoEncoderConfigurationOptions)
                 return response.Options
             }
 
@@ -451,7 +451,7 @@
                 let request = new GetAudioSourceConfigurationOptionsRequest()
                 request.ConfigurationToken <- configToken
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioSourceConfigurationOptions, proxy.EndGetAudioSourceConfigurationOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioSourceConfigurationOptions, proxy.EndGetAudioSourceConfigurationOptions)
                 return response.Options
             }
 
@@ -459,7 +459,7 @@
                 let request = new GetAudioEncoderConfigurationOptionsRequest()
                 request.ConfigurationToken <- configToken
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioEncoderConfigurationOptions, proxy.EndGetAudioEncoderConfigurationOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioEncoderConfigurationOptions, proxy.EndGetAudioEncoderConfigurationOptions)
                 return response.Options
             }
 
@@ -467,35 +467,35 @@
                 let request = new GetMetadataConfigurationOptionsRequest()
                 request.ConfigurationToken <- configToken
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetMetadataConfigurationOptions, proxy.EndGetMetadataConfigurationOptions)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetMetadataConfigurationOptions, proxy.EndGetMetadataConfigurationOptions)
                 return response.Options
             }
 
             member this.GetGuaranteedNumberOfVideoEncoderInstances(vscToken:string): Async<GetGuaranteedNumberOfVideoEncoderInstancesResponse> = async{
                 let request = new GetGuaranteedNumberOfVideoEncoderInstancesRequest()
                 request.ConfigurationToken <- vscToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetGuaranteedNumberOfVideoEncoderInstances, proxy.EndGetGuaranteedNumberOfVideoEncoderInstances)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetGuaranteedNumberOfVideoEncoderInstances, proxy.EndGetGuaranteedNumberOfVideoEncoderInstances)
                 return response
             }
 
             member this.StartMulticastStreaming(profToken:string): Async<unit> = async{
                 let request = new StartMulticastStreamingRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginStartMulticastStreaming, proxy.EndStartMulticastStreaming)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginStartMulticastStreaming, proxy.EndStartMulticastStreaming)
                 return ()
             }
 
             member this.StopMulticastStreaming(profToken:string): Async<unit> = async{
                 let request = new StopMulticastStreamingRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginStopMulticastStreaming, proxy.EndStopMulticastStreaming)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginStopMulticastStreaming, proxy.EndStopMulticastStreaming)
                 return ()
             }
 
             member this.SetSynchronizationPoint(profToken:string): Async<unit> = async{
                 let request = new SetSynchronizationPointRequest()
                 request.ProfileToken <- profToken
-                let! response = Async.FromBeginEnd(request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
                 return ()
             }
 
@@ -503,67 +503,67 @@
             member this.GetServiceCapabilities(): Async<MediaServiceCapabilities> = async{
                 let request = new GetServiceCapabilitiesRequest()
                 request.GetServiceCapabilities <- new GetServiceCapabilities()
-                let! response = Async.FromBeginEnd(request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
+                let! response = CameraCall.Run(proxy, request, proxy.BeginGetServiceCapabilities, proxy.EndGetServiceCapabilities)
                 return response.GetServiceCapabilitiesResponse1.Capabilities
             }
 //            member this.GetAudioOutputs(request:GetAudioOutputsRequest): Async<GetAudioOutputsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioOutputs, proxy.EndGetAudioOutputs)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioOutputs, proxy.EndGetAudioOutputs)
 //                return response
 //            }
 //            member this.AddAudioOutputConfiguration(request:AddAudioOutputConfigurationRequest): Async<AddAudioOutputConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginAddAudioOutputConfiguration, proxy.EndAddAudioOutputConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginAddAudioOutputConfiguration, proxy.EndAddAudioOutputConfiguration)
 //                return response
 //            }
 //            member this.RemoveAudioOutputConfiguration(request:RemoveAudioOutputConfigurationRequest): Async<RemoveAudioOutputConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveAudioOutputConfiguration, proxy.EndRemoveAudioOutputConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveAudioOutputConfiguration, proxy.EndRemoveAudioOutputConfiguration)
 //                return response
 //            }
 //            member this.AddAudioDecoderConfiguration(request:AddAudioDecoderConfigurationRequest): Async<AddAudioDecoderConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginAddAudioDecoderConfiguration, proxy.EndAddAudioDecoderConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginAddAudioDecoderConfiguration, proxy.EndAddAudioDecoderConfiguration)
 //                return response
 //            }
 //            member this.RemoveAudioDecoderConfiguration(request:RemoveAudioDecoderConfigurationRequest): Async<RemoveAudioDecoderConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginRemoveAudioDecoderConfiguration, proxy.EndRemoveAudioDecoderConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginRemoveAudioDecoderConfiguration, proxy.EndRemoveAudioDecoderConfiguration)
 //                return response
 //            }
 //            member this.GetAudioOutputConfigurations(request:GetAudioOutputConfigurationsRequest): Async<GetAudioOutputConfigurationsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioOutputConfigurations, proxy.EndGetAudioOutputConfigurations)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioOutputConfigurations, proxy.EndGetAudioOutputConfigurations)
 //                return response
 //            }
 //            member this.GetAudioDecoderConfigurations(request:GetAudioDecoderConfigurationsRequest): Async<GetAudioDecoderConfigurationsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioDecoderConfigurations, proxy.EndGetAudioDecoderConfigurations)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioDecoderConfigurations, proxy.EndGetAudioDecoderConfigurations)
 //                return response
 //            }
 //            member this.GetAudioOutputConfiguration(request:GetAudioOutputConfigurationRequest): Async<GetAudioOutputConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioOutputConfiguration, proxy.EndGetAudioOutputConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioOutputConfiguration, proxy.EndGetAudioOutputConfiguration)
 //                return response
 //            }
 //            member this.GetAudioDecoderConfiguration(request:GetAudioDecoderConfigurationRequest): Async<GetAudioDecoderConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioDecoderConfiguration, proxy.EndGetAudioDecoderConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioDecoderConfiguration, proxy.EndGetAudioDecoderConfiguration)
 //                return response
 //            }
 //            member this.GetCompatibleAudioOutputConfigurations(request:GetCompatibleAudioOutputConfigurationsRequest): Async<GetCompatibleAudioOutputConfigurationsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleAudioOutputConfigurations, proxy.EndGetCompatibleAudioOutputConfigurations)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleAudioOutputConfigurations, proxy.EndGetCompatibleAudioOutputConfigurations)
 //                return response
 //            }
 //            member this.GetCompatibleAudioDecoderConfigurations(request:GetCompatibleAudioDecoderConfigurationsRequest): Async<GetCompatibleAudioDecoderConfigurationsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetCompatibleAudioDecoderConfigurations, proxy.EndGetCompatibleAudioDecoderConfigurations)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetCompatibleAudioDecoderConfigurations, proxy.EndGetCompatibleAudioDecoderConfigurations)
 //                return response
 //            }
 //            member this.SetAudioOutputConfiguration(request:SetAudioOutputConfigurationRequest): Async<SetAudioOutputConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginSetAudioOutputConfiguration, proxy.EndSetAudioOutputConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginSetAudioOutputConfiguration, proxy.EndSetAudioOutputConfiguration)
 //                return response
 //            }
 //            member this.SetAudioDecoderConfiguration(request:SetAudioDecoderConfigurationRequest): Async<SetAudioDecoderConfigurationResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginSetAudioDecoderConfiguration, proxy.EndSetAudioDecoderConfiguration)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginSetAudioDecoderConfiguration, proxy.EndSetAudioDecoderConfiguration)
 //                return response
 //            }
 //            member this.GetAudioOutputConfigurationOptions(request:GetAudioOutputConfigurationOptionsRequest): Async<GetAudioOutputConfigurationOptionsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioOutputConfigurationOptions, proxy.EndGetAudioOutputConfigurationOptions)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioOutputConfigurationOptions, proxy.EndGetAudioOutputConfigurationOptions)
 //                return response
 //            }
 //            member this.GetAudioDecoderConfigurationOptions(request:GetAudioDecoderConfigurationOptionsRequest): Async<GetAudioDecoderConfigurationOptionsResponse> = async{
-//                let! response = Async.FromBeginEnd(request, proxy.BeginGetAudioDecoderConfigurationOptions, proxy.EndGetAudioDecoderConfigurationOptions)
+//                let! response = CameraCall.Run(proxy, request, proxy.BeginGetAudioDecoderConfigurationOptions, proxy.EndGetAudioDecoderConfigurationOptions)
 //                return response
 //            }
         end
