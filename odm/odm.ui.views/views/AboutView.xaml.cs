@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reactive.Concurrency;
+using System.Reflection;
 using System.Reactive.Disposables;
 using System.Windows;
 using System.Windows.Controls;
@@ -43,12 +44,8 @@ namespace odm.ui.activities {
 			InitializeComponent();
 
 			closeButton.CreateBinding(Button.ContentProperty, buttons, x => x.close);
-			groupBox1.CreateBinding(GroupBox.HeaderProperty, strings, x => x.contactInfo);
 			commonCaption.CreateBinding(TextBlock.TextProperty, strings, x => x.aboutCommon);
-			russCaption.CreateBinding(TextBlock.TextProperty, strings, x => x.aboutRus);
-			belarusCaption.CreateBinding(TextBlock.TextProperty, strings, x => x.aboutBelarus);
-			russCaptionPhone.CreateBinding(TextBlock.TextProperty, strings, x => x.aboutRusPhone);
-			belarusCaptionPhone.CreateBinding(TextBlock.TextProperty, strings, x => x.aboutBelarusPhone);
+			versionText.Text = VersionText(Assembly.GetEntryAssembly() ?? typeof(AboutView).Assembly);
 			this.CreateBinding(NavigationContext.TitleProperty, Titles, x => x.about);
 
 			closeButton.Command = new DelegateCommand(
@@ -56,6 +53,14 @@ namespace odm.ui.activities {
 				() => true
 			);
 
+		}
+
+		/// <summary>The version of the app, and the commit that it was built from if that is known.</summary>
+		public static string VersionText(Assembly app) {
+			var version = app.GetName().Version;
+			var info = app.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+			var commit = info == null ? -1 : info.InformationalVersion.IndexOf('+');
+			return "Version " + version.ToString(3) + (commit < 0 ? "" : " (" + info.InformationalVersion.Substring(commit + 1) + ")");
 		}
 
 		private void HandleRequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e) {
