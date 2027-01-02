@@ -9,7 +9,13 @@
     <BuildDir>$(MSBuildThisFileDirectory)..\build</BuildDir>
     <DefineConstants>ProductVersion=$(ProductVersion);BuildDir=$(BuildDir)</DefineConstants>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
-    <!-- the installed shortcut and files are for everyone, so these checks don't apply -->
-    <SuppressIces>ICE61</SuppressIces>
+    <!-- ICE43 and ICE57 take the desktop and Start menu for one user's; this installer is always for everyone.
+         ICE61: installing the same version again is allowed. -->
+    <SuppressIces>ICE43;ICE57;ICE61</SuppressIces>
   </PropertyGroup>
+  <!-- config holds logins and must never be packed. The exclusion in Package.wxs needs the folder to be there:
+       without it WiX leaves out every file with only a warning. -->
+  <Target Name="ConfigFolder" BeforeTargets="BeforeBuild;CoreCompile">
+    <MakeDir Directories="$(BuildDir)\config" />
+  </Target>
 </Project>
