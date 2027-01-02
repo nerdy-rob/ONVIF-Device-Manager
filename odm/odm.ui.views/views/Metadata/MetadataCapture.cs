@@ -72,7 +72,7 @@ namespace odm.ui.views {
 			Directory.CreateDirectory(directory);
 			var start = name + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
 			for (var i = 1; ; ++i) {
-				var path = Path.Combine(directory, start + (i == 1 ? "" : "-" + i) + ".jsonl");
+				var path = Path.GetFullPath(Path.Combine(directory, start + (i == 1 ? "" : "-" + i) + ".jsonl"));
 				if (File.Exists(path)) {
 					continue;
 				}
