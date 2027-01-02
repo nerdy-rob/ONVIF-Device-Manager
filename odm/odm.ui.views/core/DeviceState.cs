@@ -106,7 +106,8 @@ namespace odm.ui.core
             //some devices send the reason only as text
             var text = err.Message ?? "";
             return text.IndexOf("not authorized", StringComparison.OrdinalIgnoreCase) >= 0
-                || text.IndexOf("unauthorized", StringComparison.OrdinalIgnoreCase) >= 0;
+                || text.IndexOf("unauthorized", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("token could not be authenticated", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         /// <summary>The state to show after trying another login: a refusal explains more than a later failure.</summary>

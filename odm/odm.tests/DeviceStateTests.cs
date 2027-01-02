@@ -23,6 +23,12 @@ namespace odm.tests
         }
 
         [TestMethod]
+        public void RefusedSecurityToken_IsLoginRefused_WithoutACode()
+        {
+            Assert.AreEqual(DeviceState.LoginRefused, DeviceStates.ForError(new FaultException("The security token could not be authenticated or authorized.")));
+        }
+
+        [TestMethod]
         public void RefusalInsideAnotherError_IsLoginRefused()
         {
             var err = new AggregateException(new InvalidOperationException("outer", new MessageSecurityException("401")));
