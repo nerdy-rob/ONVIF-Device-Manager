@@ -5,7 +5,7 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, Sy
 $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]; $CT = [System.Windows.Automation.ControlType]
 New-Item -ItemType Directory -Force shots | Out-Null
 $app = (Resolve-Path build).Path; $out = (Resolve-Path shots).Path
-$ip = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+$u = New-Object Net.Sockets.UdpClient '8.8.8.8', 53; $ip = $u.Client.LocalEndPoint.Address.ToString(); $u.Close()  # (sends nothing)
 Get-NetFirewallProfile | Set-NetFirewallProfile -Enabled False
 
 # the app's own log, with what goes wrong in its bindings; printed if a check fails
