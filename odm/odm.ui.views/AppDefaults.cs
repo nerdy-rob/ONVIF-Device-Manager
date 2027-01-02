@@ -11,20 +11,9 @@ using utils;
 namespace odm.ui {
 	public class AppDefaults {
 
-		static protected string SystemFolder {
-			get {
-				return "Synesis";
-			}
-		}
-		static protected string AppDataFolder {
-			get {
-				return "OnvifLens";
-			}
-		}
 		static public string SystemFolderPath {
 			get {
-				//string path = Environment.GetEnvironmentVariable("USERPROFILE") + @"\" + SystemFolder + @"\";
-				string path = AppDomain.CurrentDomain.BaseDirectory + @"\";// +SystemFolder + @"\";
+				string path = AppDomain.CurrentDomain.BaseDirectory + @"\";
 				if (!Directory.Exists(path))
 					Directory.CreateDirectory(path);
 				return path;
@@ -32,7 +21,7 @@ namespace odm.ui {
 		}
 		static public string AppDataPath {
 			get {
-				string path = SystemFolderPath;// +AppDataFolder + @"\";
+				string path = SystemFolderPath;
 				if (!Directory.Exists(path))
 					Directory.CreateDirectory(path);
 				return path;
