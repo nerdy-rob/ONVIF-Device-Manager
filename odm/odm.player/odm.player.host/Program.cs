@@ -47,8 +47,7 @@ namespace odm.hosting {
 
 			public void Run(PlayerTask task) {
 				new Thread(Listen) { IsBackground = true, Name = "app link" }.Start();
-				var live555 = new Live555(task.videoBuffer, task.wantsMetadata ? this : null);
-				live555.Play(task.mediaStreamInfo, this);
+				NativePlayer.Play(task, this, task.wantsMetadata ? this : null);
 			}
 
 			void Listen() {

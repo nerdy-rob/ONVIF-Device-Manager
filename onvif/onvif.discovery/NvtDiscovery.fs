@@ -7,12 +7,7 @@
     open System.Net.NetworkInformation
     open System.Net.Sockets
     open System.IO
-    open System.Reflection
     open System.ServiceModel
-    open System.ServiceModel.Channels
-    open System.ServiceModel.Description
-    open System.ServiceModel.Discovery
-    open System.ServiceModel.Dispatcher
     open System.Text
     open System.Threading
     open System.Reactive.Concurrency
@@ -25,135 +20,6 @@
     open onvif
     open utils
     open utils.fsharp
-
-    type ObserverState = 
-        | Subscribed
-        | Completed
-        | Disposed
-
-    type WsDiscoveredEndpoint(metadata:EndpointDiscoveryMetadata, messageSequence:DiscoveryMessageSequence) = class
-        member this.metadata = metadata
-        member this.messageSequence = messageSequence
-    end
-    type WsDiscoveryObservable(factory:Func<DiscoveryClient>) = class
-        do if factory |> IsNull then raise <| new ArgumentNullException("factory")
-        new (discoveryEndpoint:DiscoveryEndpoint) = 
-            if discoveryEndpoint |> IsNull then raise <| new ArgumentNullException("discoveryEndpoint")
-            WsDiscoveryObservable(fun()->new DiscoveryClient(discoveryEndpoint))
-        
-        member this.Find(findCriteria:FindCriteria):IObservable<WsDiscoveredEndpoint> =
-            Observable.Create(fun (observer:IObserver<WsDiscoveredEndpoint>) ->
-                let dc = factory.Invoke()
-                let completed = ref false
-                let sync = new Object()
-                let dic = new HashSet<string>();
-                let disp = new CompositeDisposable()
-                let complete() = 
-                    completed := true
-                    dic.Clear()
-                    dc.Close()
-                    disp.Dispose()
-
-                dc.FindCompleted.Subscribe(fun (e:FindCompletedEventArgs) -> 
-                    lock dic (fun()->
-                        if not !completed then
-                            complete()
-                            if e.Error |> NotNull then
-                                try
-                                    observer.OnError(e.Error) 
-                                with err-> 
-                                    //swallow error
-                                    dbg.Error(err)
-                            else
-                                try
-                                    observer.OnCompleted() 
-                                with err-> 
-                                    //swallow error
-                                    dbg.Error(err)
-                    )
-                ) |> disp.Add
-
-                dc.FindProgressChanged.Subscribe(fun (e:FindProgressChangedEventArgs) ->
-                    lock dic (fun()->
-                        if not !completed then
-                            if (dic.Add(e.EndpointDiscoveryMetadata.Address.Uri.OriginalString)) then
-                                let ep = new WsDiscoveredEndpoint(e.EndpointDiscoveryMetadata, e.MessageSequence)
-                                try 
-                                    observer.OnNext(ep) 
-                                with err->
-                                    //swallow error 
-                                    dbg.Error(err)
-                    )
-                ) |> disp.Add
-                using (new OperationContextScope(dc.InnerChannel)) (fun _ ->
-                    OperationContext.Current.OutgoingMessageHeaders.MessageId <- new UniqueId(sprintf "uuid:%s" (Guid.NewGuid().ToString()))
-                    dc.FindAsync(findCriteria, sync)
-                )
-                
-                Disposable.Create(fun () ->
-                    lock dic (fun () ->
-                        if not !completed then
-                            dc.CancelAsync(sync)
-                            complete()
-                    )
-                )
-            )
-        
-        
-        member d.Resolve(resolveCriteria: ResolveCriteria): IObservable<EndpointDiscoveryMetadata> = 
-            Observable.Create(fun (observer:IObserver<EndpointDiscoveryMetadata>) ->
-                let dc = factory.Invoke()
-                let completed = ref false
-                let sync = new Object()
-                let dic = new HashSet<string>();
-                let disp = new CompositeDisposable()
-                let complete() = 
-                    completed := true
-                    dic.Clear()
-                    dc.Close()
-                    disp.Dispose()
-                dc.ResolveCompleted.Subscribe(fun (e:ResolveCompletedEventArgs) ->
-                    lock dic (fun()->
-                        if not !completed then
-                            complete()
-                            if e.Error |> NotNull then
-                                try 
-                                    observer.OnError(e.Error) 
-                                with err->
-                                    //swallow error 
-                                    dbg.Error(err)
-                            else
-                                if NotNull(e.Result) && NotNull(e.Result.EndpointDiscoveryMetadata) then
-                                    try 
-                                        observer.OnNext(e.Result.EndpointDiscoveryMetadata) 
-                                    with err->
-                                        //swallow error 
-                                        dbg.Error(err)
-                                    try 
-                                        observer.OnCompleted() 
-                                    with err->
-                                        //swallow error 
-                                        dbg.Error(err)
-                                else
-                                    try 
-                                        observer.OnError(new TimeoutException()) 
-                                    with err->
-                                        //swallow error 
-                                        dbg.Error(err)
-                    )
-                ) |> disp.Add
-                
-                dc.ResolveAsync(resolveCriteria, sync)
-                
-                Disposable.Create(fun () ->
-                    lock dic (fun () ->
-                        if not !completed then
-                            dc.CancelAsync(sync)
-                            complete()
-                    )
-                )
-            )
-    end
 
     type NvtIdentity(endpointReference:String, uris:Uri[], scopes:Uri[]) = class
         member d.uris = uris
@@ -246,7 +112,7 @@
         val mutable msgSeq: DiscoveryMessageSequence
     end
         
-    /// A camera's answer to the unicast probe: what discovery needs to list it.
+    /// A camera's answer to a probe, or its announcement: what discovery needs to list it.
     [<AllowNullLiteral>]
     type UnicastProbeAnswer(metadata:EndpointDiscoveryMetadata, sequence:DiscoveryMessageSequence) = class
         member this.metadata = metadata
@@ -259,31 +125,23 @@
     /// the answers to it like multicast ones. Parse is public for unit testing.
     type UnicastProbe() = class
         static let generated = new DiscoveryMessageSequenceGenerator()
-        // (DiscoveryMessageSequence has no public constructor: the internal one that takes the
-        // device's InstanceId, SequenceId and MessageNumber)
-        static let sequenceConstructor =
-            typeof<DiscoveryMessageSequence>.GetConstructor(
-                BindingFlags.NonPublic ||| BindingFlags.Instance, null,
-                [| typeof<int64>; typeof<Uri>; typeof<int64> |], null)
-        static let mutable sequenceWarned = false
-        // (logged once: without the device's own AppSequence its Bye can't be matched)
-        static let warnSequence (what:string) =
-            if not sequenceWarned then
-                sequenceWarned <- true
-                dbg.Info("unicast discovery: " + what + "; using a generated AppSequence")
-
-        static member ProbeMessage(messageId:string) =
+        /// types: what to look for, as in the Types of a Probe
+        static member ProbeMessage(messageId:string, types:string) =
             String.Concat(
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
                 "<e:Envelope xmlns:e=\"http://www.w3.org/2003/05/soap-envelope\" ",
                 "xmlns:w=\"http://schemas.xmlsoap.org/ws/2004/08/addressing\" ",
                 "xmlns:d=\"http://schemas.xmlsoap.org/ws/2005/04/discovery\" ",
-                "xmlns:dn=\"http://www.onvif.org/ver10/network/wsdl\">",
-                "<e:Header><w:MessageID>", messageId, "</w:MessageID>",
+                "xmlns:dn=\"http://www.onvif.org/ver10/network/wsdl\" ",
+                "xmlns:tds=\"http://www.onvif.org/ver10/device/wsdl\">",
+                "<e:Header><w:MessageID>" + messageId + "</w:MessageID>",
+                "<w:ReplyTo><w:Address>http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous</w:Address></w:ReplyTo>",
                 "<w:To e:mustUnderstand=\"true\">urn:schemas-xmlsoap-org:ws:2005:04:discovery</w:To>",
                 "<w:Action e:mustUnderstand=\"true\">http://schemas.xmlsoap.org/ws/2005/04/discovery/Probe</w:Action>",
-                "</e:Header><e:Body><d:Probe><d:Types>dn:NetworkVideoTransmitter</d:Types></d:Probe></e:Body></e:Envelope>"
+                "</e:Header><e:Body><d:Probe><d:Types>" + types + "</d:Types></d:Probe></e:Body></e:Envelope>"
             )
+
+        static member ProbeMessage(messageId:string) = UnicastProbe.ProbeMessage(messageId, "dn:NetworkVideoTransmitter")
 
         /// The device's own AppSequence (from the WS-Discovery header), so that its later Bye can
         /// be compared with it; a generated one when the answer has none.
@@ -294,23 +152,24 @@
             let okNumber, number = parse messageNumber
             if not (okInstance && okNumber) then
                 generated.Next()
-            elif IsNull(sequenceConstructor) then
-                warnSequence "DiscoveryMessageSequence's internal constructor wasn't found"
-                generated.Next()
             else
                 let okSequence, sequence =
                     if String.IsNullOrWhiteSpace(sequenceId) then false, null
                     else Uri.TryCreate(sequenceId.Trim(), UriKind.Absolute)
-                try
-                    sequenceConstructor.Invoke([| box (int64 instance); box (if okSequence then sequence else null); box (int64 number) |]) :?> DiscoveryMessageSequence
-                with err ->
-                    warnSequence ("DiscoveryMessageSequence's internal constructor failed: " + err.Message)
-                    generated.Next()
+                new DiscoveryMessageSequence(int64 instance, (if okSequence then sequence else null), int64 number)
 
         /// The answer in a datagram, if it is a ProbeMatch answering our probe (probeMessageId,
         /// "uuid:..."); null if not: not XML, XML with a DTD (never processed - datagrams come from
         /// any host on the network), an answer to another probe, or no endpoint and addresses.
         static member Parse(text:string, probeMessageId:string) : UnicastProbeAnswer =
+            UnicastProbe.Read(text, "ProbeMatch", probeMessageId)
+
+        /// The Hello or Bye (kind) in a datagram, with the same care; null if it is something else.
+        /// A Bye has no addresses; a Hello without them is of no use.
+        static member ParseAnnouncement(text:string, kind:string) : UnicastProbeAnswer =
+            UnicastProbe.Read(text, kind, null)
+
+        static member private Read(text:string, kind:string, probeMessageId:string) : UnicastProbeAnswer =
             try
                 let settings = new XmlReaderSettings(DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null)
                 use reader = XmlReader.Create(new StringReader(text), settings)
@@ -324,25 +183,25 @@
                     | n -> n.InnerText
                 let header = "/*[local-name()='Envelope']/*[local-name()='Header']/*[local-name()='"
                 let relatesTo = value (header + "RelatesTo']")
-                let matchPath = "//*[local-name()='ProbeMatch']/*[local-name()='"
+                let matchPath = "//*[local-name()='" + kind + "']/*[local-name()='"
                 let address = value (matchPath + "EndpointReference']/*[local-name()='Address']")
                 let xaddrs = value (matchPath + "XAddrs']")
                 let scopes = value (matchPath + "Scopes']")
                 let split (s:string) = s.Split([|' '; '\t'; '\r'; '\n'|], StringSplitOptions.RemoveEmptyEntries)
-                if IsNull(relatesTo) || relatesTo.Trim() <> probeMessageId ||
-                   String.IsNullOrWhiteSpace(address) || String.IsNullOrWhiteSpace(xaddrs) then
+                let isAnswer = IsNull(probeMessageId) || (NotNull(relatesTo) && relatesTo.Trim() = probeMessageId)
+                if not isAnswer || String.IsNullOrWhiteSpace(address) || (String.IsNullOrWhiteSpace(xaddrs) && kind <> "Bye") then
                     null
                 else
                     let meta = new EndpointDiscoveryMetadata()
                     meta.Address <- new EndpointAddress(address.Trim())
-                    for x in split xaddrs do
+                    for x in split (if IsNull(xaddrs) then "" else xaddrs) do
                         let ok, uri = Uri.TryCreate(x, UriKind.Absolute)
                         if ok then meta.ListenUris.Add(uri)
                     if NotNull(scopes) then
                         for x in split scopes do
                             let ok, uri = Uri.TryCreate(x, UriKind.Absolute)
                             if ok then meta.Scopes.Add(uri)
-                    if meta.ListenUris.Count = 0 then
+                    if meta.ListenUris.Count = 0 && kind <> "Bye" then
                         null
                     else
                         let attribute (name:string) : string =
@@ -424,6 +283,123 @@
                 with err ->
                     dbg.Error(err)
                     socket.Close()
+            Disposable.Create(fun () -> cancel.Cancel())
+    end
+
+    /// WS-Discovery by multicast (2005/04, as ONVIF uses it), over IPv4 and IPv6 on every network adapter.
+    type MulticastDiscovery() = class
+        static let port = 3702
+        static let groupV4 = System.Net.IPAddress.Parse("239.255.255.250")
+        static let groupV6 = System.Net.IPAddress.Parse("ff02::c")
+
+        static let adapters() =
+            System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            |> Array.filter (fun ni -> ni.OperationalStatus = OperationalStatus.Up && ni.SupportsMulticast)
+
+        /// the PC's own addresses to send from: each IPv4 one, and one IPv6 one (the link-local) for each adapter
+        static let senders() =
+            [ for ni in adapters() do
+                let addresses = [ for ua in ni.GetIPProperties().UnicastAddresses -> ua.Address ]
+                yield! addresses |> List.filter (fun a -> a.AddressFamily = AddressFamily.InterNetwork)
+                let v6 = addresses |> List.filter (fun a -> a.AddressFamily = AddressFamily.InterNetworkV6)
+                match v6 |> List.tryFind (fun a -> a.IsIPv6LinkLocal), v6 with
+                | Some a, _ -> yield a
+                | None, a :: _ -> yield a
+                | _ -> () ]
+
+        static let index (ni:System.Net.NetworkInformation.NetworkInterface) (v6:bool) =
+            try
+                let p = ni.GetIPProperties()
+                if v6 then p.GetIPv6Properties().Index else p.GetIPv4Properties().Index
+            with _ -> -1 // (the adapter doesn't do this protocol)
+
+        static let receive (socket:Socket) (buffer:byte[]) =
+            // (an error here is about one datagram, such as one that is too long)
+            try Encoding.UTF8.GetString(buffer, 0, socket.Receive(buffer)) with :? SocketException -> ""
+
+        static let run (name:string) (work:unit->unit) =
+            let thread = new Thread((fun () -> try work() with err -> dbg.Error(err)), IsBackground = true, Name = name)
+            thread.Start()
+
+        /// Sends a probe, three times in the first second since datagrams get lost, and hands each
+        /// answer to found until duration is up. An answer to each sending is an answer more: the
+        /// caller sorts out the ones it knows.
+        static member Probe(types:string, duration:TimeSpan, found:EndpointDiscoveryMetadata * DiscoveryMessageSequence -> unit):IDisposable =
+            let cancel = new CancellationTokenSource()
+            let probeId = "uuid:" + Guid.NewGuid().ToString()
+            let message = Encoding.UTF8.GetBytes(UnicastProbe.ProbeMessage(probeId, types))
+            for local in senders() do
+                try
+                    let socket = new Socket(local.AddressFamily, SocketType.Dgram, ProtocolType.Udp)
+                    try
+                        let target =
+                            if local.AddressFamily = AddressFamily.InterNetworkV6 then
+                                socket.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.MulticastInterface, int local.ScopeId)
+                                new IPEndPoint(new System.Net.IPAddress(groupV6.GetAddressBytes(), local.ScopeId), port)
+                            else
+                                socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastInterface, local.GetAddressBytes())
+                                new IPEndPoint(groupV4, port)
+                        socket.Bind(new IPEndPoint(local, 0))
+                        socket.ReceiveBufferSize <- 256 * 1024
+                        run "discovery probe" (fun () ->
+                            use socket = socket
+                            let started = DateTime.UtcNow
+                            let buffer = Array.zeroCreate<byte> 65536
+                            let mutable sendings = [0.0; 0.3; 1.0]
+                            while not cancel.IsCancellationRequested && DateTime.UtcNow - started < duration do
+                                match sendings with
+                                | at :: rest when (DateTime.UtcNow - started).TotalSeconds >= at ->
+                                    sendings <- rest
+                                    // (an adapter without a network refuses it)
+                                    try socket.SendTo(message, target) |> ignore with :? SocketException -> ()
+                                | _ -> ()
+                                if socket.Poll(100000, SelectMode.SelectRead) then
+                                    match UnicastProbe.Parse(receive socket buffer, probeId) with
+                                    | null -> ()
+                                    | answer -> found(answer.metadata, answer.sequence))
+                    with _ ->
+                        socket.Dispose()
+                        reraise()
+                with err ->
+                    // the other addresses are still probed
+                    log.WriteInfo(sprintf "no discovery from %O: %s" local err.Message)
+            Disposable.Create(fun () -> cancel.Cancel())
+
+        /// Listens for the cameras that say they are there (Hello) or leave (Bye).
+        static member Listen(hello:EndpointDiscoveryMetadata * DiscoveryMessageSequence -> unit, bye:EndpointDiscoveryMetadata * DiscoveryMessageSequence -> unit):IDisposable =
+            let cancel = new CancellationTokenSource()
+            let listen (v6:bool) =
+                try
+                    let socket = new Socket((if v6 then AddressFamily.InterNetworkV6 else AddressFamily.InterNetwork), SocketType.Dgram, ProtocolType.Udp)
+                    try
+                        // Windows itself listens on this port too
+                        socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true)
+                        socket.Bind(new IPEndPoint((if v6 then System.Net.IPAddress.IPv6Any else System.Net.IPAddress.Any), port))
+                        for ni in adapters() do
+                            let i = index ni v6
+                            if i >= 0 then
+                                try
+                                    if v6 then socket.SetSocketOption(SocketOptionLevel.IPv6, SocketOptionName.AddMembership, new IPv6MulticastOption(groupV6, int64 i))
+                                    else socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.AddMembership, new MulticastOption(groupV4, i))
+                                with err -> log.WriteInfo(sprintf "no announcements on %s: %s" ni.Name err.Message)
+                        run "discovery announcements" (fun () ->
+                            use socket = socket
+                            let buffer = Array.zeroCreate<byte> 65536
+                            while not cancel.IsCancellationRequested do
+                                if socket.Poll(250000, SelectMode.SelectRead) then
+                                    let text = receive socket buffer
+                                    for (kind, handler) in ["Hello", hello; "Bye", bye] do
+                                        if text.Contains(kind) then
+                                            match UnicastProbe.ParseAnnouncement(text, kind) with
+                                            | null -> ()
+                                            | a -> handler(a.metadata, a.sequence))
+                    with _ ->
+                        socket.Dispose()
+                        reraise()
+                with err ->
+                    log.WriteError(sprintf "no announcements of cameras over IPv%d: %s" (if v6 then 6 else 4) err.Message)
+            listen false
+            listen true
             Disposable.Create(fun () -> cancel.Cancel())
     end
 
@@ -532,58 +508,10 @@
         let subscribe = 
             let subscriber_cnt = ref 0
             let gate = new obj();
-            let announcement_srv = new AnnouncementService()
-            //let announcement_ep = new UdpAnnouncementEndpoint(DiscoveryVersion.WSDiscoveryApril2005)
-
-            //hello handler
-            announcement_srv.OnlineAnnouncementReceived.AddHandler(fun obj args ->
-                let ep_meta = args.EndpointDiscoveryMetadata
-                let msg_seq = args.MessageSequence
-                //let nvt_xqn = new XmlQualifiedName("NetworkVideoTransmitter", @"http://www.onvif.org/ver10/network/wsdl")
-                //if ep_meta.ContractTypeNames.Contains(nvt_xqn) then 
-                process_online(ep_meta, msg_seq)
-            )
-            //bye handler
-            announcement_srv.OfflineAnnouncementReceived.AddHandler(fun obj args ->
-                let ep_meta = args.EndpointDiscoveryMetadata
-                let msg_seq = args.MessageSequence
-                process_offline(ep_meta, msg_seq)
-            )
             let srv_disp = new SerialDisposable()
             let start_srv() = 
                 srv_disp.Disposable <- null
-                let host = new ServiceHost(announcement_srv)
-//                let d = host.UnknownMessageReceived.Subscribe(fun args -> 
-//                    failwith "not implemented"
-//                )
-                let open_host() = Async.FromBeginEnd(host.BeginOpen, host.EndOpen)
-                let close_host() = async{
-                    do! Async.SwitchToThreadPool()
-                    do! Async.FromBeginEnd(host.BeginClose, host.EndClose)
-                }
-                let announcementEp = 
-                    let ep = new UdpAnnouncementEndpoint(DiscoveryVersion.WSDiscoveryApril2005)
-                    //BUGFIX: wcf sends multicasts faults, in case if it didn't uderstand received discovery message
-                    match ep.Binding with
-                    | :? CustomBinding as binding -> 
-                        binding.Elements.Insert(0, new MulticastCapabilitiesBindingElement(true))
-                    | _ ->
-                        log.WriteError("binding of UdpAnnouncementEndpoint is not of type CustomBinding, fix for multicast udp storm will not be applied")
-                        dbg.Break()
-                    ep
-                host.AddServiceEndpoint(announcementEp)
-                //let property = announcement_Ep.Binding.GetProperty<IBindingMulticastCapabilities>(new BindingParameterCollection());
-                //var binding = new CustomBinding();
-                //binding.Elements.Add(new MulticastCapabilitiesBindingElement(true));
-                //binding.Elements.AddRange(announcementEp.Binding.CreateBindingElements().ToArray());
-                //host.AddServiceEndpoint(typeof(IAnnouncementContractApril2005), binding, Ipv4MulticastAddress);
-                //host.Description.Behaviors.Add(new SrvBeh());
-
-                //host.Open()
-                open_host() |> Async.StartImmediate
-                srv_disp.Disposable <- Disposable.Create(fun ()->
-                   close_host() |> Async.StartImmediate
-                )
+                srv_disp.Disposable <- MulticastDiscovery.Listen(process_online, process_offline)
             
             let stop_srv() = 
                 srv_disp.Disposable <- null
@@ -634,33 +562,10 @@
 
             member o.Discover(duration:TimeSpan):IDisposable = 
                 //let discovery_duration = duration;
-                let discoveryEp = 
-                    let ep = new UdpDiscoveryEndpoint(DiscoveryVersion.WSDiscoveryApril2005)
-                    //BUGFIX: wcf sends multicasts faults, in case if it didn't uderstand received discovery message
-                    match ep.Binding with
-                    | :? CustomBinding as binding -> 
-                        binding.Elements.Insert(0, new MulticastCapabilitiesBindingElement(true))
-                    | _ ->
-                        log.WriteError("binding of UdpAnnouncementEndpoint is not of type CustomBinding, fix for multicast udp storm will not be applied")
-                        dbg.Break()
-                    ep
-
-                //ep.MaxResponseDelay <- duration
-                //ep.TransportSettings.TimeToLive <- 64 //HACK: workaround for VPN
-                let disc = new WsDiscoveryObservable(discoveryEp)
-                let probe t =
-                    let fc = new FindCriteria()
-                    fc.ContractTypeNames.Add(t)
-                    fc.Duration <- TimeSpan.MaxValue
-                    fc.MaxResults <- Int32.MaxValue
-                    disc.Find(fc).Timeout(duration, Observable.Empty<WsDiscoveredEndpoint>()).Subscribe(
-                        (fun (ep:WsDiscoveredEndpoint)->process_online(ep.metadata, ep.messageSequence)),
-                        (fun (err:exn)->dbg.Error(err)),
-                        (fun ()->())
-                    )
+                let probe types = MulticastDiscovery.Probe(types, duration, process_online)
                 let disp = [|
-                    yield probe(new XmlQualifiedName("NetworkVideoTransmitter", @"http://www.onvif.org/ver10/network/wsdl"))
-                    yield probe(new XmlQualifiedName("Device", @"http://www.onvif.org/ver10/device/wsdl"))
+                    yield probe "dn:NetworkVideoTransmitter"
+                    yield probe "tds:Device"
                     yield UnicastProbe.Sweep(duration, process_online)
                 |]
                 upcast new CompositeDisposable(disp)

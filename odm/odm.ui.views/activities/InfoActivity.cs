@@ -1,4 +1,5 @@
 ﻿using System;
+using utils;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -29,14 +30,14 @@ namespace odm.ui.activities {
         public InfoActivity(IUnityContainer container, string message) {
 			this.container = container;
 			this.presenter = container.Resolve<IViewPresenter>();
-			this.scheduler = new DispatcherScheduler(Application.Current.Dispatcher);
+			this.scheduler = Application.Current.Dispatcher.AsScheduler();
 			this.message = message;
 		}
 
 		public static FSharpAsync<Unit> Show(IUnityContainer container, string text) {
 			return Apm.Defer(() => {
 				return new InfoActivity(container, text).Run();
-			}, new DispatcherScheduler(Application.Current.Dispatcher));
+			}, Application.Current.Dispatcher.AsScheduler());
         }
 		public FSharpAsync<Unit> Run() {
 			return Apm.Create<Unit>((success, error) => {

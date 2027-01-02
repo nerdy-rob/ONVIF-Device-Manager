@@ -1,10 +1,8 @@
 using System;
 using System.Net;
-using System.Runtime.CompilerServices;
+using System.Net.Http;
 using System.ServiceModel;
-using System.ServiceModel.Channels;
 using System.ServiceModel.Security;
-using System.Xml;
 
 namespace odm.ui.core
 {
@@ -26,7 +24,7 @@ namespace odm.ui.core
         {
             for (var err = error; err != null; err = err.InnerException)
             {
-                if (IsLoginRefusal(err) || IsLoginRefusal(CorrectError(err)))
+                if (IsLoginRefusal(err))
                     return DeviceState.LoginRefused;
             }
             for (var err = error; err != null; err = err.InnerException)
@@ -37,52 +35,12 @@ namespace odm.ui.core
             return DeviceState.Failed;
         }
 
-        /// <summary>
-        /// Some devices send a SOAP fault with an HTTP error status, which WCF reports as a
-        /// ProtocolException. This returns the fault that the device sent.
-        /// </summary>
-        public static Exception CorrectError(Exception error) {
-            //the response can be read only once
-            return error == null ? null : corrected.GetValue(error, ReadFault);
-        }
-        static readonly ConditionalWeakTable<Exception, Exception> corrected = new ConditionalWeakTable<Exception, Exception>();
-
-        static Exception ReadFault(Exception error) {
-            //a busy device can say more in its answer too
-            if (!(error is ProtocolException || error is ServerTooBusyException)) {
-                return error;
-            }
-            var webException = error.InnerException as WebException;
-            if (webException == null) {
-                return error;
-            }
-            var response = webException.Response as HttpWebResponse;
-            if (response == null) {
-                return error;
-            }
-            try {
-                using (var stream = response.GetResponseStream()) {
-                    using (var xmlReader = XmlReader.Create(stream)) {
-                        var msg = Message.CreateMessage(xmlReader, int.MaxValue, MessageVersion.Soap12WSAddressing10);
-                        if (msg.IsFault) {
-                            var fault = MessageFault.CreateFault(msg, Int16.MaxValue);
-                            return new FaultException(fault);
-                        }
-                    }
-                }
-            } catch {
-                return error;
-            }
-
-            return error;
-        }
-
         /// <summary>The error's own words, on one line and not too long.</summary>
         public static string Detail(Exception error)
         {
             while (error is AggregateException && error.InnerException != null)
                 error = error.InnerException;
-            var text = string.Join(" ", (CorrectError(error).Message ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            var text = string.Join(" ", (error.Message ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
             return text.Length > 200 ? text.Substring(0, 200) + "\u2026" : text;
         }
 
@@ -99,9 +57,8 @@ namespace odm.ui.core
             }
             if (err is MessageSecurityException)
                 return true;
-            var web = err as WebException;
-            var response = web == null ? null : web.Response as HttpWebResponse;
-            if (response != null && (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden))
+            var http = err as HttpRequestException;
+            if (http != null && (http.StatusCode == HttpStatusCode.Unauthorized || http.StatusCode == HttpStatusCode.Forbidden))
                 return true;
             //some devices send the reason only as text
             var text = err.Message ?? "";

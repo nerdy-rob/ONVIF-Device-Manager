@@ -541,7 +541,7 @@ namespace odm.ui.activities {
 			if ((object)tzm.posixTz != null) {
 				return tzm.posixTz.GetLogicalHashCode();
 			}
-			return HashCode.Get(tzm.originalString);
+			return utils.HashCode.Get(tzm.originalString);
 		}
 		public int GetLogicalHashCode() {
 			return GetLogicalHashCode(this);
@@ -560,7 +560,7 @@ namespace odm.ui.activities {
 			if ((object)posixTz != null) {
 				return posixTz.GetHashCode();
 			}
-			return HashCode.Get(originalString);
+			return utils.HashCode.Get(originalString);
 		}
 		public static bool operator ==(TimeZoneViewModel left, TimeZoneViewModel right) {
 			return Object.ReferenceEquals(left, right) || (

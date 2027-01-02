@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "odm.plugins", "odm.plugins"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "odm.player.media", "odm\odm.player\odm.player.media\odm.player.media.csproj", "{5EE86409-3EA7-482A-8702-6DCA0D3BC4B1}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "odm.player.net", "odm\odm.player\odm.player.net\odm.player.net.vcxproj", "{D3EEB24E-79A7-48B3-8D58-EDBABB68CF0A}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "odm.player.native", "odm\odm.player\odm.player.native\odm.player.native.vcxproj", "{D3EEB24E-79A7-48B3-8D58-EDBABB68CF0A}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "odm.player.lib", "odm\odm.player\odm.player.lib\odm.player.lib.vcxproj", "{28075439-FFFD-4E7A-AE50-A7C315566F87}"
 EndProject

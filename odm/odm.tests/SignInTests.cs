@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.ServiceModel;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -13,6 +14,7 @@ using Microsoft.FSharp.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using odm.core;
 using odm.onvif;
+using odm.ui.core;
 
 namespace odm.tests
 {
@@ -32,6 +34,8 @@ namespace odm.tests
             public int DigestAnswers;
             /// <summary>How many requests to turn down first because the camera is too busy.</summary>
             public int BusyFor;
+            /// <summary>An HTTP status to send with the fault "Not now" instead of the identity.</summary>
+            public int FaultStatus;
 
             public Camera(bool digestOnly)
             {
@@ -79,6 +83,11 @@ namespace odm.tests
                 {
                     context.Response.AddHeader("WWW-Authenticate", "Digest realm=\"camera\", nonce=\"abc123\", qop=\"auth\"");
                     Send(context, 401, "");
+                    return;
+                }
+                if (FaultStatus != 0)
+                {
+                    Send(context, FaultStatus, "<s:Fault><s:Code><s:Value>s:Sender</s:Value><s:Subcode><s:Value xmlns:e=\"http://www.onvif.org/ver10/error\">e:NotAuthorized</s:Value></s:Subcode></s:Code><s:Reason><s:Text xml:lang=\"en\">Not now</s:Text></s:Reason></s:Fault>");
                     return;
                 }
                 Send(context, 200, "<d:GetDeviceInformationResponse><d:Manufacturer>Simulated</d:Manufacturer><d:Model>m</d:Model><d:FirmwareVersion>1</d:FirmwareVersion><d:SerialNumber>2</d:SerialNumber><d:HardwareId>3</d:HardwareId></d:GetDeviceInformationResponse>");
@@ -143,6 +152,22 @@ namespace odm.tests
                 Assert.AreEqual(0, camera.BusyFor);
                 StringAssert.Contains(camera.Tokens.First(), ">2026-05-06T01:02:");
                 Assert.IsTrue(CameraCall.IsBusy(camera.Address));
+            }
+        }
+
+        [TestMethod]
+        public void TheCamerasOwnReasonIsSeen_WhateverTheHttpStatus()
+        {
+            foreach (var status in new[] { 400, 401, 500 })
+            {
+                using (var camera = new Camera(false) { FaultStatus = status })
+                {
+                    Exception error = null;
+                    try { Manufacturer(camera); } catch (Exception err) { error = err; }
+                    Assert.IsInstanceOfType(error, typeof(FaultException), status + ": " + error);
+                    Assert.AreEqual("Not now", DeviceStates.Detail(error));
+                    Assert.AreEqual(DeviceState.LoginRefused, DeviceStates.ForError(error));
+                }
             }
         }
 

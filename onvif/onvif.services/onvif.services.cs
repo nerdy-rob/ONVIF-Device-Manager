@@ -341,7 +341,7 @@ namespace onvif.services {
 			return other != null && (width == other.width) && (height == other.height);
 		}
 		public override int GetHashCode() {
-			return HashCode.Combine(width, height);
+			return utils.HashCode.Combine(width, height);
 		}
 		public override string ToString() {
 			return String.Format("{0}x{1}", width, height);
@@ -530,7 +530,7 @@ namespace onvif.services {
 		}
 
 		public override int GetHashCode() {
-			return HashCode.Combine(_major, _minor);
+			return utils.HashCode.Combine(_major, _minor);
 		}
 
 		public override string ToString() {

@@ -71,31 +71,45 @@
         member this.subscriptionReference = subscriptionReference
         member this.producerReference = producerReference
     end
-    //FIX: AddressFilterMode is set to Any to allow processing notifications
-    //without "to" header, see ONVIFDM-451(ODM cannot show events from some 
-    //Bosch cameras) for more info
-    [<ServiceBehavior(
-        ConcurrencyMode = ConcurrencyMode.Single, 
-        InstanceContextMode = InstanceContextMode.Single, 
-        AddressFilterMode = AddressFilterMode.Any
-    )>]
-    type NotificationConsumerService private(f) = class
-        interface NotificationConsumer with
-            member this.Notify(request: wsn_bw_2.Notify): unit = 
-                if request |> NotNull && request.Notify1 |> NotNull && request.Notify1.NotificationMessage |> NotNull then
-                    f(request.Notify1.NotificationMessage)
-    //            if NotNull(request) && NotNull(request.Notify) && NotNull(request.Notify.NotificationMessage) then
-    //                for m in request.Notify.NotificationMessage do
-    //                    let topic = String.Concat(m.Topic.Any |> Seq.map (fun x->x.Value))
-    //                    printfn "message arrived - %A" topic
-    //            ()
-            member this.BeginNotify(request:wsn_bw_2.Notify, callback:AsyncCallback, asyncState:obj):IAsyncResult = 
-                failwith "not implemented"
-            member this.EndNotify(result:IAsyncResult):unit =
-                failwith "not implemented"
-        end
-        static member Create(f) =
-            new NotificationConsumerService(f)
+    /// Receives the events that a device sends by itself (base notification), at a web address of this PC.
+    type NotificationConsumer(address:Uri, received:NotificationMessageHolderType[] -> unit) = class
+        static let maxSize = 4 * 1024 * 1024
+        // (any host name: devices write the address in their own way)
+        let listener = new HttpListener()
+
+        /// The events in a message; empty if it has none or can't be read.
+        static member Parse(message:Stream) : NotificationMessageHolderType[] =
+            try
+                // it comes from the network: no DTD, and not without end
+                let settings = new XmlReaderSettings(DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = int64 maxSize)
+                use reader = XmlReader.Create(message, settings)
+                if reader.ReadToFollowing("Notify", "http://docs.oasis-open.org/wsn/b-2") then
+                    let notify = reader.Deserialize<onvif.services.Notify>(new XmlQualifiedName("Notify", "http://docs.oasis-open.org/wsn/b-2"))
+                    if notify |> NotNull && notify.NotificationMessage |> NotNull then notify.NotificationMessage else [||]
+                else
+                    [||]
+            with err ->
+                log.WriteInfo("a notification that can't be read: " + err.Message)
+                [||]
+
+        member this.Open() =
+            listener.Prefixes.Add(sprintf "http://+:%d%s/" address.Port (address.AbsolutePath.TrimEnd('/')))
+            listener.Start()
+            let serve() =
+                while listener.IsListening do
+                    try
+                        let context = listener.GetContext()
+                        let messages = NotificationConsumer.Parse(context.Request.InputStream)
+                        context.Response.StatusCode <- 202
+                        context.Response.Close()
+                        if messages.Length > 0 then received messages
+                    with
+                    | _ when not listener.IsListening -> ()
+                    | err -> dbg.Error(err)
+            (new Thread(serve, IsBackground = true, Name = "device notifications")).Start()
+
+        interface IDisposable with
+            member this.Dispose() = listener.Close()
     end
 
     type IPtzControler = interface
@@ -1102,7 +1116,7 @@
         member this.GetBaseEvents(port:int, filter:FilterType):IObservable<OnvifEvent> = 
             Observable.Create(fun (observer:IObserver<OnvifEvent>) ->
                 let cts = new CancellationTokenSource()
-                let consumerInstance = NotificationConsumerService.Create(fun messages ->
+                let notify (messages:NotificationMessageHolderType[]) =
                     for x in messages do
                         let evt = 
                             new OnvifEvent(
@@ -1112,8 +1126,6 @@
                                 message = x.Message
                             )
                         observer.OnNext(evt)
-                )
-                let serviceHost = new ServiceHost(consumerInstance)
                 let comp = async{
                     try
                         use disposables = new CompositeDisposable()
@@ -1206,21 +1218,9 @@
                             if isIPv6 then sprintf "[%s]" ((new System.Net.IPAddress(localIp.GetAddressBytes())).ToString())
                             else localIp.ToString()
                         let consumerReference = sprintf "http://%s:%d/subscription-%d" localHost port (GetSubscriptionId())
-                        let binding = new WSHttpBinding(SecurityMode.None)
-                        let serviceEndpoint = serviceHost.AddServiceEndpoint(typeof<NotificationConsumer>,binding, consumerReference)
-                        let openHost() = Async.FromBeginEnd(serviceHost.BeginOpen, serviceHost.EndOpen)
-                        let closeHost() = Async.FromBeginEnd(serviceHost.BeginClose, serviceHost.EndClose)
-                        do! openHost()
-                        disposables.Add(
-                            Disposable.Create(fun()->
-                                Async.StartWithContinuations(
-                                    closeHost(),
-                                    (fun res->()),
-                                    (fun err->dbg.Error(err)),
-                                    (fun err->())
-                                )
-                            )
-                        )
+                        let consumer = new NotificationConsumer(new Uri(consumerReference), notify)
+                        disposables.Add(consumer)
+                        consumer.Open()
                         let consumerEndpointReference = new EndpointReferenceType1()
                         consumerEndpointReference.Address <- new AttributedURIType() 
                         consumerEndpointReference.Address.Value <- consumerReference

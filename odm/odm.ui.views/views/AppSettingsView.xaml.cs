@@ -207,7 +207,7 @@ namespace odm.ui {
 				// if the URI somehow came from an untrusted source, make sure to
 				// validate it before calling Process.Start(), e.g. check to see
 				// the scheme is HTTP, etc.
-				Process.Start(new ProcessStartInfo(navigateUri));
+				Process.Start(new ProcessStartInfo(navigateUri) { UseShellExecute = true });
 				e.Handled = true;
 			}
 		}

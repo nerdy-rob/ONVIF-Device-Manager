@@ -19,56 +19,6 @@
     //open odm.infra
     open utils
     open utils.fsharp
-    type WcfHelper = class
-        
-        static member CorrectError<'T>(comp:Async<'T>):Async<'T> = async{
-            let processWebResponse(response:HttpWebResponse, originException:Exception) = 
-                try
-                    use stream = response.GetResponseStream()
-                    use xmlReader = XmlReader.Create(stream)
-                    let msg = Message.CreateMessage(xmlReader, Int32.MaxValue, MessageVersion.Soap12WSAddressing10)
-                    if msg.IsFault then
-                        let fault = MessageFault.CreateFault(msg, Int32.MaxValue)
-                        //if msg.Headers.Action = "http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessagesResponse" then 
-                        if msg.Headers.Action = "http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessages/Fault/PullMessagesFaultResponse" then
-                            if fault.HasDetail then
-                                let detailReader = fault.GetReaderAtDetailContents() :> XmlReader
-                                let detail = detailReader.Deserialize<PullMessagesFaultResponse>(new XmlQualifiedName("PullMessagesFaultResponse", "http://www.onvif.org/ver10/events/wsdl"))
-                                new FaultException<PullMessagesFaultResponse>(detail, fault.Reason, fault.Code, "http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessages/Fault/PullMessagesFaultResponse") :> Exception
-                            else
-                                new FaultException<PullMessagesFaultResponse>(null, fault.Reason, fault.Code, "http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessages/Fault/PullMessagesFaultResponse") :> Exception
-                        else
-    //                      let attr = expectedType.GetCustomAttributes(expectedType, true).OfType<PullMessagesFaultResponse>()
-                        //expectedType.Attributes 
-                            new FaultException(fault) :> Exception
-                    else
-                        originException
-                with err ->
-                    originException
-
-            let processWebException(webException:WebException, originException:Exception) = 
-                match webException.Response with
-                | null -> originException
-                | :? HttpWebResponse as response -> processWebResponse(response, originException)
-                | _ -> originException
-            
-            try
-                return! comp
-            with 
-            | :? ProtocolException as protocolException->
-                return raise(
-                    //let webException = CastAs<WebException>(protocolException.InnerException)
-                    match protocolException.InnerException with
-                        | null -> protocolException :> Exception
-                        | :? WebException as webException -> processWebException(webException, protocolException)
-                        | _ -> protocolException :> Exception
-                )
-            | err ->
-                return raise(err)
-        }
-        
-    end
-
     [<AllowNullLiteral>]
     [<ServiceContract>]
     type IEvent = interface
@@ -134,14 +84,14 @@
                 let! response = CameraCall.Run(proxy, request, proxy.BeginUnsubscribe, proxy.EndUnsubscribe)
                 return ()
             }
-            member this.PullMessages(timeout:XsDuration, messageLimit:int): Async<PullMessagesResponse> = WcfHelper.CorrectError(async{
+            member this.PullMessages(timeout:XsDuration, messageLimit:int): Async<PullMessagesResponse> = async{
                 let request = new PullMessagesRequest()
                 request.Timeout <- timeout.Format()
                 request.MessageLimit <- messageLimit
                 //request.Any <- any
                 let! response = CameraCall.Wait(proxy, request, proxy.BeginPullMessages, proxy.EndPullMessages)
                 return response
-            })
+            }
             member this.SetSynchronizationPoint(): Async<unit> = async{
                 let request = new SetSynchronizationPointRequest()
                 let! response = CameraCall.Run(proxy, request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
@@ -211,7 +161,7 @@
         member this.services =
             proxy
         interface IPullPointSubscriptionAsync with
-            member this.PullMessages(timeout:XsDuration, messageLimit:int, any:XmlElement[]): Async<PullMessagesResponse> = WcfHelper.CorrectError(async{
+            member this.PullMessages(timeout:XsDuration, messageLimit:int, any:XmlElement[]): Async<PullMessagesResponse> = async{
                 let request = new PullMessagesRequest()
                 request.Timeout <- timeout.Format()
                 request.MessageLimit <- messageLimit
@@ -219,7 +169,7 @@
                 
                 let! response = CameraCall.Wait(proxy, request, proxy.BeginPullMessages, proxy.EndPullMessages)
                 return response
-            })
+            }
             member this.SetSynchronizationPoint(): Async<unit> = async{
                 let request = new SetSynchronizationPointRequest()
                 let! response = CameraCall.Run(proxy, request, proxy.BeginSetSynchronizationPoint, proxy.EndSetSynchronizationPoint)
