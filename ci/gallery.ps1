@@ -19,7 +19,7 @@ $xml = '<?xml version="1.0" encoding="utf-16"?><Credentials><Items><Account><Pas
 $i = 10; $ips = @{}
 $cams = foreach ($c in @('gate', 'Front gate', 'Entrance'), @('drive', 'Driveway', 'House'), @('park', 'Car park', 'North side'), @('dock', 'Loading dock', 'Warehouse')) {
   $i++; $cip = "192.0.2.$i"; $ips[$c[0]] = $cip; $d = (New-Item -ItemType Directory -Force "C:\sim\$($c[0])").FullName
-  New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress $cip -PrefixLength 32 | Out-Null
+  New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress $cip -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
   $s = [IO.File]::ReadAllText((Resolve-Path ci\fakecam.py))
   $s = $s.Replace('location/Test', "location/$($c[2] -replace ' ', '%20')").Replace("f'name/{name}'", "'name/$($c[1] -replace ' ', '%20')'").Replace('<tds:Model>{name}<', '<tds:Model>Example camera<')
   $s = $s.Replace('<tt:Width>640<', '<tt:Width>1280<').Replace('<tt:Height>480<', '<tt:Height>720<').Replace('width="640" height="480"', 'width="1280" height="720"')
