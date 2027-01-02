@@ -172,7 +172,7 @@ function EmptyPort {
   $box = $port
   $box.SetFocus(); [Windows.Forms.SendKeys]::SendWait('^a{DEL}{TAB}'); Start-Sleep 1; Shot '62-empty-port'
   $b = Find 'settings Apply' { param($c) $c.AutomationId -eq 'applyButton' } 20 $true; $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 2; Shot '63-unexpected-error'
-  HasText 'unexpected error' 'Something went wrong*Keep OnvifLens open*'
+  try { Find 'unexpected error' { param($c) $c.Name -like 'Something went wrong*Keep OnvifLens open*' } 5 | Out-Null; 'SEEN unexpected error' } catch { foreach ($w in Windows) { foreach ($e in $w.FindAll($T::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.Name -like 'Something*') { "MESSAGE [$($e.Current.Name)] $($e.Current.IsOffscreen)" } } }; $script:missing += 'not shown: unexpected error' }
   [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 1
   if ($script:p.HasExited) { throw 'the app closed after an unexpected error' }
   $box.SetFocus(); [Windows.Forms.SendKeys]::SendWait('^a8085{TAB}'); Start-Sleep 1
