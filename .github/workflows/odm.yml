@@ -1,22 +1,20 @@
 name: ODM
 
+# Temporary build-and-test copy for the fork: no signing, installer or release.
 on:
-  pull_request:
-    branches: [ "development" ]
   push:
-    branches: [ "development" ]
-    tags: ['v*']
+    branches: [ "ci/**" ]
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
 
   build:
+    if: ${{ !contains(github.event.head_commit.message, 'only]') }}
 
-    environment: signing
     runs-on: windows-2022
-
-    permissions:
-      id-token: write
-      contents: write
 
     env:
       Solution_Name: odm.sln
@@ -96,7 +94,7 @@ jobs:
         odm\odm.player\odm.player.tests\bin\x64\Release\odm.player.tests.exe
 
     - name: Run tests
-      run: dotnet test odm\odm.tests\odm.tests.csproj -c Release --logger trx
+      run: dotnet test odm\odm.tests\odm.tests.csproj -c Release --logger "console;verbosity=normal"
 
     - name: Verify required DLLs present
       shell: pwsh
@@ -119,49 +117,30 @@ jobs:
         }
         Write-Host "All required DLLs present."
 
-    - name: Build installer
-      shell: cmd
-      run: dotnet build odm.setup\odm.setup.wixproj -c Release -p:ProductVersion=%MSI_VERSION%
-
-    - name: Azure Login (OIDC)
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/login@v2
-      with:
-        client-id: ${{ secrets.AZURE_CLIENT_ID }}
-        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-    - name: Sign exe
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/trusted-signing-action@v0
-      with:
-        endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-        trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
-        files-folder: build
-        files-folder-filter: exe
-        file-digest: SHA256
-        timestamp-rfc3161: http://timestamp.acs.microsoft.com
-        timestamp-digest: SHA256
-
-    - name: Sign MSI
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: azure/trusted-signing-action@v0
-      with:
-        endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-        trusted-signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE }}
-        files-folder: odm.setup/Release
-        files-folder-filter: msi
-        file-digest: SHA256
-        timestamp-rfc3161: http://timestamp.acs.microsoft.com
-        timestamp-digest: SHA256
-
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
         name: onviflens-build-zip
         path: build/
+
+  installer:
+    needs: build
+    if: ${{ always() && needs.build.result != 'failure' && contains(github.event.head_commit.message, '[installer') }}
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - uses: actions/download-artifact@v4
+      with:
+        name: onviflens-build-zip
+        path: build
+        github-token: ${{ github.token }}
+        run-id: ${{ needs.build.result == 'skipped' && '53251907976' || github.run_id }}
+    - name: Build installer
+      shell: cmd
+      run: dotnet build odm.setup\odm.setup.wixproj -c Release -p:ProductVersion=3.0.${{ github.run_number }}
 
     - name: Upload installer
       uses: actions/upload-artifact@v4
@@ -169,11 +148,58 @@ jobs:
         name: onviflens-installer
         path: odm.setup/Release/OnvifLens.setup.msi
 
-    - name: Create GitHub release
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: softprops/action-gh-release@v2
-      with:
-        generate_release_notes: true
-        files: |
-          odm.setup/Release/OnvifLens.setup.msi
+    - name: Install it and look at what it puts where
+      shell: powershell
+      run: |
+        function Entry { Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object DisplayName -match 'Onvif' }
+        function Msi($what, $file) { (Start-Process msiexec -ArgumentList "$what `"$file`" /qn /l*v install.log" -Wait -PassThru).ExitCode }
+        $new = (Resolve-Path odm.setup\Release\OnvifLens.setup.msi).Path; $dir = 'C:\Program Files\OnvifLens'
+        "size: $([int]((Get-Item $new).Length / 1MB)) MB"
+        # the earlier installer (v3.0.60) is there: refused, and nothing of it is touched
+        $r = Invoke-RestMethod "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/18440594153" -Headers @{ Authorization = "Bearer $env:TOKEN" } -ErrorAction SilentlyContinue
+        Invoke-WebRequest "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/18440594153/zip" -Headers @{ Authorization = "Bearer $env:TOKEN" } -OutFile old.zip -UseBasicParsing
+        Expand-Archive old.zip old; $old = (Get-ChildItem old -Recurse -Filter *.msi | Select-Object -First 1).FullName
+        "old installed: $(Msi '/i' $old)"; Entry | Format-List DisplayVersion, PSParentPath
+        $code = Msi '/i' $new; "new over old: $code"; Entry | Format-List DisplayVersion
+        if ((Entry).DisplayVersion -eq $env:MSI_VERSION) { 'replaced the old one' } elseif ($code -ne 1603) { throw 'neither replaced nor refused' } else {
+          New-Item -ItemType Directory "$dir\config" -Force | Out-Null; Set-Content "$dir\config\mine.txt" 'kept'
+          "old removed: $(Msi '/x' $old)"; "new installed: $(Msi '/i' $new)" }
+        $k = @(Entry); $k | Format-List DisplayName, DisplayVersion, Publisher
+        if ($k.Count -ne 1 -or $k[0].DisplayName -ne 'OnvifLens' -or $k[0].Publisher -ne 'OnvifLens' -or $k[0].DisplayVersion -ne $env:MSI_VERSION) { Get-Content install.log -Tail 60; throw 'not installed as OnvifLens' }
+        "config kept: $(Test-Path "$dir\config\mine.txt"); leftovers: $(Test-Path "$dir\odm.player.net.dll")"
+        foreach ($f in 'OnvifLens.exe', 'odm.player.host.exe', 'odm.player.native.dll', 'avcodec-61.dll', 'locales\eng.xml', 'coreclr.dll') { if (-not (Test-Path "$dir\$f")) { throw "no $f" } }
+        Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:PUBLIC\Desktop" -Recurse -Filter *onvif* | ForEach-Object FullName
+        $exe = "$dir\OnvifLens.exe"
+        $p = Start-Process $exe -WorkingDirectory $dir -PassThru; Start-Sleep 15; $p.Refresh()
+        "running: $(-not $p.HasExited), title: $($p.MainWindowTitle)"
+        if ($p.HasExited -or $p.MainWindowTitle -notlike 'OnvifLens v*') { throw 'installed app did not start as OnvifLens' }
+        Stop-Process -Id $p.Id -Force; Start-Sleep 2
+        # the same again over itself, as an update
+        "again: $(Msi '/i' $new), entries: $(@(Entry).Count)"; "removed: $(Msi '/x' $new), entries: $(@(Entry).Count), exe left: $(Test-Path $exe)"
+      env:
+        TOKEN: ${{ github.token }}
+        MSI_VERSION: 3.0.${{ github.run_number }}
 
+  screens:
+    needs: build
+    if: ${{ always() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, '[installer only]') }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: onviflens-build-zip
+        path: build
+        github-token: ${{ github.token }}
+        run-id: ${{ needs.build.result == 'skipped' && '53267699823' || github.run_id }}
+    - name: Drive the app against simulated devices
+      shell: powershell
+      run: .\ci\screens.ps1
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: screens
+        path: shots/
